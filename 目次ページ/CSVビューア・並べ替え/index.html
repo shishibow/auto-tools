@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSVビューア・並べ替え - 表で見て絞り込んで並べ替える</title>
+<meta name="description" content="CSVファイルを表で表示して、列ごとに並べ替え・絞り込み。並べ替えた結果をCSVで保存できます。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:720px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.4rem;font-weight:800;color:var(--primary)}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.drop{border:2px dashed var(--primary);border-radius:var(--radius);padding:20px 12px;text-align:center;color:var(--text-muted);font-weight:700;cursor:pointer;background:var(--primary-light)}
+.drop input{display:none}
+textarea{width:100%;min-height:130px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:.9rem;font-family:inherit;outline:none;resize:vertical;margin-top:14px;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+input[type=text]{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;font-size:1rem;outline:none;margin-top:14px}
+input[type=text]:focus{border-color:var(--primary)}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-main{width:100%;background:var(--primary);color:#fff;margin-top:14px}
+.btn-sub{flex:1;background:var(--primary-light);color:var(--primary-dark)}
+.btn-row{display:flex;gap:10px;margin-top:14px}
+.stats{font-weight:800;font-size:.9rem;margin-top:14px;color:var(--text-muted)}
+.table-wrap{overflow-x:auto;margin-top:12px;border:1px solid var(--border);border-radius:12px}
+table.grid{width:100%;border-collapse:collapse;font-size:.88rem;white-space:nowrap}
+table.grid th,table.grid td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+table.grid th{background:var(--primary-light);color:var(--primary-dark);cursor:pointer;font-weight:800;position:sticky;top:0}
+table.grid th.sorted-asc::after{content:' ▲'}
+table.grid th.sorted-desc::after{content:' ▼'}
+table.grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+.check-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:.9rem}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.err{color:#dc2626;font-weight:700;font-size:.9rem;margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🔧 便利ツールの一覧</a></nav>
+<header><h1>CSVビューア・並べ替え</h1><p class="subtitle">CSVを表で表示して、並べ替え・絞り込みができます</p></header>
+<div class="card">
+  <label class="drop" id="dropZone">CSVファイルをタップして選択<br><span style="font-size:.8rem">またはここにドラッグ＆ドロップ</span><input type="file" id="fileInput" accept=".csv,text/csv"></label>
+  <textarea id="csvInput" placeholder="または、ここにCSVを貼り付けます（例：名前,点数&#10;たなか,85&#10;すずき,92）"></textarea>
+  <div class="btn-row">
+    <button type="button" class="btn-sub" id="sampleBtn">サンプルで試す</button>
+    <button type="button" class="btn-sub" id="clearBtn">消す</button>
+  </div>
+  <button type="button" class="btn-main" id="showBtn">表で表示する</button>
+  <label class="check-row"><input type="checkbox" id="headerCheck" checked> 1行目を項目名として使う</label>
+  <input type="text" id="filterInput" placeholder="絞り込み：含む文字を入力" autocomplete="off">
+  <div class="stats" id="stats"></div>
+  <div class="table-wrap" id="tableWrap" style="display:none">
+    <table class="grid" id="grid"></table>
+  </div>
+  <div class="btn-row" id="dlRow" style="display:none">
+    <button type="button" class="btn-sub" id="dlBtn">表示中の表をCSVで保存</button>
+  </div>
+  <p class="hint">見出しをタップすると、その列で並べ替えます（数値の列は数値として並べ替えます）。もう一度タップで逆順になります。ファイルは端末の中だけで処理され、どこにも送信されません。</p>
+  <p class="err" id="errMsg" style="display:none"></p>
+</div>
+<footer class="site-foot"><a href="../utility.html">← 便利ツールのツール一覧へ</a><span class="sf-note">実用Webツール集</span></footer>
+</div>
+<!-- 忍者AdMax広告コード -->
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script>
+<!-- admax -->
+<script>
+function parseCSV(text){
+  var rows=[],row=[],cur='',inQ=false,i,c;
+  text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){
+        if(text[i+1]==='"'){cur+='"';i++;}
+        else inQ=false;
+      }else cur+=c;
+    }else if(c==='"'){inQ=true;}
+    else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'){row.push(cur);cur='';rows.push(row);row=[];}
+    else cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(function(r){return !(r.length===1&&r[0]==='');});
+}
+function isNumericCell(s){
+  return s!==''&&!/^\s$/.test(s)&&!isNaN(Number(s.replace(/,/g,'')));
+}
+function compareCells(a,b){
+  var an=isNumericCell(a),bn=isNumericCell(b);
+  if(an&&bn)return Number(a.replace(/,/g,''))-Number(b.replace(/,/g,''));
+  return String(a).localeCompare(String(b),'ja');
+}
+function csvEscape(v){
+  v=String(v);
+  if(/[",\n]/.test(v))return '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+var csvInput=document.getElementById('csvInput'),fileInput=document.getElementById('fileInput'),
+dropZone=document.getElementById('dropZone'),showBtn=document.getElementById('showBtn'),
+sampleBtn=document.getElementById('sampleBtn'),clearBtn=document.getElementById('clearBtn'),
+headerCheck=document.getElementById('headerCheck'),filterInput=document.getElementById('filterInput'),
+stats=document.getElementById('stats'),tableWrap=document.getElementById('tableWrap'),
+grid=document.getElementById('grid'),dlRow=document.getElementById('dlRow'),
+dlBtn=document.getElementById('dlBtn'),errMsg=document.getElementById('errMsg');
+var allRows=[],header=[],bodyRows=[],viewRows=[],sortCol=-1,sortDir=1;
+function applyView(){
+  var q=filterInput.value.trim();
+  viewRows=bodyRows.filter(function(r){
+    if(!q)return true;
+    return r.some(function(c){return String(c).indexOf(q)>=0;});
+  });
+  if(sortCol>=0){
+    viewRows=viewRows.slice().sort(function(a,b){
+      return compareCells(a[sortCol]||'',b[sortCol]||'')*sortDir;
+    });
+  }
+  render();
+}
+function render(){
+  var html='',i,j,r;
+  html+='<thead><tr>';
+  header.forEach(function(h,idx){
+    var cls=idx===sortCol?(sortDir===1?'sorted-asc':'sorted-desc'):'';
+    html+='<th class="'+cls+'" data-col="'+idx+'">'+escapeHtml(h)+'</th>';
+  });
+  html+='</tr></thead><tbody>';
+  viewRows.forEach(function(row){
+    html+='<tr>';
+    row.forEach(function(c,idx){
+      var num=isNumericCell(c)?' class="num"':'';
+      html+='<td'+num+'>'+escapeHtml(c)+'</td>';
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  grid.innerHTML=html;
+  stats.textContent='全 '+bodyRows.length+' 行 × '+header.length+' 列 ／ 表示中 '+viewRows.length+' 行';
+  tableWrap.style.display='block';
+  dlRow.style.display='flex';
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function show(){
+  errMsg.style.display='none';
+  var rows=parseCSV(csvInput.value);
+  if(rows.length<1){errMsg.style.display='block';errMsg.textContent='CSVが空です。ファイルを選ぶか、テキストを貼り付けてください。';return;}
+  var maxCols=Math.max.apply(null,rows.map(function(r){return r.length;}));
+  rows=rows.map(function(r){while(r.length<maxCols)r.push('');return r;});
+  if(headerCheck.checked){header=rows[0];bodyRows=rows.slice(1);}
+  else{
+    header=rows[0].map(function(_,i){return '列'+(i+1);});
+    bodyRows=rows;
+  }
+  sortCol=-1;sortDir=1;
+  applyView();
+}
+showBtn.addEventListener('click',show);
+sampleBtn.addEventListener('click',function(){
+  csvInput.value='名前,国語,算数,理科\nたなか,85,92,78\nすずき,92,88,95\nさとう,76,81,84\nやまだ,90,95,88';
+  show();
+});
+clearBtn.addEventListener('click',function(){
+  csvInput.value='';filterInput.value='';
+  tableWrap.style.display='none';dlRow.style.display='none';stats.textContent='';
+  allRows=[];bodyRows=[];viewRows=[];sortCol=-1;
+});
+fileInput.addEventListener('change',function(){
+  var f=fileInput.files[0];
+  if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){csvInput.value=rd.result;show();};
+  rd.readAsText(f);
+  fileInput.value='';
+});
+dropZone.addEventListener('dragover',function(e){e.preventDefault();});
+dropZone.addEventListener('drop',function(e){
+  e.preventDefault();
+  var f=e.dataTransfer.files[0];
+  if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){csvInput.value=rd.result;show();};
+  rd.readAsText(f);
+});
+filterInput.addEventListener('input',applyView);
+headerCheck.addEventListener('change',show);
+grid.addEventListener('click',function(e){
+  var th=e.target.closest('th');
+  if(!th)return;
+  var col=parseInt(th.getAttribute('data-col'),10);
+  if(col===sortCol)sortDir*=-1;
+  else{sortCol=col;sortDir=1;}
+  applyView();
+});
+dlBtn.addEventListener('click',function(){
+  var lines=[header.map(csvEscape).join(',')];
+  viewRows.forEach(function(r){lines.push(r.map(csvEscape).join(','));});
+  var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='sorted.csv';
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+});
+</script>
+</body>
+</html>

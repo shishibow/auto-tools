@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日の出・日の入り時刻チェック - 今日の太陽の動きを確認</title>
+<meta name="description" content="日付と場所から日の出・日の入り・南中の時刻と昼の長さを計算。旅行や撮影、洗濯物の目安に。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.4rem;font-weight:800;color:var(--primary)}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.3;font-variant-numeric:tabular-nums}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+label.field-label{display:block;font-weight:800;font-size:.9rem;margin-top:16px}
+input[type=date]{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:0 14px;font-size:1rem;outline:none;font-family:inherit}
+input[type=date]:focus{border-color:var(--primary)}
+input[type=range]{width:100%;height:48px;accent-color:var(--primary)}
+.slider-val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border:1.5px solid var(--border);border-radius:999px;background:#fff;font-weight:800;font-size:.9rem;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:14px}
+th,td{padding:8px 2px;border-bottom:1px solid var(--border);text-align:left}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+th{color:var(--text-muted);font-weight:700}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-main{width:100%;background:var(--primary);color:#fff;margin-top:16px}
+.btn-sub{flex:1;background:var(--primary-light);color:var(--primary-dark)}
+.btn-row{display:flex;gap:10px;margin-top:14px}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../time.html">⏰ 時間・日程の一覧</a></nav>
+<header><h1>日の出・日の入り時刻</h1><p class="subtitle">日付と場所から、太陽の動きを計算します</p></header>
+<div class="card">
+  <label class="field-label" for="dateInput">日付</label>
+  <input type="date" id="dateInput">
+  <label class="field-label">場所</label>
+  <div class="chips" id="cityChips">
+    <button type="button" class="chip" data-lat="43.06" data-lon="141.35">札幌</button>
+    <button type="button" class="chip" data-lat="38.27" data-lon="141.00">仙台</button>
+    <button type="button" class="chip on" data-lat="35.68" data-lon="139.69">東京</button>
+    <button type="button" class="chip" data-lat="35.18" data-lon="136.91">名古屋</button>
+    <button type="button" class="chip" data-lat="34.69" data-lon="135.50">大阪</button>
+    <button type="button" class="chip" data-lat="34.39" data-lon="132.46">広島</button>
+    <button type="button" class="chip" data-lat="33.59" data-lon="130.40">福岡</button>
+    <button type="button" class="chip" data-lat="26.21" data-lon="127.68">那覇</button>
+  </div>
+  <label class="field-label" for="latSlider">緯度（北緯）</label>
+  <input type="range" id="latSlider" min="20" max="46" step="0.1" value="35.7">
+  <div class="slider-val"><span id="latVal">35.7</span>°</div>
+  <label class="field-label" for="lonSlider">経度（東経）</label>
+  <input type="range" id="lonSlider" min="122" max="146" step="0.1" value="139.7">
+  <div class="slider-val"><span id="lonVal">139.7</span>°</div>
+  <div class="result-big" style="margin-top:16px">
+    <div class="rb-label">日の出</div>
+    <div class="rb-val"><span id="riseVal">—</span></div>
+    <div class="result-sub" id="setWord">日の入り —</div>
+  </div>
+  <table id="detailTable"></table>
+  <div class="btn-row">
+    <button type="button" class="btn-sub" id="todayBtn">今日に戻す</button>
+    <button type="button" class="btn-sub" id="solsticeBtn">夏至の日で見る</button>
+  </div>
+  <p class="hint">計算は天文の近似式によるもので、数分程度の誤差があります。標高や山などの地形、夏時間は考慮していません。時刻は日本時間（UTC+9）です。</p>
+</div>
+<footer class="site-foot"><a href="../time.html">← 時間・日程のツール一覧へ</a><span class="sf-note">実用Webツール集</span></footer>
+</div>
+<!-- 忍者AdMax広告コード -->
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script>
+<!-- admax -->
+<script>
+function rad(d){return d*Math.PI/180;}
+function deg(r){return r*180/Math.PI;}
+function solarTimes(y,m,d,lat,lon){
+  var jd=Date.UTC(y,m-1,d,12,0,0)/86400000+2440587.5; // 正午UTのユリウス日（近似式の前提）
+  var n=jd-2451545.0+0.0008;
+  var Jstar=n-lon/360;
+  var M=(357.5291+0.98560028*Jstar)%360;
+  var C=1.9148*Math.sin(rad(M))+0.02*Math.sin(rad(2*M))+0.0003*Math.sin(rad(3*M));
+  var lambda=(M+C+180+102.9372)%360;
+  var Jtransit=2451545.0+Jstar+0.0053*Math.sin(rad(M))-0.0069*Math.sin(rad(2*lambda));
+  var sinDec=Math.sin(rad(lambda))*Math.sin(rad(23.44));
+  var cosH=(Math.sin(rad(-0.833))-Math.sin(rad(lat))*sinDec)/(Math.cos(rad(lat))*Math.cos(Math.asin(sinDec)));
+  function jdToJstMinutes(j){
+    var mins=((j+0.5)%1)*1440+540;
+    return ((mins%1440)+1440)%1440;
+  }
+  var noon=jdToJstMinutes(Jtransit);
+  if(cosH>1)return {rise:null,set:null,noon:noon,polar:'night'};
+  if(cosH<-1)return {rise:null,set:null,noon:noon,polar:'day'};
+  var H=deg(Math.acos(cosH));
+  return {rise:jdToJstMinutes(Jtransit-H/360),set:jdToJstMinutes(Jtransit+H/360),noon:noon,polar:null};
+}
+function fmtMinutes(mins){
+  if(mins===null||mins===undefined)return '—';
+  var h=Math.floor(mins/60),m=Math.round(mins%60);
+  if(m===60){h=(h+1)%24;m=0;}
+  return h+':'+(m<10?'0':'')+m;
+}
+function fmtDuration(mins){
+  var h=Math.floor(mins/60),m=Math.round(mins%60);
+  if(m===60){h++;m=0;}
+  return h+'時間'+m+'分';
+}
+var dateInput=document.getElementById('dateInput'),cityChips=document.getElementById('cityChips'),
+latSlider=document.getElementById('latSlider'),lonSlider=document.getElementById('lonSlider'),
+latVal=document.getElementById('latVal'),lonVal=document.getElementById('lonVal'),
+riseVal=document.getElementById('riseVal'),setWord=document.getElementById('setWord'),
+detailTable=document.getElementById('detailTable'),
+todayBtn=document.getElementById('todayBtn'),solsticeBtn=document.getElementById('solsticeBtn');
+function todayStr(){
+  var t=new Date();
+  return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+}
+function render(){
+  var parts=dateInput.value.split('-');
+  if(parts.length!==3)return;
+  var y=parseInt(parts[0],10),m=parseInt(parts[1],10),d=parseInt(parts[2],10);
+  var lat=parseFloat(latSlider.value),lon=parseFloat(lonSlider.value);
+  latVal.textContent=lat.toFixed(1);
+  lonVal.textContent=lon.toFixed(1);
+  var r=solarTimes(y,m,d,lat,lon);
+  if(r.polar==='night'){
+    riseVal.textContent='太陽は昇りません';
+    setWord.textContent='極夜です';
+    detailTable.innerHTML='<tr><th>南中</th><td>'+fmtMinutes(r.noon)+'</td></tr>';
+    return;
+  }
+  if(r.polar==='day'){
+    riseVal.textContent='太陽は沈みません';
+    setWord.textContent='白夜です';
+    detailTable.innerHTML='<tr><th>南中</th><td>'+fmtMinutes(r.noon)+'</td></tr>';
+    return;
+  }
+  riseVal.textContent=fmtMinutes(r.rise);
+  setWord.textContent='日の入り '+fmtMinutes(r.set);
+  var dayLen=(r.set-r.rise+1440)%1440;
+  detailTable.innerHTML=
+    '<tr><th>日の入り</th><td>'+fmtMinutes(r.set)+'</td></tr>'+
+    '<tr><th>南中</th><td>'+fmtMinutes(r.noon)+'</td></tr>'+
+    '<tr><th>昼の長さ</th><td>'+fmtDuration(dayLen)+'</td></tr>'+
+    '<tr><th>夜の長さ</th><td>'+fmtDuration(1440-dayLen)+'</td></tr>';
+}
+dateInput.value=todayStr();
+dateInput.addEventListener('change',render);
+latSlider.addEventListener('input',function(){
+  cityChips.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  render();
+});
+lonSlider.addEventListener('input',function(){
+  cityChips.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  render();
+});
+cityChips.addEventListener('click',function(e){
+  var b=e.target.closest('.chip');
+  if(!b)return;
+  cityChips.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  b.classList.add('on');
+  latSlider.value=b.getAttribute('data-lat');
+  lonSlider.value=b.getAttribute('data-lon');
+  render();
+});
+todayBtn.addEventListener('click',function(){dateInput.value=todayStr();render();});
+solsticeBtn.addEventListener('click',function(){
+  var y=new Date().getFullYear();
+  dateInput.value=y+'-06-21';
+  render();
+});
+render();
+</script>
+</body>
+</html>

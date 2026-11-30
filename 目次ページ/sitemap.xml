@@ -392,4 +392,28 @@
     <loc>https://shishibow.github.io/auto-tools/目次ページ/文字コード変換ツール/</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/動画サムネイル抽出ツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/配色コントラストチェック/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/騒音レベル測定ツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/ファイルハッシュ値チェック/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/CSVビューア・並べ替え/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/日の出・日の入り時刻チェック/</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>
