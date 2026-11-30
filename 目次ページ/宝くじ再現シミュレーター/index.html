@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宝くじ再現シミュレーター｜ジャンボ・ロト6・ナンバーズを毎時抽選</title>
+<meta name="description" content="年末ジャンボ風・ロト6風・ナンバーズ風の仕組みを再現した仮想宝くじシミュレーター。毎正時に抽選し、収支を記録できます。実際の宝くじは購入できません。">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#eef0fa;color:#1e293b;line-height:1.75}
+.wrap{max-width:880px;margin:0 auto;padding:0 12px 40px}
+header.site{background:linear-gradient(135deg,#3730a3,#4f46e5 55%,#7c3aed);color:#fff;padding:22px 16px 18px;text-align:center}
+header.site h1{margin:0;font-size:1.45rem;letter-spacing:.04em}
+header.site p{margin:6px 0 0;font-size:.86rem;opacity:.92}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(30,41,59,.08);padding:16px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:1.08rem;color:#3730a3;border-left:5px solid #4f46e5;padding-left:9px}
+.card h3{margin:16px 0 8px;font-size:.98rem;color:#3730a3}
+.notice{background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:.88rem}
+.notice strong{color:#c2410c}
+.status-grid{display:flex;flex-wrap:wrap;gap:10px}
+.status-box{flex:1 1 100px;background:#eef2ff;border-radius:10px;padding:10px;text-align:center}
+.status-box .label{font-size:.74rem;color:#6366f1}
+.status-box .value{font-size:1.12rem;font-weight:700;font-variant-numeric:tabular-nums}
+.plus{color:#047857}.minus{color:#dc2626}
+.countdown{text-align:center;margin-top:12px;font-size:.95rem}
+.countdown .cd{font-size:1.5rem;font-weight:800;color:#4f46e5;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab-btn{flex:1 1 120px;min-height:48px;border:2px solid #c7d2fe;background:#fff;color:#3730a3;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer}
+.tab-btn.active{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.game-panel{display:none}
+.game-panel.active{display:block}
+.desc{font-size:.88rem;background:#f8fafc;border-radius:10px;padding:10px 12px}
+table.tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}
+table.tbl th{background:#3730a3;color:#fff;padding:7px 6px;text-align:left;font-weight:700}
+table.tbl td{padding:7px 6px;border-bottom:1px solid #e2e8f0;font-variant-numeric:tabular-nums}
+table.tbl tr.hit td{background:#fef9c3;animation:hitblink 1s ease-in-out 2}
+@keyframes hitblink{0%,100%{background:#fef9c3}50%{background:#fde047}}
+.num-grid{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.num-btn{width:48px;height:48px;border-radius:50%;border:2px solid #a5b4fc;background:#fff;font-size:1rem;font-weight:700;color:#3730a3;cursor:pointer;padding:0}
+.num-btn.sel{background:#4f46e5;color:#fff;border-color:#3730a3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.row label{font-size:.9rem;font-weight:700}
+input[type=number],select{font-size:16px;min-height:48px;border:2px solid #c7d2fe;border-radius:10px;padding:6px 10px;background:#fff;color:#1e293b}
+input[type=number]{width:110px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer}
+.btn.sub{background:#e0e7ff;color:#3730a3}
+.btn.warn{background:#f1f5f9;color:#64748b}
+.btn:active{transform:scale(.98)}
+.msg{font-size:.88rem;min-height:1.4em;margin-top:8px}
+.msg.err{color:#dc2626}.msg.ok{color:#047857}
+.balls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;min-height:52px;cursor:pointer}
+.ball{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.08rem;color:#fff;background:radial-gradient(circle at 32% 30%,#a5b4fc,#4f46e5 62%,#3730a3);box-shadow:0 3px 7px rgba(55,48,163,.35);transition:opacity .25s,transform .25s}
+.ball.bonus{background:radial-gradient(circle at 32% 30%,#fcd34d,#f59e0b 62%,#b45309);box-shadow:0 3px 7px rgba(180,83,9,.35)}
+.ball.digit{background:radial-gradient(circle at 32% 30%,#fda4af,#e11d48 62%,#9f1239);box-shadow:0 3px 7px rgba(159,18,57,.3);border-radius:14px}
+.ball.hide{opacity:0;transform:scale(.4)}
+.ball-label{font-size:.8rem;color:#64748b;width:100%}
+.ticket{background:linear-gradient(120deg,#fffbeb,#fef3c7 55%,#fde68a);border:2px solid #d97706;border-radius:10px;padding:12px 14px;position:relative;margin:10px 0;overflow:hidden}
+.ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,#d97706 0 8px,transparent 8px 16px);opacity:.55}
+.ticket .t-head{display:flex;justify-content:space-between;font-size:.78rem;color:#92400e;font-weight:700;letter-spacing:.08em}
+.ticket .t-main{font-size:1.7rem;font-weight:800;color:#78350f;font-variant-numeric:tabular-nums;letter-spacing:.06em;margin:2px 0 0 6px}
+.ticket .t-sub{font-size:.8rem;color:#92400e;margin-left:6px}
+.mini-ticket{display:inline-block;background:linear-gradient(120deg,#fffbeb,#fef3c7);border:1.5px solid #d97706;border-radius:8px;padding:4px 10px;margin:3px 4px 3px 0;font-weight:700;color:#78350f;font-variant-numeric:tabular-nums;font-size:.92rem}
+.mini-ticket.win{background:linear-gradient(120deg,#fef9c3,#fde047);border-color:#ca8a04;animation:hitblink 1s ease-in-out 2}
+.pick-chip{display:inline-block;background:#eef2ff;border:1.5px solid #a5b4fc;border-radius:999px;padding:3px 12px;margin:3px 4px 3px 0;font-weight:700;color:#3730a3;font-variant-numeric:tabular-nums;font-size:.92rem}
+.pick-chip.win{background:#fef9c3;border-color:#ca8a04;animation:hitblink 1s ease-in-out 2}
+.my-list{font-size:.9rem;margin-top:8px}
+.my-list .entry{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #e2e8f0;flex-wrap:wrap}
+.del-btn{min-height:40px;padding:4px 12px;border:none;border-radius:8px;background:#fee2e2;color:#b91c1c;font-weight:700;cursor:pointer}
+.result-head{font-size:1rem;font-weight:800;color:#3730a3;margin-bottom:2px}
+.carry{font-size:.9rem;background:#fdf4ff;border:1.5px solid #e9d5ff;border-radius:10px;padding:8px 12px;margin-top:8px}
+.carry strong{color:#a21caf}
+canvas#graph{width:100%;height:220px;display:block;background:#f8fafc;border-radius:10px}
+.hist-item{border-bottom:1px solid #e2e8f0;padding:9px 0;font-size:.9rem}
+.hist-item .h-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-weight:700}
+.small{font-size:.8rem;color:#64748b}
+.foot{font-size:.78rem;color:#64748b;margin-top:16px}
+.share-area{display:flex;gap:10px;flex-wrap:wrap}
+select#drawSelect{width:100%}
+@media (max-width:520px){.ticket .t-main{font-size:1.35rem}.ball{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<header class="site">
+<h1>🎫 宝くじ再現シミュレーター</h1>
+<p>ジャンボ・ロト6・ナンバーズの仕組みを再現。毎正時に抽選します</p>
+</header>
+<div class="wrap">
+
+<div class="notice">
+<strong>これは仮想シミュレーターです。</strong>実際の宝くじ券は購入できず、賞金も出ません。お金は一切かかりません。本家（公式宝くじ）の当せん条件・賞金構成をもとに、端末の中だけで抽選と収支計算を再現しています。
+</div>
+
+<section class="card">
+<h2>あなたの収支</h2>
+<div class="status-grid">
+<div class="status-box"><div class="label">購入総額</div><div class="value" id="stCost">0円</div></div>
+<div class="status-box"><div class="label">当選総額</div><div class="value" id="stWin">0円</div></div>
+<div class="status-box"><div class="label">累計収支</div><div class="value" id="stBalance">0円</div></div>
+</div>
+<div class="countdown">次の抽選発表（<span id="nextDrawLabel">―</span>）まで<br><span class="cd" id="countdown">--:--</span></div>
+</section>
+
+<section class="card">
+<h2>券を買う（次の抽選分）</h2>
+<div class="tabs">
+<button class="tab-btn active" data-tab="jumbo">ジャンボ</button>
+<button class="tab-btn" data-tab="loto">ロト6風</button>
+<button class="tab-btn" data-tab="numbers">ナンバーズ風</button>
+</div>
+
+<div class="game-panel active" id="panel-jumbo">
+<div class="desc">年末ジャンボ宝くじ（2026年・第1134回）の賞金構成を再現。1枚300円、01組〜200組・100000番〜199999番の全2,000万枚（1ユニット）から、各等級ごとに抽選します。下桁の等級は重複当選します（本家と同じ仕組み）。</div>
+<table class="tbl"><tr><th>等級</th><th>当せん条件</th><th>賞金</th><th>本数/ユニット</th></tr>
+<tr><td>1等</td><td>組と番号が完全一致</td><td>7億円</td><td>1本</td></tr>
+<tr><td>1等の前後賞</td><td>1等と同じ組で番号が前後</td><td>各1億5,000万円</td><td>2本</td></tr>
+<tr><td>1等の組違い賞</td><td>1等と番号が一致し組が違う</td><td>10万円</td><td>199本</td></tr>
+<tr><td>2等</td><td>組と番号が完全一致（2等の抽選）</td><td>1億円</td><td>1本</td></tr>
+<tr><td>3等</td><td>組と番号が完全一致（3等の抽選・2本）</td><td>1,000万円</td><td>2本</td></tr>
+<tr><td>4等</td><td>組の下1桁と番号が一致（3本抽選）</td><td>100万円</td><td>60本</td></tr>
+<tr><td>5等</td><td>番号の下3桁が一致（3本抽選）</td><td>1万円</td><td>60,000本</td></tr>
+<tr><td>6等</td><td>番号の下2桁が一致</td><td>3,000円</td><td>200,000本</td></tr>
+<tr><td>7等</td><td>番号の下1桁が一致</td><td>300円</td><td>2,000,000本</td></tr>
+</table>
+<div class="row"><label for="jKumi">組（1〜200）</label><input type="number" id="jKumi" min="1" max="200" value="100">
+<label for="jNum">番号（100000〜199999）</label><input type="number" id="jNum" min="100000" max="199999" value="123456">
+<button class="btn sub" id="jRandom1" type="button">1枚ランダム</button></div>
+<div class="row"><label for="jQty">口数</label><input type="number" id="jQty" min="1" max="10000" value="10">
+<button class="btn" id="jBuy" type="button">この番号で買う</button>
+<button class="btn sub" id="jBuyRandom" type="button">全部ランダムで買う</button></div>
+<div class="msg" id="jMsg"></div>
+</div>
+
+<div class="game-panel" id="panel-loto">
+<div class="desc">ロト6の仕組みを再現。1口200円、1〜43から6個の数字を選びます。5等（3個一致・1,000円固定）を先に支払い、残りを1〜4等で分け合うパリミュチュエル方式。1等の上限は通常2億円、キャリーオーバー発生時は6億円です。</div>
+<table class="tbl"><tr><th>等級</th><th>当せん条件</th><th>賞金（本家の見込み額）</th><th>当せん確率</th></tr>
+<tr><td>1等</td><td>6個すべて一致</td><td>2億円（CO時 最大6億円）</td><td>1/6,096,454</td></tr>
+<tr><td>2等</td><td>5個一致＋残り1個がボーナス数字</td><td>約1,000万円</td><td>6/6,096,454</td></tr>
+<tr><td>3等</td><td>5個一致</td><td>約30万円</td><td>216/6,096,454</td></tr>
+<tr><td>4等</td><td>4個一致</td><td>約6,800円</td><td>9,990/6,096,454</td></tr>
+<tr><td>5等</td><td>3個一致</td><td>1,000円（固定）</td><td>155,400/6,096,454</td></tr>
+</table>
+<div class="small" style="margin-top:6px">数字を6個タップして選んでください（選択中：<span id="lotoCount">0</span>/6）</div>
+<div class="num-grid" id="lotoGrid"></div>
+<div class="row"><button class="btn sub" id="lotoQP" type="button">クイックピック</button>
+<label for="lotoQty">口数</label><input type="number" id="lotoQty" min="1" max="10000" value="5">
+<button class="btn" id="lotoBuy" type="button">選んだ数字で買う</button>
+<button class="btn sub" id="lotoBuyRandom" type="button">全部ランダムで買う</button></div>
+<div class="msg" id="lotoMsg"></div>
+</div>
+
+<div class="game-panel" id="panel-numbers">
+<div class="desc">ナンバーズ3／ナンバーズ4の仕組みを再現。1口200円。当せん金は発売総額の45%を、ストレート当選口数とボックス当選口数（並び替えの組み合わせ数で割った値）で分け合って決まります。理論値はナンバーズ3：ストレート9万円・ボックス1.5万円、ナンバーズ4：ストレート90万円・ボックス3.75万円（当せん数字がすべて異なる場合）です。</div>
+<div class="row"><label>桁数</label>
+<button class="btn sub" id="nMode3" type="button">ナンバーズ3</button>
+<button class="btn sub" id="nMode4" type="button">ナンバーズ4</button>
+<label>申込タイプ</label>
+<button class="btn sub" id="nTypeSt" type="button">ストレート</button>
+<button class="btn sub" id="nTypeBox" type="button">ボックス</button></div>
+<div class="small" style="margin-top:6px">ストレート＝数字と並び順が完全一致。ボックス＝並び順は問わず数字の組み合わせが一致（すべて同じ数字のボックスは買えません）。</div>
+<div class="row" id="nDigits"></div>
+<div class="row"><button class="btn sub" id="nRandom1" type="button">ランダム入力</button>
+<label for="nQty">口数</label><input type="number" id="nQty" min="1" max="10000" value="5">
+<button class="btn" id="nBuy" type="button">この数字で買う</button>
+<button class="btn sub" id="nBuyRandom" type="button">全部ランダムで買う</button></div>
+<div class="msg" id="nMsg"></div>
+</div>
+
+<h3>次の抽選のあなたの券</h3>
+<div class="my-list" id="nextTickets"><span class="small">まだ買っていません</span></div>
+</section>
+
+<section class="card">
+<h2>抽選結果</h2>
+<div class="row" style="margin-top:0"><select id="drawSelect" aria-label="抽選回を選ぶ"></select></div>
+<div class="row"><button class="btn sub" id="replayBtn" type="button">▶ 抽せん演出を再生</button><span class="small">ボールは1個ずつ出ます。ボールをタップすると全部表示します。</span></div>
+
+<h3>ジャンボ 当せん番号</h3>
+<div id="jumboResult"></div>
+<div id="jumboMine"></div>
+
+<h3>ロト6風 当せん数字</h3>
+<div class="balls" id="lotoBalls"></div>
+<div id="lotoResult"></div>
+<div id="lotoMine"></div>
+
+<h3>ナンバーズ風 当せん数字</h3>
+<div class="result-head" style="font-size:.92rem">ナンバーズ3</div>
+<div class="balls" id="n3Balls"></div>
+<div id="n3Result"></div>
+<div id="n3Mine"></div>
+<div class="result-head" style="font-size:.92rem;margin-top:10px">ナンバーズ4</div>
+<div class="balls" id="n4Balls"></div>
+<div id="n4Result"></div>
+<div id="n4Mine"></div>
+</section>
+
+<section class="card">
+<h2>収支の記録</h2>
+<canvas id="graph" width="640" height="220"></canvas>
+<div class="small">累計収支の推移（発表済みの抽選のみ・右端が最新）</div>
+<div id="history" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+<h2>結果をシェア</h2>
+<div class="share-area">
+<button class="btn" id="shareBtn" type="button">結果テキストをコピー</button>
+<button class="btn warn" id="resetBtn" type="button">データをすべて消す</button>
+</div>
+<div class="msg" id="shareMsg"></div>
+<p class="foot">仕組みの参考：宝くじ公式サイト等の公開情報。ジャンボの等級・賞金・本数は年末ジャンボ宝くじ（2026年・第1134回）の公式発表をもとにしています。ロト6の等級間配分率は公式に公開されていないため、本家の見込み当せん金額（理論値）から逆算した目安の比率を使っています。仮想の発売総額は近年の実績をもとにした目安で、毎回同じ時刻に開くと全員に同じ当せん番号・同じ金額が表示されます（端末内で時刻を種に計算しているため）。</p>
+</section>
+
+</div>
+<script>
+"use strict";
+/* ================= 純粋ロジック（抽選・賞金計算） ================= */
+function xmur3(str){for(var i=0,h=1779033703^str.length;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};}
+function mulberry32(a){return function(){var t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+function rngFor(key){return mulberry32(xmur3(key)());}
+function gauss(r){var u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function approxPoisson(lam,r){if(lam<=0)return 0;if(lam<30){var L=Math.exp(-lam),k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;}var n=Math.round(lam+Math.sqrt(lam)*gauss(r));return Math.max(0,n);}
+function pad(n,l){var s=String(n);while(s.length<l)s="0"+s;return s;}
+function drawKeyOf(d){return d.getFullYear()+"-"+pad(d.getMonth()+1,2)+"-"+pad(d.getDate(),2)+"T"+pad(d.getHours(),2);}
+function parseDrawKey(key){var a=key.split("T"),b=a[0].split("-");return new Date(+b[0],+b[1]-1,+b[2],+a[1],0,0,0);}
+function fmtYen(n){var s=Math.round(n).toString(),out="",c=0;for(var i=s.length-1;i>=0;i--){out=s[i]+out;c++;if(c%3===0&&i>0)out=","+out;}return out;}
+function floor100(n){return Math.floor(n/100)*100;}
+
+/* ---- ジャンボ（年末ジャンボ 第1134回の構成） ---- */
+var JUMBO_TABLE=[
+ {grade:"1等",amount:700000000,count:1},
+ {grade:"1等の前後賞",amount:150000000,count:2},
+ {grade:"1等の組違い賞",amount:100000,count:199},
+ {grade:"2等",amount:100000000,count:1},
+ {grade:"3等",amount:10000000,count:2},
+ {grade:"4等",amount:1000000,count:60},
+ {grade:"5等",amount:10000,count:60000},
+ {grade:"6等",amount:3000,count:200000},
+ {grade:"7等",amount:300,count:2000000}
+];
+function jumboDraw(key){
+ var r=rngFor(key+"#jumbo");
+ function kn(){return{kumi:1+Math.floor(r()*200),num:100000+Math.floor(r()*100000)};}
+ var d={g1:kn(),g2:kn(),g3:[kn(),kn()],g4:[kn(),kn(),kn()],
+        d3:[Math.floor(r()*1000),Math.floor(r()*1000),Math.floor(r()*1000)],
+        d2:Math.floor(r()*100),d1:Math.floor(r()*10)};
+ return d;
+}
+function jumboWonGrades(kumi,num,d){
+ var won=[],i;
+ if(kumi===d.g1.kumi&&num===d.g1.num)won.push(0);
+ var prev=d.g1.num===100000?199999:d.g1.num-1;
+ var next=d.g1.num===199999?100000:d.g1.num+1;
+ if(kumi===d.g1.kumi&&(num===prev||num===next))won.push(1);
+ if(num===d.g1.num&&kumi!==d.g1.kumi)won.push(2);
+ if(kumi===d.g2.kumi&&num===d.g2.num)won.push(3);
+ for(i=0;i<d.g3.length;i++){if(kumi===d.g3[i].kumi&&num===d.g3[i].num){won.push(4);break;}}
+ for(i=0;i<d.g4.length;i++){if((kumi%10)===(d.g4[i].kumi%10)&&num===d.g4[i].num){won.push(5);break;}}
+ if(d.d3.indexOf(num%1000)>=0)won.push(6);
+ if(num%100===d.d2)won.push(7);
+ if(num%10===d.d1)won.push(8);
+ return won;
+}
+
+/* ---- ロト6風 ---- */
+var LOTO_TOTAL=6096454;
+var LOTO_COUNTS=[1,6,216,9990,155400];
+var LOTO_ALLOC=[0.509,0.153,0.165,0.173]; /* 5等支払後の残額の配分（理論値から逆算した目安） */
+function lotoDraw(key){
+ var r=rngFor(key+"#loto");
+ var pool=[],i,picks=[];
+ for(i=1;i<=43;i++)pool.push(i);
+ for(i=0;i<7;i++){picks.push(pool.splice(Math.floor(r()*pool.length),1)[0]);}
+ var sales=Math.round(1.6e9*(0.85+0.3*r())/1e5)*1e5;
+ var tickets=sales/200,others=[];
+ for(i=0;i<5;i++)others.push(approxPoisson(tickets*LOTO_COUNTS[i]/LOTO_TOTAL,r));
+ var main=picks.slice(0,6).sort(function(a,b){return a-b;});
+ return{main:main,bonus:picks[6],sales:sales,others:others};
+}
+function lotoGrade(pick,d){
+ var m=0,i;for(i=0;i<6;i++)if(d.main.indexOf(pick[i])>=0)m++;
+ var b=pick.indexOf(d.bonus)>=0;
+ if(m===6)return 0;if(m===5&&b)return 1;if(m===5)return 2;if(m===4)return 3;if(m===3)return 4;return -1;
+}
+function lotoCore(key,carryIn,userWin){
+ var d=lotoDraw(key);
+ var pool=d.sales*0.45;
+ var total5=d.others[4]+userWin[4];
+ var rest=Math.max(0,pool-total5*1000);
+ var amounts=[0,0,0,0,1000],counts=[0,0,0,0,total5],paid=[0,0,0,0,total5*1000],g,alloc,amt,cap;
+ for(g=0;g<4;g++){
+  alloc=rest*LOTO_ALLOC[g];if(g===0)alloc+=carryIn;
+  counts[g]=d.others[g]+userWin[g];
+  if(counts[g]>0){
+   amt=floor100(alloc/counts[g]);
+   cap=(g===0)?(carryIn>0?600000000:200000000):Infinity;
+   if(amt>cap)amt=cap;
+   amounts[g]=amt;paid[g]=amt*counts[g];
+  }
+ }
+ var carryOut=0;
+ for(g=0;g<4;g++){
+  alloc=rest*LOTO_ALLOC[g];if(g===0)alloc+=carryIn;
+  carryOut+=Math.max(0,alloc-paid[g]);
+ }
+ return{draw:d,amounts:amounts,counts:counts,carryIn:carryIn,carryOut:Math.floor(carryOut),pool:pool};
+}
+var _carryCache={};
+function lotoCarryIn(key){
+ if(_carryCache[key]!==undefined)return _carryCache[key];
+ var end=parseDrawKey(key).getTime(),carry=0,t,k;
+ for(t=end-336*3600000;t<end;t+=3600000){
+  k=drawKeyOf(new Date(t));
+  carry=lotoCore(k,carry,[0,0,0,0,0]).carryOut;
+ }
+ _carryCache[key]=carry;return carry;
+}
+function lotoSettle(key,userWin){return lotoCore(key,lotoCarryIn(key),userWin);}
+
+/* ---- ナンバーズ風 ---- */
+function permsOf(digits){
+ var n=digits.length,f=1,i,cnt={},k;
+ for(i=2;i<=n;i++)f*=i;
+ for(i=0;i<n;i++)cnt[digits[i]]=(cnt[digits[i]]||0)+1;
+ for(k in cnt){var d=1;for(i=2;i<=cnt[k];i++)d*=i;f/=d;}
+ return f;
+}
+function numbersDraw(key,kind){
+ var r=rngFor(key+"#"+kind);
+ var n=(kind==="n3")?3:4,digits=[],i;
+ for(i=0;i<n;i++)digits.push(Math.floor(r()*10));
+ var base=(kind==="n3")?2.0e8:1.5e8;
+ var sales=Math.round(base*(0.85+0.3*r())/1e5)*1e5;
+ var tickets=sales/200,combos=(kind==="n3")?1000:10000,perms=permsOf(digits);
+ var stOthers=approxPoisson(tickets*0.7/combos,r);
+ var boxOthers=(perms>1)?approxPoisson(tickets*0.3*perms/combos,r):0;
+ return{digits:digits,sales:sales,perms:perms,stOthers:stOthers,boxOthers:boxOthers};
+}
+function numbersSettle(key,kind,userSt,userBox){
+ var d=numbersDraw(key,kind);
+ var pool=d.sales*0.45;
+ var stTotal=d.stOthers+userSt,boxTotal=d.boxOthers+userBox;
+ var units=stTotal+(d.perms>1?boxTotal/d.perms:0);
+ var stAmt=0,boxAmt=0;
+ if(units>0){var base=pool/units;stAmt=floor100(base);if(d.perms>1)boxAmt=floor100(base/d.perms);}
+ return{draw:d,pool:pool,stAmt:stAmt,boxAmt:boxAmt,stCount:stTotal,boxCount:boxTotal};
+}
+function numbersIsWin(pick,drawDigits,type){
+ if(type==="st")return pick.join("")===drawDigits.join("");
+ var a=pick.slice().sort(),b=drawDigits.slice().sort();
+ return a.join("")===b.join("");
+}
+</script>
+<script>
+"use strict";
+/* ================= 状態管理 ================= */
+var LS_KEY="takarakuji_repro_v1";
+var state={tickets:[]};
+try{var saved=localStorage.getItem(LS_KEY);if(saved)state=JSON.parse(saved);}catch(e){}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var PRICES={jumbo:300,loto:200,n3:200,n4:200};
+function gameOf(t){return t.game;}
+function priceOf(t){return PRICES[t.game]*t.qty;}
+function nextDrawDate(){var d=new Date();d.setMinutes(0,0,0);return new Date(d.getTime()+3600000);}
+function latestDrawDate(){var d=new Date();d.setMinutes(0,0,0);return d;}
+function drawLabel(d){return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours(),2)+":00発表";}
+function ticketsFor(epoch){return state.tickets.filter(function(t){return t.draw===epoch;});}
+function clampQty(v){v=parseInt(v,10);if(isNaN(v)||v<1)v=1;if(v>10000)v=10000;return v;}
+var uidSeq=1;
+function addTicket(t){t.id=Date.now()+"_"+(uidSeq++);state.tickets.push(t);save();}
+
+/* 自分の当選口数を数える */
+function myLotoWins(list,key){
+ var d=lotoDraw(key),w=[0,0,0,0,0];
+ list.forEach(function(t){if(t.game!=="loto")return;var g=lotoGrade(t.pick,d);if(g>=0)w[g]+=t.qty;});
+ return w;
+}
+function myNumbersWins(list,key,kind){
+ var d=numbersDraw(key,kind),st=0,box=0;
+ list.forEach(function(t){if(t.game!==kind)return;if(numbersIsWin(t.pick,d.digits,t.type)){if(t.type==="st")st+=t.qty;else box+=t.qty;}});
+ return{st:st,box:box};
+}
+function myJumboWinAmount(list,key){
+ var d=jumboDraw(key),total=0,detail=[];
+ list.forEach(function(t){if(t.game!=="jumbo")return;var gs=jumboWonGrades(t.kumi,t.num,d);var amt=0;gs.forEach(function(g){amt+=JUMBO_TABLE[g].amount;});if(amt>0){total+=amt*t.qty;detail.push({t:t,grades:gs,amt:amt*t.qty});}});
+ return{total:total,detail:detail};
+}
+/* 1回分の精算 */
+function settleDraw(epoch){
+ var key=drawKeyOf(new Date(epoch)),list=ticketsFor(epoch);
+ var cost=0;list.forEach(function(t){cost+=priceOf(t);});
+ var win=0;
+ var lw=myLotoWins(list,key),ls=lotoSettle(key,lw),i;
+ for(i=0;i<5;i++)win+=ls.amounts[i]*lw[i];
+ ["n3","n4"].forEach(function(kind){
+  var w=myNumbersWins(list,key,kind),s=numbersSettle(key,kind,w.st,w.box);
+  win+=s.stAmt*w.st+s.boxAmt*w.box;
+ });
+ win+=myJumboWinAmount(list,key).total;
+ return{key:key,list:list,cost:cost,win:win};
+}
+function allTotals(){
+ var cost=0,i;state.tickets.forEach(function(t){cost+=priceOf(t);});
+ var epochs={},win=0;
+ state.tickets.forEach(function(t){epochs[t.draw]=true;});
+ var now=latestDrawDate().getTime();
+ Object.keys(epochs).forEach(function(ep){if(+ep<=now)win+=settleDraw(+ep).win;});
+ return{cost:cost,win:win,balance:win-cost};
+}
+
+/* ================= 購入フォーム ================= */
+document.querySelectorAll(".tab-btn").forEach(function(b){
+ b.addEventListener("click",function(){
+  document.querySelectorAll(".tab-btn").forEach(function(x){x.classList.remove("active");});
+  document.querySelectorAll(".game-panel").forEach(function(x){x.classList.remove("active");});
+  b.classList.add("active");$("panel-"+b.getAttribute("data-tab")).classList.add("active");
+ });
+});
+function msg(id,text,ok){var m=$(id);m.textContent=text;m.className="msg "+(ok?"ok":"err");}
+
+/* ジャンボ購入 */
+function jumboRandom(){return{kumi:1+Math.floor(Math.random()*200),num:100000+Math.floor(Math.random()*100000)};}
+$("jRandom1").addEventListener("click",function(){var r=jumboRandom();$("jKumi").value=r.kumi;$("jNum").value=r.num;});
+$("jBuy").addEventListener("click",function(){
+ var kumi=parseInt($("jKumi").value,10),num=parseInt($("jNum").value,10),qty=clampQty($("jQty").value);
+ if(!(kumi>=1&&kumi<=200)){msg("jMsg","組は1〜200で入力してください",false);return;}
+ if(!(num>=100000&&num<=199999)){msg("jMsg","番号は100000〜199999で入力してください",false);return;}
+ addTicket({draw:nextDrawDate().getTime(),game:"jumbo",kumi:kumi,num:num,qty:qty});
+ msg("jMsg",pad(kumi,2)+"組 "+num+"番 を "+qty+"口買いました（"+fmtYen(300*qty)+"円）",true);renderAll();
+});
+$("jBuyRandom").addEventListener("click",function(){
+ var qty=clampQty($("jQty").value),i;
+ for(i=0;i<qty;i++){var r=jumboRandom();addTicket({draw:nextDrawDate().getTime(),game:"jumbo",kumi:r.kumi,num:r.num,qty:1});}
+ msg("jMsg","ランダムで "+qty+"口買いました（"+fmtYen(300*qty)+"円）",true);renderAll();
+});
+
+/* ロト購入 */
+var lotoSel=[];
+(function(){var g=$("lotoGrid"),i,b;
+ for(i=1;i<=43;i++){b=document.createElement("button");b.type="button";b.className="num-btn";b.textContent=i;b.setAttribute("data-n",i);
+  b.addEventListener("click",function(){
+   var n=+this.getAttribute("data-n"),ix=lotoSel.indexOf(n);
+   if(ix>=0){lotoSel.splice(ix,1);this.classList.remove("sel");}
+   else{if(lotoSel.length>=6){msg("lotoMsg","数字は6個までです",false);return;}lotoSel.push(n);this.classList.add("sel");}
+   $("lotoCount").textContent=lotoSel.length;
+  });
+  g.appendChild(b);}
+})();
+function lotoRandomPick(){var p=[],a=[],i;for(i=1;i<=43;i++)a.push(i);for(i=0;i<6;i++)p.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);return p.sort(function(x,y){return x-y;});}
+$("lotoQP").addEventListener("click",function(){
+ lotoSel=lotoRandomPick();
+ document.querySelectorAll("#lotoGrid .num-btn").forEach(function(b){b.classList.toggle("sel",lotoSel.indexOf(+b.getAttribute("data-n"))>=0);});
+ $("lotoCount").textContent=lotoSel.length;
+});
+$("lotoBuy").addEventListener("click",function(){
+ if(lotoSel.length!==6){msg("lotoMsg","数字を6個選んでください",false);return;}
+ var qty=clampQty($("lotoQty").value);
+ addTicket({draw:nextDrawDate().getTime(),game:"loto",pick:lotoSel.slice().sort(function(a,b){return a-b;}),qty:qty});
+ msg("lotoMsg",lotoSel.slice().sort(function(a,b){return a-b;}).join("・")+" を "+qty+"口買いました（"+fmtYen(200*qty)+"円）",true);renderAll();
+});
+$("lotoBuyRandom").addEventListener("click",function(){
+ var qty=clampQty($("lotoQty").value),i;
+ for(i=0;i<qty;i++)addTicket({draw:nextDrawDate().getTime(),game:"loto",pick:lotoRandomPick(),qty:1});
+ msg("lotoMsg","ランダムで "+qty+"口買いました（"+fmtYen(200*qty)+"円）",true);renderAll();
+});
+
+/* ナンバーズ購入 */
+var nKind="n3",nType="st";
+function nDigitCount(){return nKind==="n3"?3:4;}
+function renderDigitSelectors(){
+ var box=$("nDigits");box.innerHTML="";
+ for(var i=0;i<nDigitCount();i++){
+  var s=document.createElement("select");s.id="nDig"+i;s.setAttribute("aria-label",(i+1)+"桁目");
+  for(var d=0;d<=9;d++){var o=document.createElement("option");o.value=d;o.textContent=d;s.appendChild(o);}
+  s.value=Math.floor(Math.random()*10);box.appendChild(s);
+ }
+ $("nMode3").style.outline=(nKind==="n3")?"3px solid #4f46e5":"";
+ $("nMode4").style.outline=(nKind==="n4")?"3px solid #4f46e5":"";
+ $("nTypeSt").style.outline=(nType==="st")?"3px solid #4f46e5":"";
+ $("nTypeBox").style.outline=(nType==="box")?"3px solid #4f46e5":"";
+}
+$("nMode3").addEventListener("click",function(){nKind="n3";renderDigitSelectors();});
+$("nMode4").addEventListener("click",function(){nKind="n4";renderDigitSelectors();});
+$("nTypeSt").addEventListener("click",function(){nType="st";renderDigitSelectors();});
+$("nTypeBox").addEventListener("click",function(){nType="box";renderDigitSelectors();});
+$("nRandom1").addEventListener("click",function(){for(var i=0;i<nDigitCount();i++)$("nDig"+i).value=Math.floor(Math.random()*10);});
+function currentPick(){var p=[];for(var i=0;i<nDigitCount();i++)p.push(+$("nDig"+i).value);return p;}
+$("nBuy").addEventListener("click",function(){
+ var pick=currentPick(),qty=clampQty($("nQty").value);
+ if(nType==="box"&&permsOf(pick)===1){msg("nMsg","すべて同じ数字はボックスで買えません",false);return;}
+ addTicket({draw:nextDrawDate().getTime(),game:nKind,pick:pick,type:nType,qty:qty});
+ msg("nMsg",(nKind==="n3"?"ナンバーズ3":"ナンバーズ4")+" "+pick.join("")+"（"+(nType==="st"?"ストレート":"ボックス")+"）を "+qty+"口買いました（"+fmtYen(200*qty)+"円）",true);renderAll();
+});
+$("nBuyRandom").addEventListener("click",function(){
+ var qty=clampQty($("nQty").value),i,p;
+ for(i=0;i<qty;i++){p=[];for(var j=0;j<nDigitCount();j++)p.push(Math.floor(Math.random()*10));
+  if(nType==="box"&&permsOf(p)===1)p[0]=(p[0]+1)%10;
+  addTicket({draw:nextDrawDate().getTime(),game:nKind,pick:p,type:nType,qty:1});}
+ msg("nMsg","ランダムで "+qty+"口買いました（"+fmtYen(200*qty)+"円）",true);renderAll();
+});
+</script>
+<script>
+"use strict";
+/* ================= 描画 ================= */
+function kumiStr(k){return (k<100?pad(k,2):String(k))+"組";}
+function renderStatus(){
+var t=allTotals();
+$("stCost").textContent=fmtYen(t.cost)+"円";
+$("stWin").textContent=fmtYen(t.win)+"円";
+var b=$("stBalance");b.textContent=(t.balance>0?"+":"")+fmtYen(t.balance)+"円";
+b.className="value "+(t.balance>0?"plus":(t.balance<0?"minus":""));
+$("nextDrawLabel").textContent=drawLabel(nextDrawDate());
+}
+function ticketDesc(t){
+if(t.game==="jumbo")return "ジャンボ "+kumiStr(t.kumi)+" "+t.num+"番 ×"+t.qty+"口";
+if(t.game==="loto")return "ロト6風 "+t.pick.join("・")+" ×"+t.qty+"口";
+return (t.game==="n3"?"ナンバーズ3":"ナンバーズ4")+" "+t.pick.join("")+"（"+(t.type==="st"?"ストレート":"ボックス")+"）×"+t.qty+"口";
+}
+function renderNextTickets(){
+var ep=nextDrawDate().getTime(),list=ticketsFor(ep),box=$("nextTickets");
+if(!list.length){box.innerHTML='<span class="small">まだ買っていません</span>';return;}
+box.innerHTML="";
+list.forEach(function(t){
+var row=document.createElement("div");row.className="entry";
+var s=document.createElement("span");s.textContent=ticketDesc(t)+"（"+fmtYen(priceOf(t))+"円）";
+var btn=document.createElement("button");btn.type="button";btn.className="del-btn";btn.textContent="取消";
+btn.addEventListener("click",function(){state.tickets=state.tickets.filter(function(x){return x.id!==t.id;});save();renderAll();});
+row.appendChild(s);row.appendChild(btn);box.appendChild(row);
+});
+}
+
+/* --- 抽選結果 --- */
+var revealTimer=null;
+function stopReveal(){
+if(revealTimer){clearInterval(revealTimer);revealTimer=null;}
+document.querySelectorAll(".ball.hide").forEach(function(b){b.classList.remove("hide");});
+}
+function playReveal(){
+stopReveal();
+var balls=document.querySelectorAll("#lotoBalls.ball, #n3Balls.ball, #n4Balls.ball");
+balls.forEach(function(b){b.classList.add("hide");});
+var i=0;
+revealTimer=setInterval(function(){
+if(i>=balls.length){stopReveal();return;}
+balls[i].classList.remove("hide");i++;
+},500);
+}
+document.querySelectorAll(".balls").forEach(function(c){c.addEventListener("click",stopReveal);});
+
+function populateDrawSelect(){
+var sel=$("drawSelect"),cur=sel.value,now=latestDrawDate().getTime(),set={},opts=[],i,ep;
+for(i=0;i<48;i++){ep=now-i*3600000;set[ep]=true;}
+state.tickets.forEach(function(t){if(t.draw<=now)set[t.draw]=true;});
+Object.keys(set).forEach(function(k){opts.push(+k);});
+opts.sort(function(a,b){return b-a;});
+sel.innerHTML="";
+opts.forEach(function(ep){var o=document.createElement("option");o.value=ep;o.textContent=drawLabel(new Date(ep));sel.appendChild(o);});
+if(cur&&set[cur])sel.value=cur;
+}
+function selectedEpoch(){var v=+$("drawSelect").value;return isNaN(v)?latestDrawDate().getTime():v;}
+
+function renderResults(){
+var epoch=selectedEpoch(),key=drawKeyOf(new Date(epoch)),list=ticketsFor(epoch);
+/* ジャンボ */
+var jd=jumboDraw(key),jm=myJumboWinAmount(list,key);
+var jw={};jm.detail.forEach(function(d){d.grades.forEach(function(g){jw[g]=true;});});
+var prev=jd.g1.num===100000?199999:jd.g1.num-1,next=jd.g1.num===199999?100000:jd.g1.num+1;
+var nums=[
+kumiStr(jd.g1.kumi)+" "+jd.g1.num+"番",
+kumiStr(jd.g1.kumi)+" "+prev+"番 と "+next+"番",
+jd.g1.num+"番（組違い）",
+kumiStr(jd.g2.kumi)+" "+jd.g2.num+"番",
+jd.g3.map(function(x){return kumiStr(x.kumi)+" "+x.num+"番";}).join(" ／ "),
+jd.g4.map(function(x){return "組下1桁"+(x.kumi%10)+" "+x.num+"番";}).join(" ／ "),
+jd.d3.map(function(x){return pad(x,3);}).join(" ／ "),
+pad(jd.d2,2),String(jd.d1)
+];
+var conds=["組と番号が完全一致","1等と同じ組で番号が前後","1等と番号が一致し組が違う","組と番号が完全一致","組と番号が完全一致","組の下1桁と番号が一致","番号の下3桁が一致","番号の下2桁が一致","番号の下1桁が一致"];
+var html='<div class="ticket"><div class="t-head"><span>年末ジャンボ風</span><span>'+drawLabel(new Date(epoch))+'</span></div><div class="t-main">1等 '+kumiStr(jd.g1.kumi)+" "+jd.g1.num+'番</div><div class="t-sub">1等賞金 7億円（1ユニット2,000万枚あたり1本）</div></div>';
+html+='<table class="tbl"><tr><th>等級</th><th>当せん番号</th><th>条件</th><th>賞金</th><th>本数</th></tr>';
+JUMBO_TABLE.forEach(function(row,i){
+html+='<tr'+(jw[i]?' class="hit"':'')+'><td>'+row.grade+'</td><td>'+esc(nums[i])+'</td><td>'+conds[i]+'</td><td>'+fmtYen(row.amount)+'円</td><td>'+fmtYen(row.count)+'本</td></tr>';
+});
+html+='</table>';
+$("jumboResult").innerHTML=html;
+var jt=list.filter(function(t){return t.game==="jumbo";});
+if(jt.length){
+var jhtml='<div style="margin-top:8px">';
+jt.forEach(function(t){
+var gs=jumboWonGrades(t.kumi,t.num,jd),amt=0;gs.forEach(function(g){amt+=JUMBO_TABLE[g].amount;});
+jhtml+='<span class="mini-ticket'+(amt>0?" win":"")+'">'+kumiStr(t.kumi)+" "+t.num+"番 ×"+t.qty+(amt>0?" → "+gs.map(function(g){return JUMBO_TABLE[g].grade;}).join("・")+" "+fmtYen(amt*t.qty)+"円":"")+'</span>';
+});
+jhtml+='<div class="small">ジャンボ当選合計：'+fmtYen(jm.total)+'円</div></div>';
+$("jumboMine").innerHTML=jhtml;
+}else $("jumboMine").innerHTML='<div class="small" style="margin-top:6px">この回のジャンボ券は買っていません</div>';
+
+/* ロト */
+var lw=myLotoWins(list,key),ls=lotoSettle(key,lw),ld=ls.draw;
+var ballsHtml='<span class="ball-label">本数字（タップで全表示）</span>';
+ld.main.forEach(function(n){ballsHtml+='<span class="ball">'+n+'</span>';});
+ballsHtml+='<span class="ball-label" style="width:auto;margin-left:6px">ボーナス</span><span class="ball bonus">'+ld.bonus+'</span>';
+$("lotoBalls").innerHTML=ballsHtml;
+var lconds=["6個すべて一致","5個一致＋ボーナス数字","5個一致","4個一致","3個一致"];
+var lhtml="";
+if(ls.carryIn>0)lhtml+='<div class="carry">前回から <strong>キャリーオーバー '+fmtYen(ls.carryIn)+'円</strong> が1等に加算されています</div>';
+lhtml+='<div class="small" style="margin-top:6px">仮想発売総額：'+fmtYen(ld.sales)+'円 ／ 賞金総額（45%）：'+fmtYen(Math.floor(ls.pool))+'円</div>';
+lhtml+='<table class="tbl"><tr><th>等級</th><th>条件</th><th>賞金額（1口）</th><th>当選口数</th></tr>';
+for(var g=0;g<5;g++){
+var hitL=lw[g]>0;
+lhtml+='<tr'+(hitL?' class="hit"':'')+'><td>'+(g+1)+'等</td><td>'+lconds[g]+'</td><td>'+(g===4?"1,000円":(ls.counts[g]>0?fmtYen(ls.amounts[g])+"円":"―"))+'</td><td>'+(ls.counts[g]>0?fmtYen(ls.counts[g])+"口":"当選なし")+'</td></tr>';
+}
+lhtml+='</table>';
+if(ls.carryOut>0)lhtml+='<div class="carry">次回へ <strong>キャリーオーバー '+fmtYen(ls.carryOut)+'円</strong></div>';
+$("lotoResult").innerHTML=lhtml;
+var lt=list.filter(function(t){return t.game==="loto";});
+if(lt.length){
+var lthtml='<div style="margin-top:8px">',ltotal=0;
+lt.forEach(function(t){var gr=lotoGrade(t.pick,ld),amt=gr>=0?ls.amounts[gr]*t.qty:0;ltotal+=amt;
+lthtml+='<span class="pick-chip'+(amt>0?" win":"")+'">'+t.pick.join("・")+" ×"+t.qty+(amt>0?" → "+(gr+1)+"等 "+fmtYen(amt)+"円":"")+'</span>';});
+lthtml+='<div class="small">ロト6風 当選合計：'+fmtYen(ltotal)+'円</div></div>';
+$("lotoMine").innerHTML=lthtml;
+}else $("lotoMine").innerHTML='<div class="small" style="margin-top:6px">この回のロト6風は買っていません</div>';
+
+/* ナンバーズ */
+[["n3","n3"],["n4","n4"]].forEach(function(pair){
+var kind=pair[0],pfx=pair[1];
+var w=myNumbersWins(list,key,kind),s=numbersSettle(key,kind,w.st,w.box),nd=s.draw;
+var bh='<span class="ball-label">当せん数字（タップで全表示）</span>';
+nd.digits.forEach(function(dg){bh+='<span class="ball digit">'+dg+'</span>';});
+$(pfx+"Balls").innerHTML=bh;
+var nhtml='<div class="small" style="margin-top:4px">仮想発売総額：'+fmtYen(nd.sales)+'円 ／ 賞金総額（45%）：'+fmtYen(Math.floor(s.pool))+'円'+(nd.perms>1?" ／ 当せん数字の並び替えは"+nd.perms+"通り":" ／ ゾロ目のためボックス当選なし")+'</div>';
+nhtml+='<table class="tbl"><tr><th>申込タイプ</th><th>賞金額（1口）</th><th>当選口数</th></tr>';
+nhtml+='<tr'+(w.st>0?' class="hit"':'')+'><td>ストレート</td><td>'+(s.stCount>0?fmtYen(s.stAmt)+"円":"―")+'</td><td>'+(s.stCount>0?fmtYen(s.stCount)+"口":"当選なし")+'</td></tr>';
+nhtml+='<tr'+(w.box>0?' class="hit"':'')+'><td>ボックス</td><td>'+(nd.perms>1?(s.boxCount>0?fmtYen(s.boxAmt)+"円":"―"):"対象外")+'</td><td>'+(nd.perms>1?(s.boxCount>0?fmtYen(s.boxCount)+"口":"当選なし"):"―")+'</td></tr>';
+nhtml+='</table>';
+$(pfx+"Result").innerHTML=nhtml;
+var nt=list.filter(function(t){return t.game===kind;});
+if(nt.length){
+var nthtml='<div style="margin-top:8px">',ntotal=0;
+nt.forEach(function(t){var win=numbersIsWin(t.pick,nd.digits,t.type);var amt=win?(t.type==="st"?s.stAmt:s.boxAmt)*t.qty:0;ntotal+=amt;
+nthtml+='<span class="pick-chip'+(amt>0?" win":"")+'">'+t.pick.join("")+"（"+(t.type==="st"?"ストレート":"ボックス")+"）×"+t.qty+(amt>0?" → "+fmtYen(amt)+"円":"")+'</span>';});
+nthtml+='<div class="small">'+(kind==="n3"?"ナンバーズ3":"ナンバーズ4")+' 当選合計：'+fmtYen(ntotal)+'円</div></div>';
+$(pfx+"Mine").innerHTML=nthtml;
+}else $(pfx+"Mine").innerHTML='<div class="small" style="margin-top:6px">この回は買っていません</div>';
+});
+}
+
+/* --- 履歴とグラフ --- */
+function renderHistory(){
+var epochs={},now=latestDrawDate().getTime();
+state.tickets.forEach(function(t){epochs[t.draw]=true;});
+var list=Object.keys(epochs).map(Number).sort(function(a,b){return b-a;});
+var box=$("history");
+if(!list.length){box.innerHTML='<span class="small">まだ記録がありません</span>';return;}
+var html="";
+list.forEach(function(ep){
+var s=settleDraw(ep),qty=0;s.list.forEach(function(t){qty+=t.qty;});
+var announced=ep<=now,diff=s.win-s.cost;
+html+='<div class="hist-item"><div class="h-top"><span>'+drawLabel(new Date(ep))+'</span><span>'+(announced?("当選 "+fmtYen(s.win)+"円 ／ 収支 "+(diff>0?"+":"")+fmtYen(diff)+"円"):"抽選待ち")+'</span></div><div class="small">購入 '+qty+'口（'+fmtYen(s.cost)+'円）</div></div>';
+});
+box.innerHTML=html;
+}
+function renderGraph(){
+var cv=$("graph"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ctx.clearRect(0,0,W,H);
+var epochs={},now=latestDrawDate().getTime();
+state.tickets.forEach(function(t){if(t.draw<=now)epochs[t.draw]=true;});
+var list=Object.keys(epochs).map(Number).sort(function(a,b){return a-b;});
+var pts=[],run=0;
+list.forEach(function(ep){var s=settleDraw(ep);run+=s.win-s.cost;pts.push(run);});
+ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,H-14);ctx.lineTo(W,H-14);ctx.stroke();
+if(!pts.length){ctx.fillStyle="#64748b";ctx.font="14px sans-serif";ctx.fillText("発表済みの抽選がまだありません",16,30);return;}
+var min=Math.min(0,Math.min.apply(null,pts)),max=Math.max(0,Math.max.apply(null,pts));
+if(max-min===0){max+=1000;min-=1000;}
+var padT=22,padB=22,plotH=H-padT-padB;
+function Y(v){return padT+plotH*(1-(v-min)/(max-min));}
+ctx.strokeStyle="#94a3b8";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#64748b";ctx.font="11px sans-serif";
+ctx.fillText("最高 "+fmtYen(max)+"円",6,14);
+ctx.fillText("最低 "+fmtYen(min)+"円",6,H-4);
+var stepX=pts.length>1?(W-24)/(pts.length-1):0;
+ctx.strokeStyle="#4f46e5";ctx.lineWidth=2.5;ctx.beginPath();
+pts.forEach(function(v,i){var x=12+stepX*i,y=Y(v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+ctx.stroke();
+ctx.fillStyle="#4f46e5";
+pts.forEach(function(v,i){var x=12+stepX*i,y=Y(v);ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();});
+var last=pts[pts.length-1];
+ctx.fillStyle=last>=0?"#047857":"#dc2626";ctx.font="bold 13px sans-serif";
+ctx.fillText("現在 "+(last>0?"+":"")+fmtYen(last)+"円",Math.max(6,W-170),14);
+}
+
+function renderAll(){renderStatus();renderNextTickets();populateDrawSelect();renderResults();renderHistory();renderGraph();}
+
+/* ================= シェア・リセット・時計 ================= */
+$("shareBtn").addEventListener("click",function(){
+var t=allTotals(),now=latestDrawDate().getTime(),epochs={};
+state.tickets.forEach(function(x){if(x.draw<=now)epochs[x.draw]=true;});
+var eps=Object.keys(epochs).map(Number).sort(function(a,b){return b-a;});
+var line="まだ抽選結果がありません";
+if(eps.length){var s=settleDraw(eps[0]);
+line=drawLabel(new Date(eps[0]))+"の抽選で "+(s.win>0?fmtYen(s.win)+"円当選！":"当選なし")+"（購入"+fmtYen(s.cost)+"円）";}
+var text=""+line+"\n累計収支は"+(t.balance>0?"+":"")+fmtYen(t.balance)+"円（購入"+fmtYen(t.cost)+"円／当選"+fmtYen(t.win)+"円）\n#宝くじ再現シミュレーター";
+function done(){$("shareMsg").textContent="コピーしました";$("shareMsg").className="msg ok";}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
+else{fallbackCopy(text);done();}
+});
+function fallbackCopy(text){
+var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);
+}
+$("resetBtn").addEventListener("click",function(){
+if(confirm("購入履歴と収支データをすべて消します。よろしいですか？")){state={tickets:[]};save();renderAll();}
+});
+$("replayBtn").addEventListener("click",playReveal);
+$("drawSelect").addEventListener("change",function(){stopReveal();renderResults();});
+
+var lastLatest=latestDrawDate().getTime();
+function tick(){
+var now=new Date(),next=nextDrawDate(),ms=next-now;
+var sec=Math.ceil(ms/1000),mm=Math.floor(sec/60),ss=sec%60;
+$("countdown").textContent=pad(mm,2)+":"+pad(ss,2);
+var cur=latestDrawDate().getTime();
+if(cur!==lastLatest){lastLatest=cur;renderAll();playReveal();}
+}
+renderDigitSelectors();
+renderAll();
+setInterval(tick,1000);tick();
+</script>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+</body>
+</html>

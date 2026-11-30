@@ -416,4 +416,16 @@
     <loc>https://shishibow.github.io/auto-tools/目次ページ/日の出・日の入り時刻チェック/</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/シールガチャとシール帳/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/宝くじ再現シミュレーター/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/パチンコ再現シミュレーター/</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>

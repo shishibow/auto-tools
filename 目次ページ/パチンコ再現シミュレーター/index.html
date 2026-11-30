@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パチンコ再現シミュレーター｜確率・確変・収支を再現</title>
+<meta name="description" content="ミドル・ライトミドル・甘デジのスペックを再現した仮想パチンコシミュレーター。大当たり確率、確変・ST・時短、ボーダーライン、収支グラフまで再現。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #101018; color: #f0f0f5; min-height: 100vh;
+    padding: 12px 12px 32px; max-width: 560px; margin: 0 auto;
+  }
+  h1 { font-size: 20px; text-align: center; padding: 8px 0 2px; letter-spacing: .05em; }
+  .sub { text-align: center; font-size: 12px; color: #b9b9cc; margin-bottom: 10px; }
+  .notice {
+    background: #2a2118; border: 1px solid #8a6d2f; color: #f3d98b;
+    font-size: 12px; line-height: 1.6; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .card { background: #1b1b28; border: 1px solid #34344a; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size: 14px; color: #ffd75e; margin-bottom: 8px; letter-spacing: .05em; }
+  .spec-btns { display: flex; gap: 8px; }
+  .spec-btns button {
+    flex: 1; min-height: 52px; border-radius: 10px; border: 2px solid #44445e;
+    background: #23233a; color: #eee; font-size: 15px; font-weight: 700; cursor: pointer; padding: 6px 2px;
+  }
+  .spec-btns button small { display: block; font-size: 11px; font-weight: 400; color: #b9b9cc; margin-top: 2px; }
+  .spec-btns button.active { border-color: #ffd75e; background: #3a3320; color: #ffd75e; }
+  .spec-btns button.active small { color: #e8cf8a; }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  table.spec th, table.spec td { border: 1px solid #3a3a52; padding: 5px 7px; text-align: left; }
+  table.spec th { background: #262640; color: #cfd0e8; width: 34%; font-weight: 600; }
+  table.dist { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+  table.dist th, table.dist td { border: 1px solid #3a3a52; padding: 4px 7px; text-align: center; }
+  table.dist th { background: #262640; color: #cfd0e8; }
+  .dist-title { font-size: 12px; color: #b9b9cc; margin-top: 10px; }
+  .machine {
+    background: linear-gradient(180deg, #262640, #171724);
+    border: 2px solid #4a4a6a; border-radius: 14px; padding: 14px 12px; text-align: center; margin-bottom: 12px;
+  }
+  .state-label {
+    display: inline-block; font-size: 14px; font-weight: 700; padding: 4px 16px; border-radius: 999px;
+    background: #33334f; color: #dfe0f5; margin-bottom: 8px; min-height: 28px;
+  }
+  .state-label.hot { background: #7a1622; color: #ffd9de; box-shadow: 0 0 14px rgba(255,60,80,.55); }
+  .state-label.jitan { background: #14532d; color: #c9f5d8; }
+  .digital {
+    font-family: "Courier New", monospace; font-size: 52px; font-weight: 700; color: #ff3b30;
+    background: #0a0a0f; border: 2px inset #3a3a52; border-radius: 8px; padding: 4px 8px;
+    letter-spacing: .12em; text-shadow: 0 0 12px rgba(255,59,48,.8); line-height: 1.15;
+  }
+  .digital-cap { font-size: 11px; color: #9a9ab5; margin-top: 4px; }
+  .chain { font-size: 15px; font-weight: 700; color: #ffd75e; min-height: 22px; margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat { background: #1b1b28; border: 1px solid #34344a; border-radius: 10px; padding: 8px 10px; }
+  .stat .k { font-size: 11px; color: #9a9ab5; }
+  .stat .v { font-size: 19px; font-weight: 700; margin-top: 1px; }
+  .stat .v.plus { color: #4ade80; }
+  .stat .v.minus { color: #ff6b6b; }
+  .controls { display: flex; gap: 8px; margin-bottom: 8px; }
+  .controls button {
+    flex: 1; min-height: 56px; border-radius: 12px; border: none; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  #btnSpin { background: #e8b90f; color: #201a00; }
+  #btnSpin:active { background: #c9a00c; }
+  #btnAuto { background: #2f6fed; color: #fff; }
+  #btnAuto.on { background: #b3273a; }
+  .row { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; font-size: 13px; }
+  .row label { white-space: nowrap; color: #cfd0e8; }
+  .row output { font-weight: 700; color: #ffd75e; min-width: 74px; text-align: right; }
+  input[type="range"] { flex: 1; height: 36px; accent-color: #e8b90f; }
+  .speed-btns { display: flex; gap: 6px; flex: 1; }
+  .speed-btns button {
+    flex: 1; min-height: 48px; border-radius: 8px; border: 2px solid #44445e; background: #23233a; color: #eee; font-size: 13px; cursor: pointer;
+  }
+  .speed-btns button.active { border-color: #2f6fed; color: #9dbcf5; }
+  .border-line { font-size: 12.5px; color: #b9b9cc; margin-top: 6px; line-height: 1.6; }
+  .border-line b { color: #ffd75e; }
+  canvas#graph { width: 100%; height: 150px; background: #0d0d14; border: 1px solid #34344a; border-radius: 8px; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    flex: 1; min-height: 52px; border-radius: 10px; border: 2px solid #44445e; background: #23233a; color: #eee; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  #btnShare { border-color: #1d9bf0; color: #7cc4f7; }
+  .hit-banner {
+    display: none; text-align: center; border-radius: 12px; padding: 14px 10px; margin-bottom: 12px;
+    background: linear-gradient(90deg, #7a1622, #b8860b, #7a1622); color: #fff;
+    font-size: 19px; font-weight: 800; letter-spacing: .06em; animation: flash .5s infinite alternate;
+  }
+  .hit-banner.show { display: block; }
+  @keyframes flash { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+  .log { font-size: 12px; color: #9a9ab5; line-height: 1.7; min-height: 20px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #2f6fed; color: #fff; font-size: 14px; padding: 10px 20px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+  footer { font-size: 11px; color: #77778f; line-height: 1.7; margin-top: 4px; }
+  /* ===== 盤面・演出まわり ===== */
+  .machine { position: relative; }
+  .tower-lamp { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+  .tower-lamp .tl { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #55556e; display: inline-block; }
+  .tower-lamp .tl.r { background: #571520; }
+  .tower-lamp .tl.y { background: #574a15; }
+  .tower-lamp .tl.g { background: #14502b; }
+  .tower-lamp.celebrate .tl.r { animation: lampR .28s infinite alternate; }
+  .tower-lamp.celebrate .tl.y { animation: lampY .28s .09s infinite alternate; }
+  .tower-lamp.celebrate .tl.g { animation: lampG .28s .18s infinite alternate; }
+  @keyframes lampR { from { background: #571520; } to { background: #ff3b30; box-shadow: 0 0 16px #ff3b30; } }
+  @keyframes lampY { from { background: #574a15; } to { background: #ffd75e; box-shadow: 0 0 16px #ffd75e; } }
+  @keyframes lampG { from { background: #14502b; } to { background: #2eff7a; box-shadow: 0 0 16px #2eff7a; } }
+  .data-strip {
+    font-family: "Courier New", monospace; background: #0a0f0a; border: 1px solid #2c4a34; border-radius: 6px;
+    color: #7dff9a; font-size: 13px; padding: 6px 8px; margin-bottom: 10px; text-shadow: 0 0 6px rgba(80,255,140,.55);
+  }
+  .data-strip b { color: #eaffef; }
+  .sound-btn {
+    position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 4px 10px; border-radius: 8px;
+    border: 1px solid #44445e; background: #23233a; color: #eee; font-size: 12px; cursor: pointer; z-index: 2;
+  }
+  .playfield {
+    background-color: #191926; background-image: radial-gradient(#4c4c66 1.2px, transparent 1.4px);
+    background-size: 22px 22px; border: 2px solid #4a4a6a;
+    border-radius: 46% 46% 14px 14px / 12% 12% 14px 14px; padding: 16px 12px 12px;
+  }
+  .lcd {
+    background: linear-gradient(180deg, #101828, #0a0f1c); border: 3px solid #c8a415; border-radius: 12px;
+    padding: 12px 8px; box-shadow: inset 0 0 24px rgba(0,80,255,.25);
+  }
+  .reels { display: flex; justify-content: center; gap: 8px; margin: 8px 0 4px; }
+  .reel {
+    width: 52px; height: 62px; font-size: 38px; font-weight: 800; border-radius: 8px;
+    background: linear-gradient(180deg, #fdfdfd, #c9cdd9); color: #22242e; border: 2px solid #8a8fa3;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .reel.spinning { animation: reelShake .12s infinite; }
+  .reel.win { background: linear-gradient(180deg, #ffe259, #ffa751); color: #7a1622; box-shadow: 0 0 14px rgba(255,210,63,.85); }
+  @keyframes reelShake { 0% { transform: translateY(-2px); } 50% { transform: translateY(2px); } 100% { transform: translateY(-2px); } }
+  .seg-counter {
+    display: flex; justify-content: center; background: #0a0a0f; border: 2px inset #3a3a52;
+    border-radius: 8px; padding: 8px 4px; margin-top: 6px;
+  }
+  .seg-digit { position: relative; width: 26px; height: 48px; margin: 0 3px; }
+  .seg { position: absolute; background: #2b0f0f; border-radius: 2px; }
+  .seg.on { background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,.9); }
+  .seg-a { top: 0; left: 4px; width: 18px; height: 5px; }
+  .seg-g { top: 21px; left: 4px; width: 18px; height: 5px; }
+  .seg-d { top: 43px; left: 4px; width: 18px; height: 5px; }
+  .seg-f { top: 3px; left: 0; width: 5px; height: 17px; }
+  .seg-b { top: 3px; right: 0; width: 5px; height: 17px; }
+  .seg-e { top: 25px; left: 0; width: 5px; height: 17px; }
+  .seg-c { top: 25px; right: 0; width: 5px; height: 17px; }
+  .holds { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 9px; }
+  .holds-cap { font-size: 11px; color: #9a9ab5; }
+  .hold { width: 16px; height: 16px; border-radius: 50%; background: #2c2c40; border: 2px solid #55556e; display: inline-block; }
+  .hold.on { background: #ffd75e; box-shadow: 0 0 9px rgba(255,215,94,.9); border-color: #ffe98a; }
+  .hit-graph { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding-top: 6px; }
+  .hit-bar { flex: 1; background: linear-gradient(180deg, #ffd75e, #c9930a); border-radius: 2px 2px 0 0; min-height: 4px; }
+</style>
+</head>
+<body>
+<h1>🎰 パチンコ再現シミュレーター</h1>
+<p class="sub">確率・確変／ST・時短・ボーダーライン・収支を再現</p>
+<div class="notice">これは実際のパチンコ遊技・換金とは無関係の<strong>仮想シミュレーター</strong>です。実際のお金は一切かからず、玉や収支はすべて画面上の仮想の数値です。実在機種の名称は使わず、スペック類型（ミドル／ライトミドル／甘デジ）で再現しています。</div>
+
+<div class="card">
+  <h2>スペック選択</h2>
+  <div class="spec-btns" id="specBtns"></div>
+  <div id="specDetail"></div>
+</div>
+
+<div class="machine" id="machine">
+  <div class="tower-lamp" id="towerLamp"><span class="tl r"></span><span class="tl y"></span><span class="tl g"></span></div>
+  <div class="data-strip" id="dataStrip">データカウンタ</div>
+  <button id="btnSound" class="sound-btn">🔊 音ON</button>
+  <div class="playfield">
+    <div class="lcd">
+      <div><span class="state-label" id="stateLabel">通常</span></div>
+      <div class="reels" id="reels"><span class="reel">-</span><span class="reel">-</span><span class="reel">-</span></div>
+      <div class="seg-counter" id="counter"></div>
+      <div class="digital-cap">大当たりまでの回転数</div>
+      <div class="holds"><span class="holds-cap">保留</span><span class="hold" id="hold0"></span><span class="hold" id="hold1"></span><span class="hold" id="hold2"></span><span class="hold" id="hold3"></span></div>
+      <div class="chain" id="chainLabel"></div>
+    </div>
+  </div>
+</div>
+
+<div class="hit-banner" id="hitBanner"></div>
+
+<div class="stats">
+  <div class="stat"><div class="k">投資額</div><div class="v" id="statInvest">0円</div></div>
+  <div class="stat"><div class="k">総回転数</div><div class="v" id="statSpins">0</div></div>
+  <div class="stat"><div class="k">大当たり回数</div><div class="v" id="statHits">0回</div></div>
+  <div class="stat"><div class="k">持ち玉</div><div class="v" id="statBalls">0玉</div></div>
+  <div class="stat" style="grid-column: 1 / -1;"><div class="k">収支（持ち玉×4円 − 投資額）</div><div class="v" id="statBalance">0円</div></div>
+</div>
+
+<div class="card">
+  <div class="controls">
+    <button id="btnSpin">1回転</button>
+    <button id="btnAuto">オート開始</button>
+  </div>
+  <div class="row">
+    <label>オート速度</label>
+    <div class="speed-btns" id="speedBtns">
+      <button data-speed="1">ゆっくり</button>
+      <button data-speed="5" class="active">ふつう</button>
+      <button data-speed="25">高速</button>
+    </div>
+  </div>
+  <div class="row">
+    <label for="rotSlider">回転率</label>
+    <input type="range" id="rotSlider" min="10" max="25" step="0.5" value="20">
+    <output id="rotVal">20.0回/千円</output>
+  </div>
+  <p class="border-line" id="borderLine"></p>
+</div>
+
+<div class="card">
+  <h2>収支グラフ</h2>
+  <canvas id="graph" width="640" height="300"></canvas>
+  <p class="log" id="logLine">スペックを選んで「1回転」からどうぞ。</p>
+</div>
+
+<div class="card">
+  <h2>大当たり履歴（データカウンタ）</h2>
+  <div class="hit-graph" id="hitGraph"></div>
+  <p class="log" id="hitGraphCap">まだ大当たりがありません。</p>
+</div>
+
+<div class="actions">
+  <button id="btnShare">結果をコピー（シェア用）</button>
+  <button id="btnReset">リセット</button>
+</div>
+
+<footer>
+  <p>遊び方：玉は千円（250玉）単位で自動で補充され、投資額に加算されます。確変・ST中は高確率で抽選し、時短中は通常確率のまま電サポ状態として玉減りを抑えて再現しています。出玉・確率は各スペック類型の本家的な構成をもとにした目安です。ボーダーラインは、確変・ST・時短中の玉減り（1回転あたり0.8玉）も見込んで計算しています。</p>
+</footer>
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+/*CORE-START*/
+/* ===== コアロジック（DOM非依存・検証用に抽出可能） ===== */
+var BALL_PRICE = 4;        // 玉貸し 4円/玉
+var BALLS_PER_1000 = 250;  // 千円で250玉
+
+var SPECS = {
+  middle: {
+    id: "middle", name: "ミドル", den: 319.7, modeType: "kakuhen",
+    highDen: 31.97, jitanSpins: 100, stSpins: 0,
+    distNormal: [
+      { r: 10, balls: 1400, type: "kaku", pct: 50 },
+      { r: 10, balls: 1400, type: "norm", pct: 30 },
+      { r: 4,  balls: 560,  type: "kaku", pct: 10 },
+      { r: 4,  balls: 560,  type: "norm", pct: 10 }
+    ],
+    distHigh: [
+      { r: 10, balls: 1400, type: "kaku", pct: 55 },
+      { r: 10, balls: 1400, type: "norm", pct: 25 },
+      { r: 4,  balls: 560,  type: "kaku", pct: 10 },
+      { r: 4,  balls: 560,  type: "norm", pct: 10 }
+    ]
+  },
+  light: {
+    id: "light", name: "ライトミドル", den: 199.8, modeType: "kakuhen",
+    highDen: 49.95, jitanSpins: 100, stSpins: 0,
+    distNormal: [
+      { r: 10, balls: 1400, type: "kaku", pct: 40 },
+      { r: 10, balls: 1400, type: "norm", pct: 25 },
+      { r: 4,  balls: 560,  type: "kaku", pct: 20 },
+      { r: 4,  balls: 560,  type: "norm", pct: 15 }
+    ],
+    distHigh: [
+      { r: 10, balls: 1400, type: "kaku", pct: 50 },
+      { r: 10, balls: 1400, type: "norm", pct: 20 },
+      { r: 4,  balls: 560,  type: "kaku", pct: 15 },
+      { r: 4,  balls: 560,  type: "norm", pct: 15 }
+    ]
+  },
+  ama: {
+    id: "ama", name: "甘デジ", den: 99.9, modeType: "st",
+    highDen: 69.9, jitanSpins: 50, stSpins: 70,
+    distNormal: [
+      { r: 10, balls: 1000, type: "kaku", pct: 25 },
+      { r: 4,  balls: 400,  type: "kaku", pct: 25 },
+      { r: 10, balls: 1000, type: "norm", pct: 20 },
+      { r: 4,  balls: 400,  type: "norm", pct: 30 }
+    ],
+    distHigh: [
+      { r: 10, balls: 1000, type: "kaku", pct: 35 },
+      { r: 4,  balls: 400,  type: "kaku", pct: 30 },
+      { r: 10, balls: 1000, type: "norm", pct: 15 },
+      { r: 4,  balls: 400,  type: "norm", pct: 20 }
+    ]
+  }
+};
+
+function isHit(den) { return Math.random() < 1 / den; }
+
+function pickDist(dist) {
+  var x = Math.random() * 100, acc = 0, i;
+  for (i = 0; i < dist.length; i++) { acc += dist[i].pct; if (x < acc) return dist[i]; }
+  return dist[dist.length - 1];
+}
+function distAvg(dist) { var s = 0, i; for (i = 0; i < dist.length; i++) s += dist[i].balls * dist[i].pct / 100; return s; }
+function distShare(dist, type) { var s = 0, i; for (i = 0; i < dist.length; i++) if (dist[i].type === type) s += dist[i].pct; return s / 100; }
+
+/* 初当たり起点の期待総出玉と、電サポ中の玉消費を計算する（ボーダーの根拠）。
+   1サイクル＝通常状態から始めて通常状態に戻るまで。時短引き戻しはサイクル内の
+   初当たりとして再帰的に数える。電サポ（確変／ST／時短）中は1回転0.8玉の
+   玉減りをコストとして差し引く。 */
+function expectedChain(spec) {
+  var eFirst = distAvg(spec.distNormal);
+  var entry = distShare(spec.distNormal, "kaku");
+  var kAvg = distAvg(spec.distHigh);
+  var q = 1 - Math.pow(1 - 1 / spec.den, spec.jitanSpins); // 時短引き戻し率
+  var jitanRun = spec.den * q; // 時短1回の期待回転数（引き戻し・終了まで）
+  var E, cont, highPerF, pJitan;
+  if (spec.modeType === "kakuhen") {
+    cont = distShare(spec.distHigh, "kaku");
+    /* 確変中の当たりは「抜け回」も含め 1/(1-継続率) 回が期待できる */
+    E = eFirst + entry * (1 / (1 - cont)) * kAvg;
+    highPerF = entry * (1 / (1 - cont)) * spec.highDen;
+    pJitan = 1; // 確変チェーンは必ず時短で終わる
+  } else {
+    var pHitSt = 1 - Math.pow(1 - 1 / spec.highDen, spec.stSpins);
+    var re = distShare(spec.distHigh, "kaku");
+    var windows = 1 / (1 - pHitSt * re); // ST突入あたりの期待ST窓数
+    E = eFirst + entry * (pHitSt * windows) * kAvg;
+    highPerF = entry * (spec.highDen * pHitSt) * windows;
+    /* STは抜けると時短なしで通常へ戻る。時短が付くのは通常種別で当たった場合のみ */
+    var pn = pHitSt * (1 - re), pNo = 1 - pHitSt;
+    pJitan = (1 - entry) + entry * (pn / (pn + pNo));
+    cont = pHitSt;
+  }
+  var cycle = 1 / (1 - pJitan * q); // サイクル内の初当たり回数の期待値ぶんの倍率
+  return {
+    total: E * cycle,
+    contRate: cont,
+    densapoBalls: (pJitan * jitanRun + highPerF) * cycle * 0.8
+  };
+}
+/* ボーダーライン：収支トントンになる回転率（回/千円・目安） */
+function borderLine(spec) {
+  var ec = expectedChain(spec);
+  return { border: spec.den * BALLS_PER_1000 / (ec.total - ec.densapoBalls), contRate: ec.contRate, expected: ec.total };
+}
+
+function createSim(specId) {
+  return {
+    specId: specId, mode: "normal", left: 0,
+    balls: 0, invested: 0, totalSpins: 0, spinsSinceHit: 0,
+    jackpots: 0, chain: 0, maxChain: 0, history: [], hitHistory: [], firstHits: 0
+  };
+}
+
+/* 1回転ぶんの抽選。rotPer = 回転率（回/千円）。戻り値はイベント情報。 */
+function spinOnce(sim, spec, rotPer) {
+  var inHigh = (sim.mode === "kakuhen" || sim.mode === "st");
+  var densapo = inHigh || sim.mode === "jitan";
+  var cost = densapo ? 0.8 : BALLS_PER_1000 / rotPer;
+  while (sim.balls < cost) { sim.balls += BALLS_PER_1000; sim.invested += 1000; }
+  sim.balls -= cost;
+  sim.totalSpins++;
+  sim.spinsSinceHit++;
+
+  var den = inHigh ? spec.highDen : spec.den;
+  var ev = { hit: false };
+  if (isHit(den)) {
+    var dist = inHigh ? spec.distHigh : spec.distNormal;
+    var d = pickDist(dist);
+    var wasNormal = (sim.mode === "normal");
+    sim.balls += d.balls;
+    sim.jackpots++;
+    if (wasNormal) sim.firstHits = (sim.firstHits || 0) + 1;
+    sim.chain = wasNormal ? 1 : sim.chain + 1;
+    if (sim.chain > sim.maxChain) sim.maxChain = sim.chain;
+    ev.hit = true; ev.rounds = d.r; ev.ballsOut = d.balls; ev.type = d.type; ev.chain = sim.chain;
+    ev.spinsAtHit = sim.spinsSinceHit;
+    if (!sim.hitHistory) sim.hitHistory = [];
+    sim.hitHistory.push(sim.spinsSinceHit);
+    if (sim.hitHistory.length > 100) sim.hitHistory.shift();
+    sim.spinsSinceHit = 0;
+    if (d.type === "kaku") {
+      if (spec.modeType === "st") { sim.mode = "st"; sim.left = spec.stSpins; }
+      else { sim.mode = "kakuhen"; sim.left = 0; }
+    } else {
+      sim.mode = "jitan"; sim.left = spec.jitanSpins;
+    }
+    return ev;
+  }
+  if (sim.mode === "st" || sim.mode === "jitan") {
+    sim.left--;
+    if (sim.left <= 0) { sim.mode = "normal"; sim.left = 0; sim.chain = 0; ev.expired = true; }
+  }
+  return ev;
+}
+function balanceOf(sim) { return Math.round(sim.balls) * BALL_PRICE - sim.invested; }
+/*CORE-END*/
+</script>
+
+<script>
+(function () {
+  var LS_KEY = "pachinko-sim-v1";
+  var state = { specId: "middle", rotPer: 20, speed: 5, sims: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (saved && saved.sims) state = saved;
+  } catch (e) {}
+  if (!state.sims[state.specId]) state.sims[state.specId] = createSim(state.specId);
+  var autoTimer = null, autoPauseUntil = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var specBtns = $("specBtns"), specDetail = $("specDetail");
+  var fmt = function (n) { return Math.round(n).toLocaleString("ja-JP"); };
+  var fmtSigned = function (n) { return (n > 0 ? "+" : "") + fmt(n); };
+
+  function spec() { return SPECS[state.specId]; }
+  function sim() { return state.sims[state.specId]; }
+
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function distTable(title, dist, highName) {
+    var html = '<p class="dist-title">' + title + '</p><table class="dist"><tr><th>ラウンド</th><th>種別</th><th>出玉</th><th>振り分け</th></tr>';
+    for (var i = 0; i < dist.length; i++) {
+      var d = dist[i];
+      html += "<tr><td>" + d.r + "R</td><td>" + (d.type === "kaku" ? highName : "通常") + "</td><td>約" + fmt(d.balls) + "玉</td><td>" + d.pct + "%</td></tr>";
+    }
+    return html + "</table>";
+  }
+
+  function renderSpec() {
+    var s = spec(), b = borderLine(s);
+    var btnHtml = "";
+    Object.keys(SPECS).forEach(function (id) {
+      var sp = SPECS[id];
+      btnHtml += '<button data-spec="' + id + '"' + (id === state.specId ? ' class="active"' : "") + ">" +
+        sp.name + "<small>1/" + sp.den.toFixed(1) + "</small></button>";
+    });
+    specBtns.innerHTML = btnHtml;
+    var highName = s.modeType === "st" ? "ST" : "確変";
+    var html = '<table class="spec">' +
+      "<tr><th>大当たり確率</th><td>通常時 約1/" + s.den.toFixed(1) + "／" + highName + "中 約1/" + s.highDen.toFixed(1) + "</td></tr>" +
+      "<tr><th>" + highName + "突入率</th><td>" + Math.round(distShare(s.distNormal, "kaku") * 100) + "%（初当たり時）</td></tr>";
+    if (s.modeType === "st") {
+      html += "<tr><th>ST回数</th><td>" + s.stSpins + "回転（継続率 約" + Math.round(b.contRate * 100) + "%）</td></tr>";
+    } else {
+      html += "<tr><th>" + highName + "継続率</th><td>約" + Math.round(distShare(s.distHigh, "kaku") * 100) + "%</td></tr>";
+    }
+    html += "<tr><th>時短</th><td>大当たり（通常種別）後 " + s.jitanSpins + "回転</td></tr>" +
+      "<tr><th>ボーダーライン</th><td>約" + b.border.toFixed(1) + "回/千円（等価交換・目安）</td></tr></table>";
+    html += distTable("初当たり時の振り分け", s.distNormal, highName);
+    html += distTable(highName + "中の振り分け", s.distHigh, highName);
+    specDetail.innerHTML = html;
+    var btns = specBtns.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        stopAuto();
+        state.specId = this.getAttribute("data-spec");
+        if (!state.sims[state.specId]) state.sims[state.specId] = createSim(state.specId);
+        hideBanner();
+        renderAll();
+        $("logLine").textContent = spec().name + "に切り替えました。";
+      });
+    }
+    $("borderLine").innerHTML = "このスペックのボーダーラインは <b>約" + b.border.toFixed(1) + "回/千円</b>（目安）。" +
+      "現在の回転率 <b>" + state.rotPer.toFixed(1) + "回/千円</b> はボーダー" + (state.rotPer >= b.border ? "以上（期待収支プラス圏）" : "未満（期待収支マイナス圏）") + "です。";
+  }
+
+  function stateText() {
+    var sm = sim(), s = spec();
+    if (sm.mode === "kakuhen") return "🔥 確変中";
+    if (sm.mode === "st") return "🔥 ST中（残り" + sm.left + "回）";
+    if (sm.mode === "jitan") return "時短中（残り" + sm.left + "回）";
+    return "通常";
+  }
+
+  function renderStats() {
+    var sm = sim();
+    renderSeg(sm.spinsSinceHit);
+    renderDataStrip();
+    renderHitGraph();
+    var lbl = $("stateLabel");
+    lbl.textContent = stateText();
+    lbl.className = "state-label" + (sm.mode === "kakuhen" || sm.mode === "st" ? " hot" : sm.mode === "jitan" ? " jitan" : "");
+    $("chainLabel").textContent = sm.chain >= 2 ? sm.chain + "連チャン中！" : (sm.maxChain >= 2 ? "最大" + sm.maxChain + "連チャン" : "");
+    $("statInvest").textContent = fmt(sm.invested) + "円";
+    $("statSpins").textContent = fmt(sm.totalSpins);
+    $("statHits").textContent = fmt(sm.jackpots) + "回";
+    $("statBalls").textContent = fmt(sm.balls) + "玉";
+    var bal = balanceOf(sm), balEl = $("statBalance");
+    balEl.textContent = fmtSigned(bal) + "円";
+    balEl.className = "v" + (bal > 0 ? " plus" : bal < 0 ? " minus" : "");
+    $("rotVal").textContent = state.rotPer.toFixed(1) + "回/千円";
+  }
+
+  function drawGraph() {
+    var cv = $("graph"), ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, sm = sim(), pts = sm.history;
+    ctx.clearRect(0, 0, W, H);
+    if (pts.length < 2) {
+      ctx.fillStyle = "#77778f"; ctx.font = "22px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("回すと収支グラフが描かれます", W / 2, H / 2);
+      return;
+    }
+    var min = 0, max = 0, i;
+    for (i = 0; i < pts.length; i++) { if (pts[i].b < min) min = pts[i].b; if (pts[i].b > max) max = pts[i].b; }
+    if (max - min < 1000) { max += 500; min -= 500; }
+    var pad = (max - min) * 0.08; max += pad; min -= pad;
+    var maxS = Math.max(pts[pts.length - 1].s, 1);
+    function X(s) { return 8 + (W - 16) * s / maxS; }
+    function Y(v) { return H - 8 - (H - 16) * (v - min) / (max - min); }
+    ctx.strokeStyle = "#3a3a52"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+    ctx.fillStyle = "#9a9ab5"; ctx.font = "18px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(fmt(max) + "円", 10, Y(max) + 18);
+    ctx.fillText(fmt(min) + "円", 10, Y(min) - 6);
+    ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(X(pts[i].s), Y(pts[i].b)); else ctx.lineTo(X(pts[i].s), Y(pts[i].b));
+    }
+    ctx.stroke();
+  }
+
+  function renderAll() { renderSpec(); renderStats(); drawGraph(); save(); }
+
+  function recordPoint() {
+    var sm = sim();
+    sm.history.push({ s: sm.totalSpins, b: balanceOf(sm) });
+    if (sm.history.length > 1500) {
+      var thinned = [];
+      for (var i = 0; i < sm.history.length; i += 2) thinned.push(sm.history[i]);
+      sm.history = thinned;
+    }
+  }
+
+  /* ===== 7セグ風カウンタ ===== */
+  var SEG_MAP = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgcde", "7": "abc", "8": "abcdefg", "9": "abcdfg" };
+  function buildSeg() {
+    var c = $("counter"); c.innerHTML = "";
+    for (var i = 0; i < 4; i++) {
+      var d = document.createElement("span"); d.className = "seg-digit";
+      "abcdefg".split("").forEach(function (sg) {
+        var sp = document.createElement("span");
+        sp.className = "seg seg-" + sg; sp.setAttribute("data-sg", sg);
+        d.appendChild(sp);
+      });
+      c.appendChild(d);
+    }
+  }
+  function renderSeg(num) {
+    var str = String(Math.min(9999, num));
+    while (str.length < 4) str = "0" + str;
+    var digits = $("counter").children;
+    if (digits.length !== 4) return;
+    for (var i = 0; i < 4; i++) {
+      var on = SEG_MAP[str[i]] || "", segs = digits[i].children;
+      for (var j = 0; j < segs.length; j++) {
+        var name = segs[j].getAttribute("data-sg");
+        segs[j].className = "seg seg-" + name + (on.indexOf(name) >= 0 ? " on" : "");
+      }
+    }
+  }
+
+  /* ===== データカウンタ帯・大当たり履歴 ===== */
+  function renderDataStrip() {
+    var sm = sim();
+    var prob = sm.jackpots > 0 ? "1/" + (sm.totalSpins / sm.jackpots).toFixed(0) : "—";
+    $("dataStrip").innerHTML = "大当り <b>" + sm.jackpots + "</b>回　初当り <b>" + (sm.firstHits || 0) + "</b>回　最大 <b>" + sm.maxChain + "</b>連　実測確率 <b>" + prob + "</b>";
+  }
+  function renderHitGraph() {
+    var sm = sim(), hh = (sm.hitHistory || []).slice(-30), g = $("hitGraph"), i;
+    if (hh.length === 0) { g.innerHTML = ""; $("hitGraphCap").textContent = "まだ大当たりがありません。"; return; }
+    var max = 0, sum = 0;
+    for (i = 0; i < hh.length; i++) { if (hh[i] > max) max = hh[i]; sum += hh[i]; }
+    var html = "";
+    for (i = 0; i < hh.length; i++) {
+      html += '<div class="hit-bar" style="height:' + Math.max(4, Math.round(hh[i] / max * 100)) + '%" title="' + hh[i] + '回転"></div>';
+    }
+    g.innerHTML = html;
+    $("hitGraphCap").textContent = "直近" + hh.length + "回の大当たり間隔（平均 " + Math.round(sum / hh.length) + "回転）";
+  }
+
+  /* ===== 保留ランプ（見た目用） ===== */
+  var holds = 0;
+  function renderHolds() {
+    for (var i = 0; i < 4; i++) {
+      var el = $("hold" + i);
+      if (el) el.className = "hold" + (i < holds ? " on" : "");
+    }
+  }
+  function consumeHold() { if (holds > 0) holds--; renderHolds(); }
+  function addHoldMaybe() { if (Math.random() < 0.4 && holds < 4) holds++; renderHolds(); }
+
+  /* ===== 図柄リール・タワーランプ・ファンファーレ ===== */
+  function rndDigit() { return String(Math.floor(Math.random() * 10)); }
+  function setReelTexts(a, b, c) {
+    var rs = $("reels").children;
+    rs[0].textContent = a; rs[1].textContent = b; rs[2].textContent = c;
+  }
+  function setReelsWin(ev) {
+    var pool = ev.type === "kaku" ? ["7", "3", "5", "9", "1"] : ["2", "4", "6", "8", "0"];
+    var d = pool[Math.floor(Math.random() * pool.length)], rs = $("reels").children;
+    setReelTexts(d, d, d);
+    for (var i = 0; i < 3; i++) rs[i].className = "reel win";
+  }
+  function animateReels(ev, done) {
+    var rs = $("reels").children, i;
+    for (i = 0; i < 3; i++) rs[i].className = "reel spinning";
+    var timer = setInterval(function () { setReelTexts(rndDigit(), rndDigit(), rndDigit()); }, 60);
+    setTimeout(function () {
+      clearInterval(timer);
+      if (ev.hit) { setReelsWin(ev); }
+      else {
+        var a = rndDigit(), b = rndDigit(), c = rndDigit();
+        if (a === b && b === c) c = (c === "9" ? "0" : String(Number(c) + 1));
+        setReelTexts(a, b, c);
+        for (var j = 0; j < 3; j++) rs[j].className = "reel";
+      }
+      done();
+    }, 800);
+  }
+  var audioCtx = null, soundOn = true;
+  function fanfare() {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var t = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "square"; o.frequency.value = f;
+        var st = t + i * 0.11;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.1, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.34);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(st); o.stop(st + 0.36);
+      });
+      [523.25, 659.25, 783.99].forEach(function (f) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "triangle"; o.frequency.value = f;
+        var st = t + 0.48;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.09, st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.7);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(st); o.stop(st + 0.72);
+      });
+    } catch (e) {}
+  }
+  function jackpotFx(withSound) {
+    var lamp = $("towerLamp");
+    lamp.className = "tower-lamp celebrate";
+    setTimeout(function () { lamp.className = "tower-lamp"; }, 2600);
+    if (withSound) fanfare();
+  }
+
+  function hideBanner() { $("hitBanner").className = "hit-banner"; }
+  function showBanner(ev) {
+    var s = spec(), highName = s.modeType === "st" ? "ST" : "確変";
+    var txt = "🎉 大当たり！ " + ev.rounds + "R（約" + fmt(ev.ballsOut) + "玉）";
+    if (ev.type === "kaku") txt += " ／ " + highName + (s.modeType === "st" ? "突入！" : "突入！");
+    else txt += " ／ 時短" + s.jitanSpins + "回";
+    if (ev.chain >= 2) txt += " ／ " + ev.chain + "連チャン";
+    $("hitBanner").textContent = txt;
+    $("hitBanner").className = "hit-banner show";
+    $("logLine").textContent = ev.spinsAtHit + "回転目で大当たり（" + ev.rounds + "R・" + (ev.type === "kaku" ? highName : "通常") + "）。";
+  }
+
+  function doSpins(n) {
+    var sm = sim(), s = spec(), hitEv = null, i, ev;
+    consumeHold();
+    for (i = 0; i < n; i++) {
+      ev = spinOnce(sm, s, state.rotPer);
+      if (ev.hit) hitEv = ev;
+      if (sm.totalSpins % 20 === 0 || ev.hit) recordPoint();
+    }
+    addHoldMaybe();
+    if (hitEv) {
+      showBanner(hitEv);
+      setReelsWin(hitEv);
+      jackpotFx(state.speed === 1);
+      autoPauseUntil = Date.now() + Math.max(150, 900 / state.speed);
+    } else {
+      setReelTexts(rndDigit(), rndDigit(), rndDigit());
+    }
+    renderStats(); drawGraph(); save();
+  }
+
+  function stopAuto() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    $("btnAuto").textContent = "オート開始";
+    $("btnAuto").className = "";
+  }
+  var animating = false;
+  $("btnSpin").addEventListener("click", function () {
+    if (animating || autoTimer) return;
+    animating = true;
+    hideBanner();
+    consumeHold();
+    var sm = sim(), s = spec();
+    var ev = spinOnce(sm, s, state.rotPer);
+    if (sm.totalSpins % 20 === 0 || ev.hit) recordPoint();
+    addHoldMaybe();
+    save();
+    animateReels(ev, function () {
+      renderStats(); drawGraph();
+      if (ev.hit) { showBanner(ev); jackpotFx(true); }
+      animating = false;
+    });
+  });
+  $("btnSound").addEventListener("click", function () {
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔊 音ON" : "🔇 音OFF";
+    if (soundOn) fanfare();
+  });
+  $("btnAuto").addEventListener("click", function () {
+    if (autoTimer) { stopAuto(); return; }
+    hideBanner();
+    $("btnAuto").textContent = "オート停止";
+    $("btnAuto").className = "on";
+    autoTimer = setInterval(function () {
+      if (Date.now() < autoPauseUntil) return;
+      doSpins(state.speed);
+    }, 60);
+  });
+  var speedBtns = $("speedBtns").querySelectorAll("button");
+  for (var i = 0; i < speedBtns.length; i++) {
+    if (Number(speedBtns[i].getAttribute("data-speed")) === state.speed) {
+      for (var j = 0; j < speedBtns.length; j++) speedBtns[j].className = "";
+      speedBtns[i].className = "active";
+    }
+    speedBtns[i].addEventListener("click", function () {
+      state.speed = Number(this.getAttribute("data-speed"));
+      var bs = $("speedBtns").querySelectorAll("button");
+      for (var k = 0; k < bs.length; k++) bs[k].className = "";
+      this.className = "active";
+      save();
+    });
+  }
+  var slider = $("rotSlider");
+  slider.value = state.rotPer;
+  slider.addEventListener("input", function () {
+    state.rotPer = Number(this.value);
+    renderSpec(); renderStats(); save();
+  });
+
+  $("btnShare").addEventListener("click", function () {
+    var sm = sim(), s = spec(), bal = balanceOf(sm);
+    var text = "パチンコ再現シミュレーターで" + s.name + "（1/" + s.den.toFixed(1) + "）を回した結果🎰\n" +
+      "投資" + fmt(sm.invested) + "円／総回転数" + fmt(sm.totalSpins) + "回／大当たり" + fmt(sm.jackpots) + "回" +
+      (sm.maxChain >= 2 ? "／最大" + sm.maxChain + "連チャン" : "") + "\n収支は" + fmtSigned(bal) + "円でした" +
+      (bal >= 0 ? "✨" : "😇") + "\n（仮想シミュレーターです） #パチンコ再現シミュレーター";
+    function done() {
+      var t = $("toast"); t.className = "toast show";
+      setTimeout(function () { t.className = "toast"; }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm(spec().name + "の記録をリセットしますか？")) return;
+    stopAuto();
+    state.sims[state.specId] = createSim(state.specId);
+    hideBanner();
+    $("logLine").textContent = "リセットしました。";
+    renderAll();
+  });
+
+  buildSeg();
+  renderHolds();
+  renderAll();
+})();
+</script>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+</body>
+</html>
