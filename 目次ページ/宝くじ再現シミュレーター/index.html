@@ -46,6 +46,7 @@ input[type=number]{width:110px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:none;border-radius:10px;background:#4f46e5;color:#fff;font-size:.95rem;font-weight:700;cursor:pointer}
 .btn.sub{background:#e0e7ff;color:#3730a3}
 .btn.warn{background:#f1f5f9;color:#64748b}
+.btn.xbtn{background:#000}
 .btn:active{transform:scale(.98)}
 .msg{font-size:.88rem;min-height:1.4em;margin-top:8px}
 .msg.err{color:#dc2626}.msg.ok{color:#047857}
@@ -205,6 +206,7 @@ select#drawSelect{width:100%}
 <section class="card">
 <h2>結果をシェア</h2>
 <div class="share-area">
+<button class="btn xbtn" id="xShareBtn" type="button">Xで投稿</button>
 <button class="btn" id="shareBtn" type="button">結果テキストをコピー</button>
 <button class="btn warn" id="resetBtn" type="button">データをすべて消す</button>
 </div>
@@ -695,17 +697,23 @@ ctx.fillText("現在 "+(last>0?"+":"")+fmtYen(last)+"円",Math.max(6,W-170),14);
 function renderAll(){renderStatus();renderNextTickets();populateDrawSelect();renderResults();renderHistory();renderGraph();}
 
 /* ================= シェア・リセット・時計 ================= */
-$("shareBtn").addEventListener("click",function(){
+function buildShareText(){
 var t=allTotals(),now=latestDrawDate().getTime(),epochs={};
 state.tickets.forEach(function(x){if(x.draw<=now)epochs[x.draw]=true;});
 var eps=Object.keys(epochs).map(Number).sort(function(a,b){return b-a;});
 var line="まだ抽選結果がありません";
 if(eps.length){var s=settleDraw(eps[0]);
 line=drawLabel(new Date(eps[0]))+"の抽選で "+(s.win>0?fmtYen(s.win)+"円当選！":"当選なし")+"（購入"+fmtYen(s.cost)+"円）";}
-var text=""+line+"\n累計収支は"+(t.balance>0?"+":"")+fmtYen(t.balance)+"円（購入"+fmtYen(t.cost)+"円／当選"+fmtYen(t.win)+"円）\n#宝くじ再現シミュレーター";
+return ""+line+"\n累計収支は"+(t.balance>0?"+":"")+fmtYen(t.balance)+"円（購入"+fmtYen(t.cost)+"円／当選"+fmtYen(t.win)+"円）\n#宝くじ再現シミュレーター";
+}
+$("shareBtn").addEventListener("click",function(){
+var text=buildShareText();
 function done(){$("shareMsg").textContent="コピーしました";$("shareMsg").className="msg ok";}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});}
 else{fallbackCopy(text);done();}
+});
+$("xShareBtn").addEventListener("click",function(){
+window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(buildShareText()),"_blank","noopener");
 });
 function fallbackCopy(text){
 var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();

@@ -83,6 +83,7 @@
     flex: 1; min-height: 52px; border-radius: 10px; border: 2px solid #44445e; background: #23233a; color: #eee; font-size: 14px; font-weight: 700; cursor: pointer;
   }
   #btnShare { border-color: #1d9bf0; color: #7cc4f7; }
+  #btnX { background: #000; border-color: #555; color: #fff; }
   .hit-banner {
     display: none; text-align: center; border-radius: 12px; padding: 14px 10px; margin-bottom: 12px;
     background: linear-gradient(90deg, #7a1622, #b8860b, #7a1622); color: #fff;
@@ -231,6 +232,7 @@
 </div>
 
 <div class="actions">
+  <button id="btnX">Xで投稿</button>
   <button id="btnShare">結果をコピー（シェア用）</button>
   <button id="btnReset">リセット</button>
 </div>
@@ -750,12 +752,20 @@ function balanceOf(sim) { return Math.round(sim.balls) * BALL_PRICE - sim.invest
     renderSpec(); renderStats(); save();
   });
 
-  $("btnShare").addEventListener("click", function () {
+  function buildShareText() {
     var sm = sim(), s = spec(), bal = balanceOf(sm);
-    var text = "パチンコ再現シミュレーターで" + s.name + "（1/" + s.den.toFixed(1) + "）を回した結果🎰\n" +
+    return "パチンコ再現シミュレーターで" + s.name + "（1/" + s.den.toFixed(1) + "）を回した結果🎰\n" +
       "投資" + fmt(sm.invested) + "円／総回転数" + fmt(sm.totalSpins) + "回／大当たり" + fmt(sm.jackpots) + "回" +
       (sm.maxChain >= 2 ? "／最大" + sm.maxChain + "連チャン" : "") + "\n収支は" + fmtSigned(bal) + "円でした" +
       (bal >= 0 ? "✨" : "😇") + "\n（仮想シミュレーターです） #パチンコ再現シミュレーター";
+  }
+
+  $("btnX").addEventListener("click", function () {
+    window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText()), "_blank", "noopener");
+  });
+
+  $("btnShare").addEventListener("click", function () {
+    var text = buildShareText();
     function done() {
       var t = $("toast"); t.className = "toast show";
       setTimeout(function () { t.className = "toast"; }, 1800);

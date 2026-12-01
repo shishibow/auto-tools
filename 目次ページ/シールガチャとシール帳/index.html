@@ -93,6 +93,10 @@
     width: 100%; min-height: 48px; border: none; border-radius: 999px;
     background: #4f9cf9; color: #fff; font-size: 1rem; font-weight: 800;
   }
+  .x-btn {
+    width: 100%; min-height: 48px; border: none; border-radius: 999px; margin-bottom: 8px;
+    background: #000; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
+  }
   .copy-msg { text-align: center; font-size: .85rem; color: #2e9e5b; min-height: 1.3em; margin-top: 6px; font-weight: 700; }
 
   /* 図鑑 */
@@ -186,6 +190,7 @@
       </div>
       <div class="results" id="pullResults"></div>
       <div class="share-area" id="shareArea" style="display:none">
+        <button class="x-btn" id="xBtn" type="button">Xで投稿する</button>
         <button class="copy-btn" id="copyBtn" type="button">結果をコピーする</button>
         <textarea id="shareText" readonly></textarea>
         <p class="copy-msg" id="copyMsg"></p>
@@ -381,6 +386,12 @@ ta.select(); try { document.execCommand('copy'); done();} catch (e) { $('copyMsg
 } else {
 ta.select(); try { document.execCommand('copy'); done();} catch (e) { $('copyMsg').textContent = '上の文を長押しでコピーしてください';}
 }
+});
+
+/* ===== Xで投稿 ===== */
+$('xBtn').addEventListener('click', function () {
+var text = lastShareText || $('shareText').value;
+window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank', 'noopener');
 });
 
 /* ===== 図鑑 ===== */
