@@ -469,6 +469,42 @@
     border-radius: 14px; padding: 6px 4px; text-align: center; position: relative; box-shadow: var(--sh);
   }
   .chip svg { width: 52px; height: 52px; }
+  /* 画像シール（キャラ）用：SVGと同じ寸法・見え方にする */
+  .card img.stk-img { width: 76px; height: 76px; }
+  .tile .tcard img.stk-img { width: 76px; height: 76px; }
+  .zcell img.stk-img { width: 62px; height: 62px; }
+  .modal .m-art img.stk-img { width: 168px; height: 168px; }
+  .chip img.stk-img { width: 52px; height: 52px; }
+  .placed img.stk-img { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .card img.stk-img, .zcell img.stk-img { filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)); }
+  .zcell .silhouette img.stk-img { filter: brightness(0); opacity: .28; }
+  .modal .m-art.silhouette img.stk-img { filter: brightness(0); opacity: .28; }
+  /* キャラのみパック：選択チップ・待機表示・封パック */
+  .pack-row { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px; -webkit-overflow-scrolling: touch; }
+  .pk-chip {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 7px; background: #fff;
+    border: 2px solid var(--line2); border-radius: 999px; padding: 4px 12px 4px 5px;
+    cursor: pointer; box-shadow: var(--sh); font-family: inherit;
+  }
+  .pk-chip.sel { border-color: #ff6b9d; background: #fff0f6; }
+  .pk-chip.locked { opacity: .78; }
+  .pk-chip.armed { border-color: #ffb03a; background: #fff7e8; opacity: 1; }
+  .pk-chip .pk-thumb { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+  .pk-chip .pk-thumb.all {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #ffd6e7, #ff9ec4); color: #fff; font-weight: 900; font-size: .85rem;
+  }
+  .pk-chip .pk-meta { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+  .pk-chip .pk-nm { font-size: .78rem; font-weight: 800; }
+  .pk-chip .pk-sub { font-size: .66rem; color: var(--faint); font-weight: 700; }
+  .seal-pack .pk-img { width: 62px; height: 62px; }
+  .stage.idle { cursor: pointer; }
+  .idle-pack { text-align: center; }
+  .idle-img { width: 128px; height: 128px; filter: drop-shadow(0 4px 10px rgba(120, 60, 110, .25)); }
+  .idle-name { font-size: 1.05rem; font-weight: 900; margin-top: 4px; }
+  .idle-prog { font-size: .8rem; color: var(--faint); font-weight: 700; }
+  .pack-lineup { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; }
+  .pl-item { font-size: .72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
   .chip .sname { font-size: .68rem; font-weight: 700; display: block; }
   .chip .cnt {
     position: absolute; top: 3px; right: 3px; background: var(--ink); color: #fff;
@@ -506,9 +542,10 @@
     <section id="viewGacha">
       <div class="hud">
         <div class="hud-cell pt" id="hudPtCell"><div class="v"><span id="hudPt">0</span> pt</div><div class="k">ポイント</div></div>
-        <div class="hud-cell"><div class="v"><span id="hudKinds">0</span>/44</div><div class="k">ずかん</div><div class="mini-bar"><i id="hudBar"></i></div></div>
+        <div class="hud-cell"><div class="v"><span id="hudKinds">0</span>/84</div><div class="k">ずかん</div><div class="mini-bar"><i id="hudBar"></i></div></div>
         <div class="hud-cell"><div class="v"><span id="hudPulls">0</span>枚</div><div class="k">引いた数</div></div>
       </div>
+      <div class="pack-row" id="packRow"></div>
       <div class="stage" id="stage"></div>
       <div class="results" id="pullResults"></div>
       <div class="result-summary" id="resultSummary"></div>
@@ -679,11 +716,57 @@ var STICKERS = [
 { id: 'candy', name: 'キャンディ', r: 'N', svg: '<defs><linearGradient id="gcandy1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ef"/><stop offset="1" stop-color="#ffb3d1"/></linearGradient><radialGradient id="gcandy2" cx=".38" cy=".32" r=".9"><stop offset="0" stop-color="#ffb3cd"/><stop offset="1" stop-color="#f0568c"/></radialGradient></defs><path d="M34 50 L9 36 Q15.5 50 9 64 Z" fill="url(#gcandy1)"/><path d="M66 50 L91 36 Q84.5 50 91 64 Z" fill="url(#gcandy1)"/><path d="M20 43 L29 55 M80 43 L71 55" stroke="#ff8fab" stroke-width="2.4"/><circle cx="50" cy="50" r="19.5" fill="url(#gcandy2)"/><path d="M50 31.5 A18.5 18.5 0 0 1 68 47" stroke="#e83e75" stroke-width="4.4" fill="none"/><path d="M50 68.5 A18.5 18.5 0 0 1 32 53" stroke="#e83e75" stroke-width="4.4" fill="none"/><path d="M58 36.5 A15 15 0 0 1 64 56" stroke="#ffffff" stroke-width="3.6" fill="none" opacity=".5"/><path d="M37.5 40.5 A14.5 14.5 0 0 1 54 33.5" stroke="#ffffff" stroke-width="4.6" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ffd6e7"/>'},
 { id: 'cookie', name: 'クッキー', r: 'R', svg: '<defs><radialGradient id="gcookie1" cx=".42" cy=".38" r=".78"><stop offset="0" stop-color="#eec088"/><stop offset=".8" stop-color="#d9a05b"/><stop offset="1" stop-color="#c08b3e"/></radialGradient></defs><circle cx="50" cy="50" r="35" fill="url(#gcookie1)"/><circle cx="50" cy="50" r="31.5" fill="none" stroke="#b57e35" stroke-width="2" stroke-dasharray="3.5 5.5" opacity=".7"/><path d="M29 31.5 A26 26 0 0 1 44 22.5" stroke="#ffffff" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/><g fill="#6b4423"><circle cx="37" cy="37" r="5"/><circle cx="62" cy="33" r="4.2"/><circle cx="66" cy="52" r="4.6"/><circle cx="33" cy="55" r="4.2"/><circle cx="52" cy="72" r="4.4"/><circle cx="70" cy="68" r="3.4"/></g><g fill="#ffffff" opacity=".5"><circle cx="35.4" cy="35.2" r="1.6"/><circle cx="60.6" cy="31.4" r="1.3"/><circle cx="64.5" cy="50.3" r="1.4"/><circle cx="50.6" cy="70.3" r="1.4"/></g><circle cx="44" cy="47" r="2.5" fill="#54350f"/><circle cx="57" cy="47" r="2.5" fill="#54350f"/><path d="M46.8 53.5 Q50.5 56.3 54.2 53.5" stroke="#54350f" stroke-width="2.1" fill="none" stroke-linecap="round"/><ellipse cx="37.5" cy="52.5" rx="3.8" ry="2.3" fill="#ffb3a0" opacity=".75"/><ellipse cx="63.5" cy="52.5" rx="3.8" ry="2.3" fill="#ffb3a0" opacity=".75"/>'},
 { id: 'lemon', name: 'レモン', r: 'N', svg: '<defs><linearGradient id="glemon1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff176"/><stop offset="1" stop-color="#ffd91a"/></linearGradient><linearGradient id="glemon2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be15d"/><stop offset="1" stop-color="#4c9a4c"/></linearGradient></defs><path d="M63 19 Q75 8 85 12.5 Q83 25 68.5 27 Z" fill="url(#glemon2)"/><path d="M66 22 Q74 15 81 14.5" stroke="#3e7d3e" stroke-width="1.8" fill="none"/><g transform="rotate(-28 50 52)"><ellipse cx="50" cy="52" rx="37" ry="26" fill="url(#glemon1)"/><ellipse cx="50" cy="52" rx="29.5" ry="19.5" fill="#fff7ae"/><path d="M50 34.5 V69.5 M34 52 H66 M39 40.5 L61 63.5 M61 40.5 L39 63.5" stroke="#ffe14d" stroke-width="3"/></g><ellipse cx="29" cy="37" rx="5" ry="8.5" fill="#ffffff" opacity=".55" transform="rotate(-28 29 37)"/><circle cx="43" cy="55" r="2.7" fill="#a68a00"/><circle cx="57" cy="55" r="2.7" fill="#a68a00"/><circle cx="44" cy="53.9" r="1" fill="#ffffff"/><circle cx="58" cy="53.9" r="1" fill="#ffffff"/><path d="M46.8 61.5 Q50 64 53.2 61.5" stroke="#a68a00" stroke-width="2.1" fill="none" stroke-linecap="round"/><ellipse cx="35.5" cy="61" rx="4.2" ry="2.5" fill="#ffb3ba" opacity=".85"/><ellipse cx="64.5" cy="61" rx="4.2" ry="2.5" fill="#ffb3ba" opacity=".85"/>'}
+,
+/* ===== キャラシール（画像：img/<id>.webp） ===== */
+{ id: 'mia1', name: 'ミア', r: 'R', img: 1 },
+{ id: 'mia2', name: 'ミア・にゃんポーズ', r: 'SR', img: 1 },
+{ id: 'mia3', name: 'ミア・水色メイド', r: 'SSR', img: 1 },
+{ id: 'mia4', name: 'ミア・お辞儀', r: 'UR', img: 1 },
+{ id: 'mia5', name: 'ミア・お給仕', r: 'LR', img: 1 },
+{ id: 'stella1', name: 'ステラ', r: 'R', img: 1 },
+{ id: 'stella2', name: 'ステラ・お願い', r: 'SR', img: 1 },
+{ id: 'stella3', name: 'ステラ・白ドレス', r: 'SSR', img: 1 },
+{ id: 'stella4', name: 'ステラ・ジャンプ', r: 'UR', img: 1 },
+{ id: 'stella5', name: 'ステラ・決めポーズ', r: 'LR', img: 1 },
+{ id: 'sakura1', name: 'サクラ', r: 'R', img: 1 },
+{ id: 'sakura2', name: 'サクラ・合掌', r: 'SR', img: 1 },
+{ id: 'sakura3', name: 'サクラ・桜の着物', r: 'SSR', img: 1 },
+{ id: 'sakura4', name: 'サクラ・おまいり', r: 'UR', img: 1 },
+{ id: 'sakura5', name: 'サクラ・舞', r: 'LR', img: 1 },
+{ id: 'lumina1', name: 'ルミナ', r: 'R', img: 1 },
+{ id: 'lumina2', name: 'ルミナ・ねむねむ', r: 'SR', img: 1 },
+{ id: 'lumina3', name: 'ルミナ・パジャマ', r: 'SSR', img: 1 },
+{ id: 'lumina4', name: 'ルミナ・羽根ひろげ', r: 'UR', img: 1 },
+{ id: 'lumina5', name: 'ルミナ・お祈り', r: 'LR', img: 1 },
+{ id: 'noa1', name: 'ノア', r: 'R', img: 1 },
+{ id: 'noa2', name: 'ノア・あっかんべー', r: 'SR', img: 1 },
+{ id: 'noa3', name: 'ノア・ゴスロリ', r: 'SSR', img: 1 },
+{ id: 'noa4', name: 'ノア・羽根ひろげ', r: 'UR', img: 1 },
+{ id: 'noa5', name: 'ノア・投げキッス', r: 'LR', img: 1 },
+{ id: 'yui1', name: 'ユイ', r: 'R', img: 1 },
+{ id: 'yui2', name: 'ユイ・ダブルピース', r: 'SR', img: 1 },
+{ id: 'yui3', name: 'ユイ・私服', r: 'SSR', img: 1 },
+{ id: 'yui4', name: 'ユイ・登校', r: 'UR', img: 1 },
+{ id: 'yui5', name: 'ユイ・ジャンプ', r: 'LR', img: 1 },
+{ id: 'nana1', name: 'ナナ', r: 'R', img: 1 },
+{ id: 'nana2', name: 'ナナ・診察', r: 'SR', img: 1 },
+{ id: 'nana3', name: 'ナナ・ピンクナース', r: 'SSR', img: 1 },
+{ id: 'nana4', name: 'ナナ・全身', r: 'UR', img: 1 },
+{ id: 'nana5', name: 'ナナ・ハートクッション', r: 'LR', img: 1 },
+{ id: 'hikari1', name: 'ヒカリ', r: 'R', img: 1 },
+{ id: 'hikari2', name: 'ヒカリ・指ハート', r: 'SR', img: 1 },
+{ id: 'hikari3', name: 'ヒカリ・私服', r: 'SSR', img: 1 },
+{ id: 'hikari4', name: 'ヒカリ・ライブ', r: 'UR', img: 1 },
+{ id: 'hikari5', name: 'ヒカリ・センター', r: 'LR', img: 1 }
 ];
 
 /* ===== ユーティリティ・状態 ===== */
 function $(id) { return document.getElementById(id);}
 function svgTag(s) { return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + s.svg + '</svg>';}
+function artTag(s) {
+if (s.img) return '<img class="stk-img" src="img/' + s.id + '.webp" alt="" draggable="false">';
+return svgTag(s);
+}
 function loadJSON(key, fallback) {
 try { var v = localStorage.getItem(key); return v? JSON.parse(v): fallback;}
 catch (e) { return fallback;}
@@ -696,6 +779,29 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 var byId = {};
 var byRarity = { N: [], R: [], SR: [], SSR: [], UR: [], LR: []};
 STICKERS.forEach(function (s) { byId[s.id] = s; byRarity[s.r].push(s);});
+
+/* ===== キャラのみパック（ポイント解放制・各キャラ5種のみ） ===== */
+var PACK_COST = 2000;
+var PACKS = [
+{ id: 'mia', name: 'ミアパック', color: '#ff8fb8', dark: '#e0568a'},
+{ id: 'stella', name: 'ステラパック', color: '#b39dff', dark: '#7a5fd0'},
+{ id: 'sakura', name: 'サクラパック', color: '#ff9d8a', dark: '#e0563a'},
+{ id: 'lumina', name: 'ルミナパック', color: '#ffd93b', dark: '#e0a800'},
+{ id: 'noa', name: 'ノアパック', color: '#8a6cd5', dark: '#5b3a9e'},
+{ id: 'yui', name: 'ユイパック', color: '#7fd8ff', dark: '#3a8fd9'},
+{ id: 'nana', name: 'ナナパック', color: '#7fe0b2', dark: '#2fae72'},
+{ id: 'hikari', name: 'ヒカリパック', color: '#ffb03a', dark: '#ef8433'}
+];
+var PACK_BY_ID = {};
+PACKS.forEach(function (p) { PACK_BY_ID[p.id] = p;});
+function packStickers(p) { return STICKERS.filter(function (s) { return s.img && s.id.slice(0, -1) === p.id;});}
+function currentPack() {
+if (!state.packSel) return null;
+var p = PACK_BY_ID[state.packSel];
+return (p && state.packsUnlocked[p.id])? p: null;
+}
+function currentPool() { var p = currentPack(); return p? packStickers(p): STICKERS;}
+function poolUnowned() { return currentPool().filter(function (s) { return!(collection[s.id] > 0);});}
 
 var COL_KEY = 'sealGacha.collection.v1';
 var BOOK_KEY = 'sealBook.v1';
@@ -710,7 +816,7 @@ if (typeof book.cur!== 'number' || book.cur < 0 || book.cur >= book.pages.length
 function defaultState() {
 return {
 pt: 0, pulls: 0, ten: false, multi: {}, favs: {}, ach: {}, title: '',
-fx: 'all', pack: true, hist: [],
+fx: 'all', pack: true, hist: [], packSel: '', packsUnlocked: {},
 stats: { nRun: 0, nRunMax: 0, dry: 0, dryMax: 0, sRun: 0, sRunMax: 0, lastId: '', lastRank: -1, seq: [], dejavu: false, gekokujo: false},
 uses: { new: 0, rare: 0, shimei: 0, multi: 0, post: 0}
 };
@@ -751,9 +857,21 @@ var FX_MODES = [
 { key: 'skip', label: '演出：とばす'}
 ];
 function renderRates() {
-var parts = ['LR', 'UR', 'SSR', 'SR', 'R', 'N'].map(function (r) { return '<b>' + r + ' ' + RATES[r] + '%</b>';});
 var fxLabel = FX_MODES.filter(function (m) { return m.key === state.fx;})[0].label;
-$('ratesBox').innerHTML = '<span class="rtxt">排出率 ' + parts.join(' ／ ') + '</span>' +
+var p = currentPack();
+var headHtml;
+if (p) {
+var pool = packStickers(p);
+var tot = 0;
+pool.forEach(function (s) { tot += RATES[s.r];});
+var pparts = ['LR', 'UR', 'SSR', 'SR', 'R'].map(function (r) { return '<b>' + r + ' ' + Math.round(RATES[r] / tot * 100) + '%</b>';});
+headHtml = '<span class="rtxt">' + esc(p.name) + 'の排出率 ' + pparts.join(' ／ ') + '</span>' +
+'<div class="pack-lineup">' + pool.slice().sort(function (a, b) { return RANK[b.r] - RANK[a.r];}).map(function (s) { return '<span class="pl-item"><span class="rbadge r-' + s.r + '">' + s.r + '</span>' + esc(s.name) + '</span>';}).join('') + '</div>';
+} else {
+var parts = ['LR', 'UR', 'SSR', 'SR', 'R', 'N'].map(function (r) { return '<b>' + r + ' ' + RATES[r] + '%</b>';});
+headHtml = '<span class="rtxt">排出率 ' + parts.join(' ／ ') + '</span>';
+}
+$('ratesBox').innerHTML = headHtml +
 '<span class="set-btns">' +
 '<button class="fx-btn" id="fxBtn" type="button">' + fxLabel + '</button>' +
 '<button class="fx-btn" id="packBtn" type="button">パック開封：' + (state.pack? 'ON': 'OFF') + '</button>' +
@@ -768,12 +886,73 @@ state.pack = !state.pack;
 saveAll(); renderRates();
 });
 }
+/* ===== パック選択UI・解放・待機表示 ===== */
+var packArm = null; /* { id, at } */
+function renderPackRow() {
+var row = $('packRow');
+if (!row) return;
+row.innerHTML = '';
+var nBtn = document.createElement('button');
+nBtn.type = 'button';
+nBtn.className = 'pk-chip' + (state.packSel? '': ' sel');
+nBtn.innerHTML = '<span class="pk-thumb all">全</span><span class="pk-meta"><span class="pk-nm">通常</span><span class="pk-sub">全84種</span></span>';
+nBtn.addEventListener('click', function () { packArm = null; selectPack('');});
+row.appendChild(nBtn);
+PACKS.forEach(function (p) {
+var un =!!state.packsUnlocked[p.id];
+var owned = packStickers(p).filter(function (s) { return collection[s.id] > 0;}).length;
+var b = document.createElement('button');
+b.type = 'button';
+b.className = 'pk-chip' + (state.packSel === p.id? ' sel': '') + (un? '': ' locked') + (packArm && packArm.id === p.id? ' armed': '');
+b.innerHTML = '<img class="pk-thumb" src="img/' + p.id + '1.webp" alt="">' +
+'<span class="pk-meta"><span class="pk-nm">' + esc(p.name) + '</span>' +
+'<span class="pk-sub">' + (packArm && packArm.id === p.id? 'もう一度タップで解放': (un? owned + ' / 5 種': '🔒 ' + PACK_COST.toLocaleString('ja-JP') + ' pt')) + '</span></span>';
+b.addEventListener('click', function () { onPackChip(p);});
+row.appendChild(b);
+});
+}
+function onPackChip(p) {
+if (state.packsUnlocked[p.id]) { packArm = null; selectPack(p.id); return;}
+if (state.pt < PACK_COST) { showToast('ポイントが足りません（あと ' + (PACK_COST - state.pt).toLocaleString('ja-JP') + ' pt）'); return;}
+if (packArm && packArm.id === p.id) {
+if (Date.now() - packArm.at < CONFIRM_GUARD) return;
+packArm = null;
+if (state.pt < PACK_COST) { renderPackRow(); return;}
+state.pt -= PACK_COST;
+state.packsUnlocked[p.id] = true;
+saveAll(); renderHud();
+showToast('「' + esc(p.name) + '」を解放しました');
+selectPack(p.id);
+return;
+}
+packArm = { id: p.id, at: Date.now()};
+renderPackRow();
+setTimeout(function () { if (packArm && packArm.id === p.id) { packArm = null; renderPackRow();}}, CONFIRM_TIMEOUT);
+}
+function selectPack(id) {
+state.packSel = id;
+saveAll();
+renderPackRow(); renderRates(); renderMenu(); renderGoal(); renderStageIdle();
+}
+function renderStageIdle() {
+var stage = $('stage');
+if (busy) return;
+var p = currentPack();
+if (!p) { stage.className = 'stage'; stage.innerHTML = ''; stage.onclick = null; return;}
+var owned = packStickers(p).filter(function (s) { return collection[s.id] > 0;}).length;
+stage.className = 'stage on idle';
+stage.innerHTML = '<div class="idle-pack"><img class="idle-img" src="img/' + p.id + '1.webp" alt="">' +
+'<div class="idle-name">' + esc(p.name) + '</div>' +
+'<div class="idle-prog">所持 ' + owned + ' / 5 種</div></div>' +
+'<div class="tap-hint">タップで1回引く</div>';
+stage.onclick = function () { if (!busy) doPull();};
+}
 function renderGoal() {
 var el = $('goalLine'), msg = '';
 if (!state.ten && state.pt < TEN_COST) msg = '次の目標：あと ' + (TEN_COST - state.pt) + ' pt で「10連」が解放';
-else if (unowned().length && state.pt < NEW_COST) msg = '次の目標：あと ' + (NEW_COST - state.pt) + ' pt で「新顔確定」が使える';
-else if (unowned().length) msg = '目標：ずかんコンプリート（あと ' + unowned().length + ' 種）';
-else msg = 'ずかんコンプリート！おつかれさまでした';
+else if (poolUnowned().length && state.pt < NEW_COST) msg = '次の目標：あと ' + (NEW_COST - state.pt) + ' pt で「新顔確定」が使える';
+else if (poolUnowned().length) msg = '目標：ずかんコンプリート（あと ' + poolUnowned().length + ' 種）';
+else msg = unowned().length? 'このプールはコンプリート！（ずかん全体はあと ' + unowned().length + ' 種）': 'ずかんコンプリート！おつかれさまでした';
 el.textContent = msg;
 }
 
@@ -798,17 +977,17 @@ var cards = [], i, pool;
 if (mode.type === 'new') {
 var drawn = {};
 for (i = 0; i < n; i++) {
-pool = unowned().filter(function (s) { return!drawn[s.id];});
-if (!pool.length) pool = STICKERS;
+pool = poolUnowned().filter(function (s) { return!drawn[s.id];});
+if (!pool.length) pool = currentPool();
 var c = rollFrom(pool);
 drawn[c.id] = true;
 cards.push(c);
 }
 } else if (mode.type === 'rare') {
-pool = STICKERS.filter(function (s) { return RANK[s.r] >= RANK[mode.min];});
+pool = currentPool().filter(function (s) { return RANK[s.r] >= RANK[mode.min];});
 for (i = 0; i < n; i++) cards.push(rollFrom(pool));
 } else {
-for (i = 0; i < n; i++) cards.push(rollFrom(STICKERS));
+for (i = 0; i < n; i++) cards.push(rollFrom(currentPool()));
 }
 return cards;
 }
@@ -842,9 +1021,9 @@ var ACH = [
 { key: 'pulls-500', cat: '王道', name: '沼の入口', desc: '合計500枚引く', pt: 100, test: function () { return state.pulls >= 500;}},
 { key: 'pulls-2000', cat: '王道', name: '沼の住人', desc: '合計2,000枚引く', pt: 300, test: function () { return state.pulls >= 2000;}},
 { key: 'kinds-10', cat: '王道', name: 'コレクター見習い', desc: 'シールを10種集める', pt: 10, test: function () { return ownedKinds() >= 10;}},
-{ key: 'kinds-22', cat: '王道', name: '半分コレクター', desc: 'シールを22種集める', pt: 30, test: function () { return ownedKinds() >= 22;}},
-{ key: 'kinds-33', cat: '王道', name: 'あと少し', desc: 'シールを33種集める', pt: 100, test: function () { return ownedKinds() >= 33;}},
-{ key: 'kinds-44', cat: '王道', name: '全種コンプリート', desc: 'シールを全44種集める', pt: 1000, test: function () { return ownedKinds() >= STICKERS.length;}},
+{ key: 'kinds-22', cat: '王道', name: '半分コレクター', desc: 'シールを42種集める', pt: 30, test: function () { return ownedKinds() >= 42;}},
+{ key: 'kinds-33', cat: '王道', name: 'あと少し', desc: 'シールを63種集める', pt: 100, test: function () { return ownedKinds() >= 63;}},
+{ key: 'kinds-44', cat: '王道', name: '全種コンプリート', desc: 'シールを全84種集める', pt: 1000, test: function () { return ownedKinds() >= STICKERS.length;}},
 { key: 'first-SR', cat: '王道', name: 'キラキラ', desc: '初めて SR を手に入れる', pt: 10, test: function () { return byRarity.SR.some(function (s) { return collection[s.id] > 0;});}},
 { key: 'first-SSR', cat: '王道', name: '金色の衝撃', desc: '初めて SSR を手に入れる', pt: 30, test: function () { return byRarity.SSR.some(function (s) { return collection[s.id] > 0;});}},
 { key: 'first-UR', cat: '王道', name: '真紅の衝撃', desc: '初めて UR を手に入れる', pt: 100, test: function () { return byRarity.UR.some(function (s) { return collection[s.id] > 0;});}},
@@ -867,9 +1046,17 @@ var ACH = [
 { key: 'use-shimei', cat: '行動', name: 'ご指名ありがとうございます', desc: '指名を初めて使う', pt: 30, test: function () { return state.uses.shimei >= 1;}},
 { key: 'use-multi', cat: '行動', name: 'まとめ上手', desc: 'まとめ引きを初めて使う', pt: 30, test: function () { return state.uses.multi >= 1;}},
 { key: 'post-1', cat: '行動', name: '布教活動', desc: '初めて「Xで投稿する」を押す', pt: 10, test: function () { return state.uses.post >= 1;}},
-{ key: 'fav-5', cat: '行動', name: '推し活', desc: 'お気に入りを5件つける', pt: 10, test: function () { return Object.keys(state.favs).filter(function (k) { return state.favs[k];}).length >= 5;}}
+{ key: 'fav-5', cat: '行動', name: '推し活', desc: 'お気に入りを5件つける', pt: 10, test: function () { return Object.keys(state.favs).filter(function (k) { return state.favs[k];}).length >= 5;}},
+{ key: 'pack-mia', cat: 'キャラ', name: 'ミアコンプリート', desc: 'ミアのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.mia).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-stella', cat: 'キャラ', name: 'ステラコンプリート', desc: 'ステラのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.stella).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-sakura', cat: 'キャラ', name: 'サクラコンプリート', desc: 'サクラのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.sakura).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-lumina', cat: 'キャラ', name: 'ルミナコンプリート', desc: 'ルミナのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.lumina).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-noa', cat: 'キャラ', name: 'ノアコンプリート', desc: 'ノアのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.noa).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-yui', cat: 'キャラ', name: 'ユイコンプリート', desc: 'ユイのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.yui).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-nana', cat: 'キャラ', name: 'ナナコンプリート', desc: 'ナナのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.nana).every(function (s) { return (collection[s.id] || 0) > 0;});}},
+{ key: 'pack-hikari', cat: 'キャラ', name: 'ヒカリコンプリート', desc: 'ヒカリのシール5種を全部集める', pt: 100, test: function () { return packStickers(PACK_BY_ID.hikari).every(function (s) { return (collection[s.id] || 0) > 0;});}}
 ];
-var ACH_CATS = ['王道', '引き運', '10連', '行動'];
+var ACH_CATS = ['王道', '引き運', '10連', '行動', 'キャラ'];
 var toastQueue = [], toastBusy = false;
 function showToast(html) {
 toastQueue.push(html);
@@ -966,6 +1153,14 @@ container.appendChild(c);
 }
 /* パック（袋）のHTML */
 function packHtml() {
+var p = currentPack();
+if (p) {
+return '<div class="seal-pack char" id="packEl" role="button" aria-label="パックを開ける">' +
+'<div class="pk-top" style="background:repeating-linear-gradient(45deg,' + p.color + ' 0 10px,' + p.dark + ' 10px 20px)"></div>' +
+'<div class="pk-body" style="background:linear-gradient(160deg,' + p.color + ',' + p.dark + ')">' +
+'<img class="pk-img" src="img/' + p.id + '1.webp" alt="">' +
+'<span class="pk-name">' + esc(p.name) + '</span></div></div>';
+}
 return '<div class="seal-pack" id="packEl" role="button" aria-label="パックを開ける">' +
 '<div class="pk-top"></div>' +
 '<div class="pk-body"><span class="pk-star">✦</span><span class="pk-name">シールパック</span></div></div>';
@@ -1107,7 +1302,7 @@ function cardHtml(s, isNew) {
 var n = collection[s.id] || 0;
 return (isNew? '<span class="new-badge">NEW</span>': '') +
 (n > 1? '<span class="cnt">×' + n + '</span>': '') +
-svgTag(s) +
+artTag(s) +
 '<div><span class="rbadge r-' + s.r + '">' + s.r + '</span></div>' +
 '<div class="sname">' + esc(s.name) + '</div>' +
 (state.favs[s.id]? '<span class="fav-mk">♥</span>': '');
@@ -1148,11 +1343,13 @@ saveAll();
 renderHud(); renderGoal(); renderMenu(); renderZukan(); renderPalette();
 achCheck(modeKey === 'ten'? Object.assign({}, ev, { ten: true}): ev);
 setBusy(false);
+renderStageIdle();
 }
 function buildShare(label, cards, ev) {
 var best = bestOf(cards);
 var title = state.title? '【' + state.title + '】': '';
-var head = title + 'シールガチャ' + (label? 'の' + label: '') + 'で' + best.name + 'を引いた！';
+var pk = currentPack();
+var head = title + 'シールガチャ' + (pk? '・' + pk.name: '') + (label? 'の' + label: '') + 'で' + best.name + 'を引いた！';
 if (cards.length > 1) head += '（新規' + ev.newCount + '枚）';
 lastShareText = head + '\n集めたシール：' + ownedKinds() + '/' + STICKERS.length + '種\n#シールガチャ';
 $('shareText').value = lastShareText + '\n' + SITE_URL;
@@ -1275,6 +1472,7 @@ saveAll();
 renderHud(); renderGoal(); renderMenu(); renderZukan(); renderPalette();
 achCheck(ev);
 setBusy(false);
+renderStageIdle();
 };
 runPackOnly(bestOf(cards).r, showMulti);
 }
@@ -1292,8 +1490,8 @@ var items = [];
 if (!state.ten) {
 items.push({ key: 'ten', label: '10連を解放', note: '一度解放すれば、ずっと無料で10連が引けます', cost: TEN_COST, action: function () { state.ten = true;}});
 }
-items.push({ key: 'new', label: '新顔確定', note: 'まだ持っていないシールが必ず出ます（あと ' + unowned().length + ' 種）', cost: NEW_COST, disabled:!unowned().length, action: function () { doPaid('新顔確定', 1, { type: 'new'}, 'new');}});
-items.push({ key: 'new10', label: '新顔確定10連', note: '未所持のシールが10枚（全部別のシール）', cost: NEW_COST * 10, disabled:!unowned().length, action: function () { doPaid('新顔確定10連', 10, { type: 'new'}, 'new');}});
+items.push({ key: 'new', label: '新顔確定', note: 'まだ持っていないシールが必ず出ます（あと ' + poolUnowned().length + ' 種）', cost: NEW_COST, disabled:!poolUnowned().length, action: function () { doPaid('新顔確定', 1, { type: 'new'}, 'new');}});
+items.push({ key: 'new10', label: '新顔確定10連', note: '未所持のシールが10枚（全部別のシール）', cost: NEW_COST * 10, disabled:!poolUnowned().length, action: function () { doPaid('新顔確定10連', 10, { type: 'new'}, 'new');}});
 RARE_MENU.forEach(function (rm) {
 items.push({ key: 'rare-' + rm.key, label: rm.label, note: rm.min + ' 以上のシールが必ず出ます', cost: rm.cost, action: function () { doPaid(rm.label, 1, { type: 'rare', min: rm.min}, 'rare');}});
 });
@@ -1459,7 +1657,7 @@ cell.className = 'zcell r-' + s.r + (n > 0? '': ' locked') + (n > 0 && (s.r === 
 cell.innerHTML =
 '<button class="fav-btn' + (state.favs[s.id]? ' on': '') + '" type="button" aria-label="お気に入り">♥</button>' +
 (n > 1? '<span class="cnt">×' + n + '</span>': '') +
-'<div class="' + (n > 0? '': 'silhouette') + '">' + svgTag(s) + '</div>' +
+'<div class="' + (n > 0? '': 'silhouette') + '">' + artTag(s) + '</div>' +
 '<div><span class="rbadge r-' + s.r + '">' + s.r + '</span></div>' +
 '<div class="sname">' + (n > 0? esc(s.name): '？？？') + '</div>';
 cell.querySelector('.fav-btn').addEventListener('click', function (ev2) {
@@ -1494,7 +1692,7 @@ var cost = SHIMEI_COST[s.r];
 var afford = state.pt >= cost;
 var armedNow = shimeiArmedAt && (Date.now() - shimeiArmedAt < CONFIRM_TIMEOUT);
 $('modalBody').innerHTML =
-'<div class="m-art' + (n > 0? '': ' silhouette') + (n > 0 && (s.r === 'SSR' || s.r === 'UR' || s.r === 'LR')? ' holo': '') + '">' + svgTag(s) + '</div>' +
+'<div class="m-art' + (n > 0? '': ' silhouette') + (n > 0 && (s.r === 'SSR' || s.r === 'UR' || s.r === 'LR')? ' holo': '') + '">' + artTag(s) + '</div>' +
 '<div class="m-name">' + (n > 0? esc(s.name): '？？？') + '</div>' +
 '<div class="m-info"><span class="rbadge r-' + s.r + '">' + s.r + '</span>　' + (n > 0? '所持数 ×' + n: '未所持') + ' ・ 当てると +' + PT[s.r] + ' pt</div>' +
 '<button class="m-btn fav' + (state.favs[s.id]? ' on': '') + '" id="mFavBtn" type="button">' + (state.favs[s.id]? '♥ お気に入り中': '♡ お気に入りにする') + '</button>' +
@@ -1586,7 +1784,7 @@ function renderPalette() {
     var chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'chip';
-    chip.innerHTML = '<span class="cnt">×' + collection[s.id] + '</span>' + svgTag(s) + '<span class="sname">' + s.name + '</span>';
+    chip.innerHTML = '<span class="cnt">×' + collection[s.id] + '</span>' + artTag(s) + '<span class="sname">' + s.name + '</span>';
     chip.addEventListener('click', function () {
       var item = {
         uid: 'u' + Date.now() + '-' + (uidSeq++),
@@ -1622,7 +1820,7 @@ function renderBook() {
     d.style.height = item.size + 'px';
     d.style.transform = 'translate(-50%,-50%) rotate(' + item.rot + 'deg)';
     d.style.zIndex = page.items.indexOf(item) + 1;
-    d.innerHTML = svgTag(s);
+    d.innerHTML = artTag(s);
     attachDrag(d, item);
     el.appendChild(d);
   });
@@ -1754,6 +1952,8 @@ renderZukan();
 renderAch();
 renderHist();
 renderBook();
+renderPackRow();
+renderStageIdle();
 </script>
 <!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
 </body>
