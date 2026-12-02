@@ -138,7 +138,7 @@
 
   /* 溜め演出ステージ */
   .stage {
-    position: relative; margin-top: 14px; min-height: 0; border-radius: 18px; overflow: hidden;
+    position: relative; margin-top: 0; min-height: 0; border-radius: 18px; overflow: hidden;
     display: none;
   }
   .stage.on { display: block; padding: 26px 10px 30px; background: radial-gradient(circle at 50% 42%, #fff 0%, #ffe9f3 78%); }
@@ -257,6 +257,7 @@
   }
   @keyframes holoMove { from { transform: translateX(-28%); } to { transform: translateX(28%); } }
   .result-summary { text-align: center; font-weight: 800; margin-top: 12px; font-size: .95rem; }
+  .result-summary:empty { margin-top: 0; }
   .result-summary .gain { color: var(--orange); }
 
   /* 10連タイル */
@@ -273,7 +274,7 @@
   .tile .tcard svg { width: 76px; height: 76px; }
 
   /* シェア */
-  .share-area { margin-top: 18px; background: #fff; border: 1.5px solid var(--line2); border-radius: var(--rad); padding: 12px; box-shadow: var(--sh); }
+  .share-area { margin-top: 18px; margin-bottom: 18px; background: #fff; border: 1.5px solid var(--line2); border-radius: var(--rad); padding: 12px; box-shadow: var(--sh); }
   .x-btn {
     width: 100%; min-height: 50px; border: none; border-radius: 999px;
     background: #000; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
@@ -508,6 +509,15 @@
         <div class="hud-cell"><div class="v"><span id="hudKinds">0</span>/44</div><div class="k">ずかん</div><div class="mini-bar"><i id="hudBar"></i></div></div>
         <div class="hud-cell"><div class="v"><span id="hudPulls">0</span>枚</div><div class="k">引いた数</div></div>
       </div>
+      <div class="stage" id="stage"></div>
+      <div class="results" id="pullResults"></div>
+      <div class="result-summary" id="resultSummary"></div>
+      <div class="share-area" id="shareArea" style="display:none">
+        <button class="x-btn" id="xBtn" type="button">Xで投稿する</button>
+        <button class="copy-btn" id="copyBtn" type="button">結果をコピーする</button>
+        <details class="share-text-box"><summary>シェア文を表示</summary><textarea id="shareText" readonly></textarea></details>
+        <p class="copy-msg" id="copyMsg"></p>
+      </div>
       <div class="machine">
         <div class="dome" aria-hidden="true">✦ ✦ ✦</div>
         <button class="big-btn" id="pullBtn" type="button">1回引く</button>
@@ -521,15 +531,6 @@
         </div>
         <div class="goal-line" id="goalLine"></div>
         <div class="rates" id="ratesBox"></div>
-        <div class="stage" id="stage"></div>
-      </div>
-      <div class="results" id="pullResults"></div>
-      <div class="result-summary" id="resultSummary"></div>
-      <div class="share-area" id="shareArea" style="display:none">
-        <button class="x-btn" id="xBtn" type="button">Xで投稿する</button>
-        <button class="copy-btn" id="copyBtn" type="button">結果をコピーする</button>
-        <details class="share-text-box"><summary>シェア文を表示</summary><textarea id="shareText" readonly></textarea></details>
-        <p class="copy-msg" id="copyMsg"></p>
       </div>
       <details class="hist-box" id="histBox">
         <summary>履歴</summary>
