@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>体重記録・グラフツール - 毎日の体重を記録して変化を見る</title>
+<meta name="description" content="毎日の体重を記録してグラフで変化を確認。BMI・7日平均・目標までの残りも表示。データはこの端末内にだけ保存されます。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.3rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+input[type=date]{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:0 12px;font-size:1rem;font-family:inherit;outline:none}
+input[type=date]:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#fbfbff}
+.log-list{margin-top:12px}
+.log-row{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--border);font-size:.92rem}
+.log-row:last-child{border-bottom:none}
+.log-row .lr-w{font-weight:900;font-variant-numeric:tabular-nums}
+.log-row .lr-d{color:var(--text-muted);font-size:.85rem}
+.log-row .lr-diff{font-weight:800;font-variant-numeric:tabular-nums}
+.empty{color:var(--text-muted);text-align:center;font-size:.9rem;padding:16px 0}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../lifestyle.html">🏠 生活・健康の一覧</a></nav>
+<header><h1>体重記録・グラフ</h1><p class="subtitle">毎日の体重を記録して、変化をグラフで確認</p></header>
+
+<div class="card">
+  <div class="result-big">
+    <div class="rb-label">最新の体重</div>
+    <div class="rb-val"><span id="latestVal">—</span><small> kg</small></div>
+    <div class="result-sub" id="latestSub">まだ記録がありません</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="st-v" id="bmiVal">—</div><div class="st-l">BMI</div></div>
+    <div class="stat"><div class="st-v" id="diffVal">—</div><div class="st-l">前回からの変化</div></div>
+    <div class="stat"><div class="st-v" id="avgVal">—</div><div class="st-l">直近7回の平均</div></div>
+    <div class="stat"><div class="st-v" id="goalVal">—</div><div class="st-l">目標まで</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <canvas id="graphCanvas" width="480" height="220"></canvas>
+  <p class="hint" id="graphHint">記録が2件以上あるとグラフが表示されます。</p>
+</div>
+
+<div class="card">
+  <div style="margin-top:2px">
+    <label class="field-label" for="dateInput">日付</label>
+    <input type="date" id="dateInput">
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>体重</span><span class="sr-val" id="wVal">65.0kg</span></div>
+    <input type="range" id="wRange" min="30" max="150" step="0.1" value="65">
+  </div>
+  <button class="btn-primary" id="saveBtn" type="button" style="margin-top:14px">今日の体重を記録する</button>
+  <div class="slider-row">
+    <div class="sr-head"><span>身長（BMI計算用）</span><span class="sr-val" id="hVal">170cm</span></div>
+    <input type="range" id="hRange" min="130" max="210" step="1" value="170">
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>目標体重</span><span class="sr-val" id="gVal">60.0kg</span></div>
+    <input type="range" id="gRange" min="30" max="150" step="0.1" value="60">
+  </div>
+  <div class="btn-row">
+    <button class="btn-ghost" id="csvBtn" type="button">CSVで保存</button>
+    <button class="btn-ghost" id="delBtn" type="button">最後の1件を消す</button>
+  </div>
+  <p class="hint">同じ日付で記録すると上書きされます。データはこのブラウザ内にだけ保存され、サーバーには送られません。</p>
+</div>
+
+<div class="card">
+  <h2 style="font-size:1.05rem;font-weight:800;margin-bottom:4px">記録一覧</h2>
+  <div class="log-list" id="logList"><div class="empty">まだ記録がありません</div></div>
+</div>
+
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">体重記録・グラフツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function calcBMI(w,hCm){return w/Math.pow(hCm/100,2);}
+function avgLast(arr,n){var a=arr.slice(-n);if(!a.length)return null;var s=0;for(var i=0;i<a.length;i++)s+=a[i].w;return s/a.length;}
+function fmtSigned(v,d){return (v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(d===undefined?1:d);}
+var LS_KEY='weight-log-v1';
+var LS_SET='weight-settings-v1';
+var wRange=document.getElementById('wRange');
+var wVal=document.getElementById('wVal');
+var hRange=document.getElementById('hRange');
+var hVal=document.getElementById('hVal');
+var gRange=document.getElementById('gRange');
+var gVal=document.getElementById('gVal');
+var dateInput=document.getElementById('dateInput');
+var latestVal=document.getElementById('latestVal');
+var latestSub=document.getElementById('latestSub');
+var bmiVal=document.getElementById('bmiVal');
+var diffVal=document.getElementById('diffVal');
+var avgVal=document.getElementById('avgVal');
+var goalVal=document.getElementById('goalVal');
+var logList=document.getElementById('logList');
+var graphCanvas=document.getElementById('graphCanvas');
+var gctx=graphCanvas.getContext('2d');
+var graphHint=document.getElementById('graphHint');
+function paintFill(r){
+  var pct=(r.value-r.min)/(r.max-r.min)*100;
+  r.style.setProperty('--fill',pct+'%');
+}
+function loadLog(){
+  try{var raw=localStorage.getItem(LS_KEY);if(!raw)return[];var a=JSON.parse(raw);return Array.isArray(a)?a:[];}
+  catch(e){return[];}
+}
+function saveLog(a){try{localStorage.setItem(LS_KEY,JSON.stringify(a));}catch(e){}}
+function loadSettings(){
+  try{var raw=localStorage.getItem(LS_SET);if(!raw)return null;return JSON.parse(raw);}catch(e){return null;}
+}
+function saveSettings(){
+  try{localStorage.setItem(LS_SET,JSON.stringify({h:+hRange.value,g:+gRange.value}));}catch(e){}
+}
+function todayStr(){
+  var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+}
+function render(){
+  wVal.textContent=(+wRange.value).toFixed(1)+'kg';
+  hVal.textContent=hRange.value+'cm';
+  gVal.textContent=(+gRange.value).toFixed(1)+'kg';
+  [wRange,hRange,gRange].forEach(paintFill);
+  var log=loadLog().slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var last=log[log.length-1];
+  if(last){
+    latestVal.textContent=last.w.toFixed(1);
+    latestSub.textContent=last.date+' の記録';
+    bmiVal.textContent=calcBMI(last.w,+hRange.value).toFixed(2);
+    var prev=log[log.length-2];
+    diffVal.textContent=prev?fmtSigned(last.w-prev.w)+'kg':'—';
+    var av=avgLast(log,7);
+    avgVal.textContent=av?av.toFixed(1)+'kg':'—';
+    var goal=+gRange.value;
+    var rest=last.w-goal;
+    goalVal.textContent=rest<=0?'達成！':fmtSigned(-rest)+'kg';
+  }else{
+    latestVal.textContent='—'; latestSub.textContent='まだ記録がありません';
+    bmiVal.textContent='—'; diffVal.textContent='—'; avgVal.textContent='—'; goalVal.textContent='—';
+  }
+  drawGraph(log);
+  renderList(log);
+}
+function drawGraph(log){
+  var W=graphCanvas.width,H=graphCanvas.height;
+  gctx.clearRect(0,0,W,H);
+  var data=log.slice(-30);
+  if(data.length<2){graphHint.style.display='block';return;}
+  graphHint.style.display='none';
+  var ws=data.map(function(d){return d.w;});
+  var min=Math.min.apply(null,ws), max=Math.max.apply(null,ws);
+  if(max-min<1){min-=0.5; max+=0.5;}
+  var padL=44,padR=12,padT=14,padB=26;
+  var iw=W-padL-padR, ih=H-padT-padB;
+  function X(i){return padL+iw*(data.length===1?0.5:i/(data.length-1));}
+  function Y(w){return padT+ih*(1-(w-min)/(max-min));}
+  gctx.strokeStyle='#e6e8f0'; gctx.lineWidth=1;
+  gctx.fillStyle='#64748b'; gctx.font='11px sans-serif'; gctx.textAlign='right';
+  [max,(max+min)/2,min].forEach(function(v){
+    var y=Y(v);
+    gctx.beginPath(); gctx.moveTo(padL,y); gctx.lineTo(W-padR,y); gctx.stroke();
+    gctx.fillText(v.toFixed(1)+'kg',padL-6,y+4);
+  });
+  gctx.fillStyle='#64748b'; gctx.textAlign='center';
+  gctx.fillText(data[0].date.slice(5),X(0),H-8);
+  gctx.fillText(data[data.length-1].date.slice(5),X(data.length-1),H-8);
+  gctx.strokeStyle='#4f46e5'; gctx.lineWidth=3; gctx.lineJoin='round';
+  gctx.beginPath();
+  data.forEach(function(d,i){if(i===0)gctx.moveTo(X(i),Y(d.w));else gctx.lineTo(X(i),Y(d.w));});
+  gctx.stroke();
+  gctx.fillStyle='#4f46e5';
+  data.forEach(function(d,i){gctx.beginPath(); gctx.arc(X(i),Y(d.w),4,0,Math.PI*2); gctx.fill();});
+}
+function renderList(log){
+  if(!log.length){logList.innerHTML='<div class="empty">まだ記録がありません</div>';return;}
+  var html='';
+  log.slice(-10).reverse().forEach(function(d,i,arr){
+    var prev=arr[i+1];
+    var diff=prev?fmtSigned(d.w-prev.w)+'kg':'—';
+    html+='<div class="log-row"><span class="lr-d">'+d.date+'</span><span class="lr-w">'+d.w.toFixed(1)+'kg</span><span class="lr-diff">'+diff+'</span></div>';
+  });
+  logList.innerHTML=html;
+}
+document.getElementById('saveBtn').addEventListener('click',function(){
+  var date=dateInput.value||todayStr();
+  var w=+wRange.value;
+  var log=loadLog();
+  var found=false;
+  log.forEach(function(d){if(d.date===date){d.w=w;found=true;}});
+  if(!found)log.push({date:date,w:w});
+  saveLog(log);
+  saveSettings();
+  render();
+});
+document.getElementById('delBtn').addEventListener('click',function(){
+  var log=loadLog();
+  log.pop();
+  saveLog(log);
+  render();
+});
+document.getElementById('csvBtn').addEventListener('click',function(){
+  var log=loadLog().slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  if(!log.length)return;
+  var csv='日付,体重(kg),BMI\n'+log.map(function(d){return d.date+','+d.w.toFixed(1)+','+calcBMI(d.w,+hRange.value).toFixed(2);}).join('\n');
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv'});
+  var a=document.createElement('a');
+  a.download='weight-log.csv'; a.href=URL.createObjectURL(blob); a.click();
+});
+[wRange,hRange,gRange].forEach(function(r){r.addEventListener('input',function(){saveSettings();render();});});
+var st=loadSettings();
+if(st){if(st.h)hRange.value=st.h; if(st.g)gRange.value=st.g;}
+dateInput.value=todayStr();
+render();
+</script>
+</body>
+</html>

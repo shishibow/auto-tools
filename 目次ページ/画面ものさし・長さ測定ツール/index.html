@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画面ものさし・長さ測定ツール - 画面上で物の長さを測る</title>
+<meta name="description" content="クレジットカードなど身近な物を基準に画面を校正して、画面上の長さをmm・cm・インチで測れるものさし。ドラッグで測るだけ。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.step-num{display:inline-block;background:var(--primary);color:#fff;font-weight:900;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-size:.9rem;margin-right:6px}
+.card h2{font-size:1.05rem;font-weight:800;margin-bottom:8px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:48px;padding:0 14px;border:1.5px solid var(--border);border-radius:999px;background:#fff;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit}
+.chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+.cal-box{margin-top:14px;text-align:center}
+.cal-card{display:inline-block;height:54px;background:linear-gradient(135deg,#4f46e5,#7c6cf0);border-radius:8px;color:#fff;font-weight:800;line-height:54px;font-size:.8rem;box-shadow:0 2px 8px rgba(79,70,229,.35);transition:width .05s linear}
+.cal-note{font-size:.82rem;color:var(--text-muted);margin-top:8px}
+.measure-area{position:relative;height:260px;border:1.5px solid var(--border);border-radius:12px;background:#fff;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+.measure-area .ma-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:.85rem;font-weight:700;text-align:center;padding:0 20px;pointer-events:none}
+.measure-area canvas{position:absolute;inset:0;width:100%;height:100%}
+.measure-read{display:flex;gap:10px;margin-top:12px}
+.measure-read .mr{flex:1;text-align:center;background:var(--primary-light);border-radius:12px;padding:10px 4px}
+.measure-read .mr .mr-v{font-size:1.4rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.measure-read .mr .mr-l{font-size:.75rem;color:var(--text-muted);font-weight:700}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🔧 便利ツールの一覧</a></nav>
+<header><h1>画面ものさし・長さ測定</h1><p class="subtitle">画面に物を当てて長さを測る。校正してからドラッグで測るだけ</p></header>
+
+<div class="card">
+  <h2><span class="step-num">1</span>基準の物を選ぶ</h2>
+  <div class="chips" id="refChips">
+    <button class="chip active" type="button" data-mm="85.6">クレジットカード（85.6mm）</button>
+    <button class="chip" type="button" data-mm="26.5">500円玉（26.5mm）</button>
+    <button class="chip" type="button" data-mm="22.6">100円玉（22.6mm）</button>
+    <button class="chip" type="button" data-mm="91">名刺（91×55mm・横91mm）</button>
+  </div>
+  <div class="cal-box">
+    <div class="cal-card" id="calCard">この長さが <span id="refMmLabel">85.6</span>mm になるよう調整</div>
+    <div class="cal-note">下のスライダーでカードの幅を変え、実物の基準の物とぴったり同じ長さに合わせてください</div>
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>画面上の基準の長さ</span><span class="sr-val" id="calPxVal">320px</span></div>
+    <input type="range" id="calRange" min="100" max="700" step="1" value="320">
+  </div>
+  <div class="hint" id="calInfo"></div>
+</div>
+
+<div class="card">
+  <h2><span class="step-num">2</span>測りたい長さをドラッグ</h2>
+  <div class="measure-area" id="measureArea">
+    <canvas id="measureCanvas"></canvas>
+    <div class="ma-hint" id="measureHint">ここをドラッグして線を引く<br>線の長さが mm で表示されます</div>
+  </div>
+  <div class="result-big" style="margin-top:14px">
+    <div class="rb-label">測った長さ</div>
+    <div class="rb-val"><span id="lenVal">—</span><small> mm</small></div>
+    <div class="result-sub" id="lenSub">ドラッグすると表示されます</div>
+  </div>
+  <div class="measure-read">
+    <div class="mr"><div class="mr-v" id="cmVal">—</div><div class="mr-l">センチ</div></div>
+    <div class="mr"><div class="mr-v" id="inchVal">—</div><div class="mr-l">インチ</div></div>
+    <div class="mr"><div class="mr-v" id="pxVal">—</div><div class="mr-l">ピクセル</div></div>
+  </div>
+  <button class="btn-ghost" id="clearBtn" type="button">線を消す</button>
+  <p class="hint">目安の測定です。画面の表示倍率やズームで誤差が出るため、精密な測定には向きません。測定前にステップ1の校正をやり直すと精度が上がります。</p>
+</div>
+
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">画面ものさし・長さ測定ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* px→mm 換算（純粋関数・検証用） */
+function pxToMm(px,calPx,refMm){return px*refMm/calPx;}
+function mmToCm(mm){return mm/10;}
+function mmToInch(mm){return mm/25.4;}
+function pxPerMm(calPx,refMm){return calPx/refMm;}
+var refMm=85.6;
+var calRange=document.getElementById('calRange');
+var calCard=document.getElementById('calCard');
+var calPxVal=document.getElementById('calPxVal');
+var calInfo=document.getElementById('calInfo');
+var refMmLabel=document.getElementById('refMmLabel');
+function paintFill(r){
+  var pct=(r.value-r.min)/(r.max-r.min)*100;
+  r.style.setProperty('--fill',pct+'%');
+}
+function renderCal(){
+  var px=+calRange.value;
+  calCard.style.width=px+'px';
+  calPxVal.textContent=px+'px';
+  refMmLabel.textContent=refMm;
+  calInfo.textContent='1mm あたり '+pxPerMm(px,refMm).toFixed(2)+'px で表示しています';
+  paintFill(calRange);
+}
+document.getElementById('refChips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip'); if(!b)return;
+  refMm=+b.getAttribute('data-mm');
+  var btns=document.querySelectorAll('#refChips .chip');
+  btns.forEach(function(x){x.classList.toggle('active',x===b);});
+  renderCal();
+});
+calRange.addEventListener('input',renderCal);
+var area=document.getElementById('measureArea');
+var mcanvas=document.getElementById('measureCanvas');
+var mctx=mcanvas.getContext('2d');
+var hint=document.getElementById('measureHint');
+var lenVal=document.getElementById('lenVal');
+var lenSub=document.getElementById('lenSub');
+var cmVal=document.getElementById('cmVal');
+var inchVal=document.getElementById('inchVal');
+var pxVal=document.getElementById('pxVal');
+var startPt=null, curPt=null, dragging=false;
+function sizeCanvas(){
+  var r=area.getBoundingClientRect();
+  mcanvas.width=Math.max(1,Math.round(r.width));
+  mcanvas.height=Math.max(1,Math.round(r.height));
+  drawLine();
+}
+function ptFromEvent(e){
+  var r=area.getBoundingClientRect();
+  return [e.clientX-r.left, e.clientY-r.top];
+}
+function drawLine(){
+  var w=mcanvas.width,h=mcanvas.height;
+  mctx.clearRect(0,0,w,h);
+  if(!startPt||!curPt)return;
+  /* 10mmごとの目盛り */
+  var ppm=pxPerMm(+calRange.value,refMm);
+  mctx.strokeStyle='#e6e8f0'; mctx.lineWidth=1;
+  mctx.beginPath();
+  for(var x=0;x<=w;x+=ppm*10){mctx.moveTo(x,0); mctx.lineTo(x,h);}
+  mctx.stroke();
+  mctx.strokeStyle='#4f46e5'; mctx.lineWidth=4; mctx.lineCap='round';
+  mctx.beginPath(); mctx.moveTo(startPt[0],startPt[1]); mctx.lineTo(curPt[0],curPt[1]); mctx.stroke();
+  mctx.fillStyle='#4f46e5';
+  [startPt,curPt].forEach(function(p){mctx.beginPath(); mctx.arc(p[0],p[1],7,0,Math.PI*2); mctx.fill();});
+  mctx.fillStyle='#fff';
+  [startPt,curPt].forEach(function(p){mctx.beginPath(); mctx.arc(p[0],p[1],3,0,Math.PI*2); mctx.fill();});
+}
+function updateLen(){
+  if(!startPt||!curPt)return;
+  var dx=curPt[0]-startPt[0], dy=curPt[1]-startPt[1];
+  var px=Math.sqrt(dx*dx+dy*dy);
+  var mm=pxToMm(px,+calRange.value,refMm);
+  lenVal.textContent=mm.toFixed(1);
+  lenSub.textContent='約 '+mm.toFixed(1)+'mm（'+mmToCm(mm).toFixed(2)+'cm）';
+  cmVal.textContent=mmToCm(mm).toFixed(2);
+  inchVal.textContent=mmToInch(mm).toFixed(2);
+  pxVal.textContent=Math.round(px)+'px';
+  hint.style.display='none';
+}
+area.addEventListener('pointerdown',function(e){
+  e.preventDefault();
+  dragging=true;
+  startPt=ptFromEvent(e); curPt=startPt;
+  area.setPointerCapture(e.pointerId);
+  drawLine(); updateLen();
+});
+area.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  curPt=ptFromEvent(e);
+  drawLine(); updateLen();
+});
+function endDrag(){dragging=false;}
+area.addEventListener('pointerup',endDrag);
+area.addEventListener('pointercancel',endDrag);
+document.getElementById('clearBtn').addEventListener('click',function(){
+  startPt=null; curPt=null;
+  lenVal.textContent='—'; lenSub.textContent='ドラッグすると表示されます';
+  cmVal.textContent='—'; inchVal.textContent='—'; pxVal.textContent='—';
+  hint.style.display='flex';
+  drawLine();
+});
+window.addEventListener('resize',sizeCanvas);
+renderCal();
+sizeCanvas();
+</script>
+</body>
+</html>

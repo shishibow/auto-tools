@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ふるさと納税・控除上限目安シミュレーター - 実質2,000円で寄付できる上限額</title>
+<meta name="description" content="年収からふるさと納税の控除上限額の目安を計算。実質負担2,000円で寄付できる金額の目安がわかります。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+.slider-row .sr-ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-muted);margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:48px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.9rem}
+.seg button.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:14px}
+th,td{padding:8px 2px;border-bottom:1px solid var(--border);text-align:left}
+td:last-child{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+th{color:var(--text-muted);font-weight:700}
+.bar-wrap{margin-top:16px}
+.bar-label{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;color:var(--text-muted)}
+.bar{height:14px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:4px}
+.bar .bar-fill{height:100%;background:var(--primary);border-radius:999px}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.note{font-size:.82rem;color:var(--text-muted)}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../money.html">💰 お金の一覧</a></nav>
+<header><h1>ふるさと納税・控除上限の目安</h1><p class="subtitle">実質負担2,000円で寄付できる上限額の目安を計算</p></header>
+
+<div class="card">
+  <div class="result-big">
+    <div class="rb-label">控除上限額の目安（年間）</div>
+    <div class="rb-val">約 <span id="limitVal">—</span><small> 円</small></div>
+    <div class="result-sub" id="limitSub"></div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-label"><span>年収に対する上限額の割合</span><span id="pctVal"></span></div>
+    <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+  </div>
+  <table id="detailTable"></table>
+  <p class="hint">この金額まで寄付すれば、2,000円を超えた分が所得税・住民税から控除される目安です。返礼品は上限額の範囲で選ぶのが目安になります。</p>
+</div>
+
+<div class="card">
+  <div class="slider-row" style="margin-top:2px">
+    <div class="sr-head"><span>年収（給与収入）</span><span class="sr-val" id="incomeVal">500万円</span></div>
+    <input type="range" id="incomeRange" min="200" max="2000" step="10" value="500">
+    <div class="sr-ends"><span>200万円</span><span>2,000万円</span></div>
+  </div>
+  <div style="margin-top:16px">
+    <span class="field-label">配偶者</span>
+    <div class="seg" id="spouseSeg">
+      <button type="button" data-v="0" class="active">なし（独身）</button>
+      <button type="button" data-v="1">あり</button>
+    </div>
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>扶養する家族の人数</span><span class="sr-val" id="depVal">0人</span></div>
+    <input type="range" id="depRange" min="0" max="3" step="1" value="0">
+    <div class="sr-ends"><span>0人</span><span>3人</span></div>
+  </div>
+  <p class="hint">社会保険料は年収の約14.7%として概算しています。住宅ローン控除や医療費控除がある場合、上限額は小さくなります。正確な金額はお住まいの自治体のシミュレーションや税理士への確認をおすすめします。</p>
+</div>
+
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ふるさと納税・控除上限目安シミュレーター</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 給与所得控除（純粋関数・検証用） */
+function salaryDeduction(income){
+  if(income<=1625000)return 550000;
+  if(income<=1800000)return income*0.4-100000;
+  if(income<=3600000)return income*0.3+80000;
+  if(income<=6600000)return income*0.2+440000;
+  if(income<=8500000)return income*0.1+1100000;
+  return 1950000;
+}
+/* 所得税率と控除額（純粋関数・検証用） */
+function incomeTaxRate(taxable){
+  if(taxable<=0)return {rate:0,deduction:0};
+  if(taxable<=1950000)return {rate:0.05,deduction:0};
+  if(taxable<=3300000)return {rate:0.10,deduction:97500};
+  if(taxable<=6950000)return {rate:0.20,deduction:427500};
+  if(taxable<=9000000)return {rate:0.23,deduction:636000};
+  if(taxable<=18000000)return {rate:0.33,deduction:1536000};
+  if(taxable<=40000000)return {rate:0.40,deduction:2796000};
+  return {rate:0.45,deduction:4796000};
+}
+/* ふるさと納税の控除上限額（純粋関数・検証用） */
+function furusatoLimit(incomeMan,spouse,dependents){
+  var income=incomeMan*10000;
+  var salaryIncome=income-salaryDeduction(income);
+  var social=Math.round(income*0.147);
+  var spouseDeduction=spouse?380000:0;
+  var depDeduction=dependents*380000;
+  var taxableIncome=Math.max(0,salaryIncome-480000-social-spouseDeduction-depDeduction);
+  var residentBase=Math.max(0,salaryIncome-430000-social-spouseDeduction-depDeduction);
+  var residentTax=residentBase*0.10;
+  var t=incomeTaxRate(taxableIncome);
+  var denom=0.90-t.rate*1.021;
+  var limit=residentTax*0.20/denom+2000;
+  if(limit<2000)limit=2000;
+  return {
+    limit:Math.floor(limit/1000)*1000,
+    salaryIncome:Math.round(salaryIncome),
+    social: social,
+    taxableIncome:Math.round(taxableIncome),
+    residentTax:Math.round(residentTax),
+    rate:t.rate
+  };
+}
+var incomeRange=document.getElementById('incomeRange');
+var incomeVal=document.getElementById('incomeVal');
+var depRange=document.getElementById('depRange');
+var depVal=document.getElementById('depVal');
+var limitVal=document.getElementById('limitVal');
+var limitSub=document.getElementById('limitSub');
+var pctVal=document.getElementById('pctVal');
+var barFill=document.getElementById('barFill');
+var detailTable=document.getElementById('detailTable');
+var spouse=0;
+function paintFill(r){
+  var pct=(r.value-r.min)/(r.max-r.min)*100;
+  r.style.setProperty('--fill',pct+'%');
+}
+function fmt(n){return n.toLocaleString('ja-JP');}
+function render(){
+  var incomeMan=+incomeRange.value;
+  var dep=+depRange.value;
+  incomeVal.textContent=incomeMan.toLocaleString('ja-JP')+'万円';
+  depVal.textContent=dep+'人';
+  paintFill(incomeRange); paintFill(depRange);
+  var r=furusatoLimit(incomeMan,spouse,dep);
+  limitVal.textContent=fmt(r.limit);
+  var pct=r.limit/(incomeMan*10000)*100;
+  pctVal.textContent='年収の約 '+pct.toFixed(1)+'%';
+  barFill.style.width=Math.min(100,pct*4)+'%';
+  limitSub.textContent='この金額までの寄付なら、実質負担は約2,000円の目安です';
+  detailTable.innerHTML=
+    '<tr><th>年収</th><td>'+fmt(incomeMan*10000)+'円</td></tr>'+
+    '<tr><th>給与所得（給与所得控除後）</th><td>'+fmt(r.salaryIncome)+'円</td></tr>'+
+    '<tr><th>社会保険料控除（概算）</th><td>'+fmt(r.social)+'円</td></tr>'+
+    '<tr><th>課税所得（所得税）</th><td>'+fmt(r.taxableIncome)+'円</td></tr>'+
+    '<tr><th>所得税率</th><td>'+(r.rate*100)+'%</td></tr>'+
+    '<tr><th>住民税所得割額</th><td>'+fmt(r.residentTax)+'円</td></tr>';
+}
+incomeRange.addEventListener('input',render);
+depRange.addEventListener('input',render);
+document.getElementById('spouseSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  spouse=+b.getAttribute('data-v');
+  var btns=document.querySelectorAll('#spouseSeg button');
+  btns.forEach(function(x){x.classList.toggle('active',x===b);});
+  render();
+});
+render();
+</script>
+</body>
+</html>

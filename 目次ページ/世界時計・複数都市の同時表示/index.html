@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界時計・複数都市の同時表示 - 今、世界の都市は何時？</title>
+<meta name="description" content="世界の主要都市の今の時刻を同時に表示。日本との時差と昼・夜もひと目でわかります。海外との連絡や旅行の前に。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.city{border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.city:last-child{margin-bottom:0}
+.city .c-icon{font-size:1.6rem;flex:0 0 34px;text-align:center}
+.city .c-main{flex:1;min-width:0}
+.city .c-name{font-weight:900;font-size:1.02rem}
+.city .c-date{font-size:.8rem;color:var(--text-muted);font-weight:700}
+.city .c-time{font-size:1.7rem;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.city .c-diff{font-size:.78rem;font-weight:800;color:var(--text-muted);text-align:right;white-space:nowrap}
+.city .c-del{flex:0 0 40px;min-height:40px;background:none;color:var(--text-muted);font-size:1.1rem;padding:0}
+.city.night{background:#0f172a;color:#e2e8f0;border-color:#0f172a}
+.city.night .c-date,.city.night .c-diff{color:#94a3b8}
+.city.night .c-time{color:#a5b4fc}
+.city.night .c-del{color:#94a3b8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 14px;border:1.5px solid var(--border);border-radius:999px;background:#fff;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit}
+.chip:disabled{opacity:.35;cursor:default}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:8px}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../time.html">⏰ 時間の一覧</a></nav>
+<header><h1>世界時計・複数都市の同時表示</h1><p class="subtitle">今、世界の都市は何時？日本との時差と昼・夜も表示</p></header>
+
+<div class="card" id="cityList"></div>
+
+<div class="card">
+  <span class="field-label">都市を追加する</span>
+  <div class="chips" id="addChips"></div>
+  <p class="hint">時刻は1秒ごとに更新されます。サマータイムも自動で反映されます。🌙の都市は現地が夜（18時〜6時）です。時差は日本（東京）との差です。</p>
+</div>
+
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">世界時計・複数都市の同時表示</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+var CITIES=[
+  {id:'tokyo',name:'東京',country:'日本',tz:'Asia/Tokyo'},
+  {id:'seoul',name:'ソウル',country:'韓国',tz:'Asia/Seoul'},
+  {id:'beijing',name:'北京',country:'中国',tz:'Asia/Shanghai'},
+  {id:'taipei',name:'台北',country:'台湾',tz:'Asia/Taipei'},
+  {id:'singapore',name:'シンガポール',country:'シンガポール',tz:'Asia/Singapore'},
+  {id:'bangkok',name:'バンコク',country:'タイ',tz:'Asia/Bangkok'},
+  {id:'delhi',name:'デリー',country:'インド',tz:'Asia/Kolkata'},
+  {id:'dubai',name:'ドバイ',country:'UAE',tz:'Asia/Dubai'},
+  {id:'sydney',name:'シドニー',country:'オーストラリア',tz:'Australia/Sydney'},
+  {id:'london',name:'ロンドン',country:'イギリス',tz:'Europe/London'},
+  {id:'paris',name:'パリ',country:'フランス',tz:'Europe/Paris'},
+  {id:'berlin',name:'ベルリン',country:'ドイツ',tz:'Europe/Berlin'},
+  {id:'newyork',name:'ニューヨーク',country:'アメリカ',tz:'America/New_York'},
+  {id:'losangeles',name:'ロサンゼルス',country:'アメリカ',tz:'America/Los_Angeles'},
+  {id:'chicago',name:'シカゴ',country:'アメリカ',tz:'America/Chicago'},
+  {id:'honolulu',name:'ホノルル',country:'アメリカ',tz:'Pacific/Honolulu'},
+  {id:'saopaulo',name:'サンパウロ',country:'ブラジル',tz:'America/Sao_Paulo'}
+];
+/* タイムゾーンのUTCオフセット（分）（純粋関数・検証用） */
+function tzOffsetMinutes(tz,date){
+  var dtf=new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  var parts={};
+  dtf.formatToParts(date).forEach(function(p){parts[p.type]=p.value;});
+  var asUTC=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute,+parts.second);
+  return Math.round((asUTC-date.getTime())/60000);
+}
+/* 日本との時差（時間・小数あり）（純粋関数・検証用） */
+function diffVsTokyo(tz,date){
+  return (tzOffsetMinutes(tz,date)-tzOffsetMinutes('Asia/Tokyo',date))/60;
+}
+function fmtDiff(h){
+  if(h===0)return '日本と同じ時刻';
+  var sign=h>0?'+':'−';
+  var a=Math.abs(h);
+  var hh=Math.floor(a), mm=Math.round((a-hh)*60);
+  return '日本より '+sign+hh+(mm?'時間'+mm+'分':'時間');
+}
+function isNight(tz,date){
+  var dtf=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
+  var h=+dtf.format(date);
+  return h>=18||h<6;
+}
+var shown=['tokyo','london','newyork','sydney'];
+var cityList=document.getElementById('cityList');
+var addChips=document.getElementById('addChips');
+function cityById(id){return CITIES.filter(function(c){return c.id===id;})[0];}
+function renderChips(){
+  addChips.innerHTML='';
+  CITIES.forEach(function(c){
+    var b=document.createElement('button');
+    b.className='chip'; b.type='button'; b.textContent=c.name;
+    b.disabled=shown.indexOf(c.id)>=0;
+    b.addEventListener('click',function(){shown.push(c.id);renderAll();});
+    addChips.appendChild(b);
+  });
+}
+function renderAll(){
+  renderChips();
+  tick();
+}
+function tick(){
+  var now=new Date();
+  cityList.innerHTML='';
+  shown.forEach(function(id){
+    var c=cityById(id);
+    var timeFmt=new Intl.DateTimeFormat('ja-JP',{timeZone:c.tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    var dateFmt=new Intl.DateTimeFormat('ja-JP',{timeZone:c.tz,month:'numeric',day:'numeric',weekday:'short'});
+    var night=isNight(c.tz,now);
+    var div=document.createElement('div');
+    div.className='city'+(night?' night':'');
+    div.innerHTML='<div class="c-icon">'+(night?'🌙':'☀️')+'</div>'+
+      '<div class="c-main"><div class="c-name">'+c.name+' <span style="font-weight:700;color:var(--text-muted);font-size:.8rem">'+c.country+'</span></div>'+
+      '<div class="c-date">'+dateFmt.format(now)+'</div></div>'+
+      '<div><div class="c-time">'+timeFmt.format(now)+'</div>'+
+      '<div class="c-diff">'+fmtDiff(diffVsTokyo(c.tz,now))+'</div></div>'+
+      '<button class="c-del" type="button" aria-label="'+c.name+'を削除">✕</button>';
+    div.querySelector('.c-del').addEventListener('click',function(){
+      shown=shown.filter(function(x){return x!==id;});
+      if(!shown.length)shown=['tokyo'];
+      renderAll();
+    });
+    cityList.appendChild(div);
+  });
+}
+renderAll();
+setInterval(tick,1000);
+</script>
+</body>
+</html>

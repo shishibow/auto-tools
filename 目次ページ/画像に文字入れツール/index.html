@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画像に文字入れツール - 写真に文字を入れて保存</title>
+<meta name="description" content="写真に文字を入れてPNGで保存。文字の大きさ・位置・色・影をスライダーで調整できます。サムネイルやPOP作りに。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:520px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:26px 14px;text-align:center;cursor:pointer;background:#fbfbff}
+.upload-area .ua-icon{font-size:2.2rem}
+.upload-area .ua-text{font-weight:800;margin-top:6px}
+.upload-area .ua-sub{font-size:.82rem;color:var(--text-muted);margin-top:2px}
+input[type=file]{display:none}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#e8eaf2}
+textarea{width:100%;min-height:72px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1.05rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+.slider-row .sr-ends{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-muted);margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:48px;padding:0 14px;border:1.5px solid var(--border);border-radius:999px;background:#fff;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+.chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+.chip .dot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.color-row{display:flex;gap:12px;align-items:flex-end;margin-top:16px}
+.color-box{flex:1}
+.color-box label{display:block;font-weight:800;font-size:.9rem;margin-bottom:6px}
+.color-box input[type=color]{width:100%;height:56px;border:1.5px solid var(--border);border-radius:12px;padding:4px;background:#fff;cursor:pointer}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:48px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.9rem}
+.seg button.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark)}
+.info{font-size:.85rem;color:var(--text-muted);text-align:center}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../media.html">🖼️ 画像・メディアの一覧</a></nav>
+<header><h1>画像に文字入れツール</h1><p class="subtitle">写真に文字を入れてPNGで保存。サムネイルやPOP作りに</p></header>
+
+<div class="card" id="step1">
+  <div class="upload-area" id="uploadArea">
+    <div class="ua-icon">🖼️</div>
+    <div class="ua-text">写真を選ぶ</div>
+    <div class="ua-sub">タップして選択、またはここにドラッグ＆ドロップ</div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*">
+  <button class="btn-ghost" id="sampleBtn" type="button">サンプル写真で試す</button>
+</div>
+
+<div class="card hidden" id="step2">
+  <canvas id="resultCanvas"></canvas>
+  <div class="info" id="imgInfo"></div>
+
+  <div style="margin-top:16px">
+    <label class="field-label" for="textInput">入れる文字（改行で複数行）</label>
+    <textarea id="textInput">おいしいランチ</textarea>
+  </div>
+
+  <div class="color-row">
+    <div class="color-box">
+      <label for="colorInput">文字の色</label>
+      <input type="color" id="colorInput" value="#ffffff">
+    </div>
+    <div class="color-box">
+      <label>よく使う色</label>
+      <div class="chips" id="colorChips" style="margin-top:0">
+        <button class="chip" type="button" data-c="#ffffff"><span class="dot" style="background:#ffffff"></span>白</button>
+        <button class="chip" type="button" data-c="#000000"><span class="dot" style="background:#000000"></span>黒</button>
+        <button class="chip" type="button" data-c="#facc15"><span class="dot" style="background:#facc15"></span>黄</button>
+        <button class="chip" type="button" data-c="#ef4444"><span class="dot" style="background:#ef4444"></span>赤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="slider-row">
+    <div class="sr-head"><span>文字の大きさ</span><span class="sr-val" id="sizeVal">64px</span></div>
+    <input type="range" id="sizeRange" min="12" max="200" step="1" value="64">
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>横の位置</span><span class="sr-val" id="xVal">50%</span></div>
+    <input type="range" id="xRange" min="0" max="100" step="1" value="50">
+    <div class="sr-ends"><span>← 左</span><span>右 →</span></div>
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>縦の位置</span><span class="sr-val" id="yVal">50%</span></div>
+    <input type="range" id="yRange" min="0" max="100" step="1" value="50">
+    <div class="sr-ends"><span>← 上</span><span>下 →</span></div>
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>不透明度</span><span class="sr-val" id="opVal">100%</span></div>
+    <input type="range" id="opRange" min="10" max="100" step="1" value="100">
+  </div>
+  <div class="slider-row">
+    <div class="sr-head"><span>影の強さ</span><span class="sr-val" id="shVal">60%</span></div>
+    <input type="range" id="shRange" min="0" max="100" step="1" value="60">
+    <div class="sr-ends"><span>影なし</span><span>くっきり</span></div>
+  </div>
+
+  <div style="margin-top:16px">
+    <span class="field-label">文字の太さ</span>
+    <div class="seg" id="weightSeg">
+      <button type="button" data-w="400">ふつう</button>
+      <button type="button" data-w="800" class="active">太字</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-ghost" id="changeBtn" type="button">別の写真</button>
+  </div>
+  <button class="btn-primary" id="dlBtn" type="button" style="margin-top:10px">PNGで保存</button>
+  <p class="hint">処理はブラウザ内だけで行われ、写真がサーバーに送られることはありません。保存サイズは長辺1600pxまでに調整されます。</p>
+</div>
+
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">画像に文字入れツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 文字の描画位置（純粋関数・検証用） */
+function textPos(w,h,px,py){return [Math.round(w*px/100),Math.round(h*py/100)];}
+function fontString(weight,size){return weight+' '+size+'px sans-serif';}
+var MAX_SIDE=1600;
+var fileInput=document.getElementById('fileInput');
+var uploadArea=document.getElementById('uploadArea');
+var sampleBtn=document.getElementById('sampleBtn');
+var step1=document.getElementById('step1');
+var step2=document.getElementById('step2');
+var canvas=document.getElementById('resultCanvas');
+var ctx=canvas.getContext('2d');
+var imgInfo=document.getElementById('imgInfo');
+var origCanvas=document.createElement('canvas');
+var origCtx=origCanvas.getContext('2d');
+var hasImage=false;
+var weight='800';
+var els={
+  text:document.getElementById('textInput'),
+  color:document.getElementById('colorInput'),
+  size:document.getElementById('sizeRange'),
+  x:document.getElementById('xRange'),
+  y:document.getElementById('yRange'),
+  op:document.getElementById('opRange'),
+  sh:document.getElementById('shRange')
+};
+var valEls={
+  size:document.getElementById('sizeVal'),
+  x:document.getElementById('xVal'),
+  y:document.getElementById('yVal'),
+  op:document.getElementById('opVal'),
+  sh:document.getElementById('shVal')
+};
+function paintFill(r){
+  var pct=(r.value-r.min)/(r.max-r.min)*100;
+  r.style.setProperty('--fill',pct+'%');
+}
+function render(){
+  valEls.size.textContent=els.size.value+'px';
+  valEls.x.textContent=els.x.value+'%';
+  valEls.y.textContent=els.y.value+'%';
+  valEls.op.textContent=els.op.value+'%';
+  valEls.sh.textContent=els.sh.value+'%';
+  ['size','x','y','op','sh'].forEach(function(k){paintFill(els[k]);});
+  if(!hasImage)return;
+  var w=origCanvas.width,h=origCanvas.height;
+  canvas.width=w; canvas.height=h;
+  ctx.drawImage(origCanvas,0,0);
+  var size=+els.size.value;
+  var pos=textPos(w,h,+els.x.value,+els.y.value);
+  var lines=els.text.value.split('\n');
+  var lh=Math.round(size*1.35);
+  var startY=pos[1]-((lines.length-1)*lh)/2;
+  ctx.font=fontString(weight,size);
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.globalAlpha=+els.op.value/100;
+  var sh=+els.sh.value;
+  if(sh>0){ctx.shadowColor='rgba(0,0,0,'+(0.25+0.55*sh/100)+')';ctx.shadowBlur=Math.round(size*0.12*sh/100)+2;ctx.shadowOffsetY=Math.round(size*0.05*sh/100)+1;}
+  else {ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
+  ctx.fillStyle=els.color.value;
+  lines.forEach(function(line,i){ctx.fillText(line,pos[0],startY+i*lh);});
+  ctx.globalAlpha=1;
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+}
+function loadImage(img,w,h){
+  var scale=Math.min(1,MAX_SIDE/Math.max(w,h));
+  var dw=Math.max(1,Math.round(w*scale)), dh=Math.max(1,Math.round(h*scale));
+  origCanvas.width=dw; origCanvas.height=dh;
+  origCtx.drawImage(img,0,0,dw,dh);
+  hasImage=true;
+  imgInfo.textContent='処理サイズ '+dw+'×'+dh+'px（元画像 '+w+'×'+h+'px）';
+  step1.classList.add('hidden'); step2.classList.remove('hidden');
+  render();
+}
+function loadFile(file){
+  if(!file||file.type.indexOf('image/')!==0)return;
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){loadImage(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url);};
+  img.src=url;
+}
+function makeSample(){
+  var c=document.createElement('canvas'); c.width=900; c.height=600;
+  var g=c.getContext('2d');
+  var grad=g.createLinearGradient(0,0,900,600);
+  grad.addColorStop(0,'#7fb069'); grad.addColorStop(1,'#2e6f4e');
+  g.fillStyle=grad; g.fillRect(0,0,900,600);
+  g.fillStyle='#f4e9d8'; g.beginPath(); g.ellipse(450,470,330,90,0,0,Math.PI*2); g.fill();
+  g.fillStyle='#c96f2e'; g.beginPath(); g.arc(450,400,120,0,Math.PI*2); g.fill();
+  g.fillStyle='#fff3d6'; g.beginPath(); g.arc(450,400,80,0,Math.PI*2); g.fill();
+  g.fillStyle='#8a4b1f'; g.beginPath(); g.arc(450,400,34,0,Math.PI*2); g.fill();
+  var img=new Image();
+  img.onload=function(){loadImage(img,900,600);};
+  img.src=c.toDataURL('image/png');
+}
+uploadArea.addEventListener('click',function(){fileInput.click();});
+fileInput.addEventListener('change',function(){loadFile(fileInput.files[0]);});
+uploadArea.addEventListener('dragover',function(e){e.preventDefault();});
+uploadArea.addEventListener('drop',function(e){e.preventDefault();loadFile(e.dataTransfer.files[0]);});
+sampleBtn.addEventListener('click',makeSample);
+['text','color','size','x','y','op','sh'].forEach(function(k){els[k].addEventListener('input',render);});
+document.getElementById('colorChips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip'); if(!b)return;
+  els.color.value=b.getAttribute('data-c'); render();
+});
+document.getElementById('weightSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  weight=b.getAttribute('data-w');
+  var btns=document.querySelectorAll('#weightSeg button');
+  btns.forEach(function(x){x.classList.toggle('active',x===b);});
+  render();
+});
+document.getElementById('changeBtn').addEventListener('click',function(){
+  step2.classList.add('hidden'); step1.classList.remove('hidden'); fileInput.value='';
+});
+document.getElementById('dlBtn').addEventListener('click',function(){
+  var a=document.createElement('a');
+  a.download='text-image.png'; a.href=canvas.toDataURL('image/png'); a.click();
+});
+render();
+</script>
+</body>
+</html>
