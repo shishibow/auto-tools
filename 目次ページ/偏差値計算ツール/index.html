@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>偏差値計算ツール - 得点・平均・標準偏差から偏差値と順位の目安</title>
+<meta name="description" content="得点・平均点・標準偏差のスライダーで偏差値を計算。上位何%か、人数から推定順位、目標偏差値に必要な得点も表示。点数一覧の貼り付けから平均・標準偏差の自動計算もできます。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.25rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.92rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+canvas{max-width:100%;height:auto;display:block;border-radius:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../lifestyle.html">🏠 生活・健康の一覧</a></nav>
+<header><h1>偏差値計算</h1><p class="subtitle">得点と平均から、偏差値と順位の目安を出す</p></header>
+<div class="card">
+<div class="result-big"><div class="rb-label">偏差値</div>
+<div class="rb-val" id="henVal">60.0</div>
+<div class="result-sub" id="henSub"></div></div>
+<div class="stat-grid">
+<div class="stat"><div class="st-v" id="topVal">—</div><div class="st-l">上位の割合（目安）</div></div>
+<div class="stat"><div class="st-v" id="rankVal">—</div><div class="st-l">推定順位</div></div>
+</div>
+<div class="slider-row"><div class="sr-head"><span>自分の得点</span><span class="sr-val" id="scoreVal">70点</span></div>
+<input type="range" id="scoreRange" min="0" max="100" step="1" value="70"></div>
+<div class="slider-row"><div class="sr-head"><span>平均点</span><span class="sr-val" id="avgVal">55点</span></div>
+<input type="range" id="avgRange" min="0" max="100" step="1" value="55"></div>
+<div class="slider-row"><div class="sr-head"><span>標準偏差</span><span class="sr-val" id="sdVal">15</span></div>
+<input type="range" id="sdRange" min="1" max="40" step="0.5" value="15"></div>
+<div class="slider-row"><div class="sr-head"><span>受験した人数</span><span class="sr-val" id="numVal">200人</span></div>
+<input type="range" id="numRange" min="10" max="2000" step="10" value="200"></div>
+<p class="hint">標準偏差が公表されていないテストでは、15前後が目安になることが多いです。順位は得点分布が正規分布に近い前提の推定です。</p>
+</div>
+<div class="card">
+<span class="field-label">目標偏差値に必要な得点</span>
+<div class="slider-row" style="margin-top:4px"><div class="sr-head"><span>目標偏差値</span><span class="sr-val" id="goalVal">65</span></div>
+<input type="range" id="goalRange" min="30" max="85" step="1" value="65"></div>
+<p class="result-sub" id="goalSub"></p>
+</div>
+<div class="card">
+<span class="field-label">みんなの点数から平均・標準偏差を出す</span>
+<textarea id="scoresInput" placeholder="点数を1行に1つ、またはスペース・カンマ区切りで貼り付け&#10;例）72 65 80 58 91"></textarea>
+<button class="btn-ghost" id="scoresBtn" type="button">平均と標準偏差を計算して反映</button>
+<p class="hint" id="scoresHint">クラス全員の点数が分かる場合に使えます。入力した点数は端末の外に出ません。</p>
+</div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">偏差値計算ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function hensachi(score,avg,sd){return 50+10*(score-avg)/sd;}
+function requiredScore(goal,avg,sd){return avg+sd*(goal-50)/10;}
+function normCdf(z){ /* Abramowitz-Stegun近似 */
+  var t=1/(1+0.2316419*Math.abs(z));
+  var d=0.3989422804014327*Math.exp(-z*z/2);
+  var p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+  return z>=0?1-p:p;
+}
+function meanSd(arr){
+  var n=arr.length,mean=arr.reduce(function(s,v){return s+v;},0)/n;
+  var v=arr.reduce(function(s,x){return s+(x-mean)*(x-mean);},0)/n;
+  return {mean:mean,sd:Math.sqrt(v),n:n};
+}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+document.querySelectorAll('input[type=range]').forEach(function(el){fillRange(el);el.addEventListener('input',function(){fillRange(el);});});
+function $(id){return document.getElementById(id);}
+
+function update(){
+  var score=+$('scoreRange').value,avg=+$('avgRange').value,sd=+$('sdRange').value,num=+$('numRange').value,goal=+$('goalRange').value;
+  $('scoreVal').textContent=score+'点';$('avgVal').textContent=avg+'点';$('sdVal').textContent=sd;
+  $('numVal').textContent=num+'人';$('goalVal').textContent=goal;
+  var h=hensachi(score,avg,sd);
+  $('henVal').textContent=h.toFixed(1);
+  var top=(1-normCdf((score-avg)/sd))*100;
+  $('topVal').textContent='上位 '+top.toFixed(1)+'%';
+  $('rankVal').textContent='約'+Math.max(1,Math.round(num*top/100))+'位 / '+num+'人';
+  $('henSub').textContent=h>=65?'かなり上位の得点です':h>=55?'平均より上の得点です':h>=45?'平均あたりの得点です':'平均より下の得点です';
+  var req=requiredScore(goal,avg,sd);
+  $('goalSub').textContent='偏差値'+goal+'には 約'+req.toFixed(1)+'点 が必要です'+(req>score?'（あと'+(req-score).toFixed(1)+'点）':'（すでに届いています）');
+}
+['scoreRange','avgRange','sdRange','numRange','goalRange'].forEach(function(id){$(id).addEventListener('input',update);});
+$('scoresBtn').addEventListener('click',function(){
+  var nums=$('scoresInput').value.split(/[^0-9.]+/).filter(function(s){return s!=='';}).map(Number).filter(function(v){return isFinite(v);});
+  if(nums.length<2){$('scoresHint').textContent='点数を2つ以上入れてください。';return;}
+  var r=meanSd(nums);
+  $('avgRange').value=Math.round(r.mean);$('sdRange').value=Math.max(1,Math.round(r.sd*2)/2);
+  $('numRange').value=Math.min(2000,Math.max(10,r.n));
+  ['avgRange','sdRange','numRange'].forEach(function(id){fillRange($(id));});
+  $('scoresHint').textContent=r.n+'人分から計算しました：平均 '+r.mean.toFixed(1)+'点、標準偏差 '+r.sd.toFixed(1)+'（スライダーに反映済み）';
+  update();
+});
+update();
+
+</script>
+</body>
+</html>

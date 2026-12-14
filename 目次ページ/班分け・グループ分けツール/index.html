@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班分け・グループ分けツール - 名前を入れてランダムに班分け</title>
+<meta name="description" content="名前の一覧を入れて、班の数（または1班の人数）を選ぶだけ。人数が均等になるようランダムに班分けし、コピー・印刷できます。名簿は端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.25rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.92rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+canvas{max-width:100%;height:auto;display:block;border-radius:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🧰 便利・その他一覧</a></nav>
+<header><h1>班分け・グループ分け</h1><p class="subtitle">名前を入れて、班の数を決めるだけ</p></header>
+<div class="card no-print">
+<span class="field-label">名前の一覧（1行に1人）</span>
+<textarea id="namesInput" placeholder="さとう&#10;すずき&#10;たかはし&#10;たなか"></textarea>
+<p class="hint" id="countHint">0人</p>
+<label class="check-row"><input type="checkbox" id="saveChk"> この名簿をこの端末に保存して次回も使う</label>
+<div class="chip-row" id="modeRow">
+<button type="button" class="chip on" data-mode="groups">班の数で分ける</button>
+<button type="button" class="chip" data-mode="size">1班の人数で分ける</button>
+</div>
+<div class="slider-row"><div class="sr-head"><span id="numLabel">班の数</span><span class="sr-val" id="numVal">4班</span></div>
+<input type="range" id="numRange" min="2" max="20" step="1" value="4"></div>
+<button class="btn-primary" id="splitBtn" type="button" style="margin-top:14px">班分けする</button>
+<div class="btn-row">
+<button class="btn-ghost" id="copyBtn" type="button" style="margin-top:0">結果をコピー</button>
+<button class="btn-ghost" id="printBtn" type="button" style="margin-top:0">印刷する</button>
+</div>
+<p class="hint">人数は班ごとに最大で1人の差になるよう均等に分けます。もう一度押すと引き直せます。</p>
+</div>
+<div id="result"></div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">班分け・グループ分けツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function shuffled(arr,rand){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function splitGroups(names,groupCount,rand){
+  var mixed=shuffled(names,rand),groups=[],base=Math.floor(names.length/groupCount),rest=names.length%groupCount,idx=0;
+  for(var g=0;g<groupCount;g++){var size=base+(g<rest?1:0);groups.push(mixed.slice(idx,idx+size));idx+=size;}
+  return groups;
+}
+function groupCountForSize(total,size){return Math.max(1,Math.ceil(total/size));}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+document.querySelectorAll('input[type=range]').forEach(function(el){fillRange(el);el.addEventListener('input',function(){fillRange(el);});});
+function $(id){return document.getElementById(id);}
+
+var mode='groups',lastGroups=[];
+try{
+  var saved=localStorage.getItem('hanwake-names');
+  if(saved){$('namesInput').value=saved;$('saveChk').checked=true;}
+}catch(e){}
+function names(){return $('namesInput').value.split('\n').map(function(s){return s.trim();}).filter(function(s){return s;});}
+function updateCount(){
+  var n=names().length;$('countHint').textContent=n+'人';
+  $('numVal').textContent=$('numRange').value+(mode==='groups'?'班':'人ずつ');
+  if($('saveChk').checked){try{localStorage.setItem('hanwake-names',$('namesInput').value);}catch(e){}}
+}
+$('namesInput').addEventListener('input',updateCount);
+$('saveChk').addEventListener('change',function(){
+  if(!$('saveChk').checked){try{localStorage.removeItem('hanwake-names');}catch(e){}}
+  updateCount();
+});
+$('modeRow').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;mode=b.dataset.mode;
+  document.querySelectorAll('#modeRow .chip').forEach(function(c){c.classList.toggle('on',c===b);});
+  $('numLabel').textContent=mode==='groups'?'班の数':'1班の人数';
+  updateCount();
+});
+$('numRange').addEventListener('input',updateCount);
+$('splitBtn').addEventListener('click',function(){
+  var list=names();
+  if(list.length<2){$('result').innerHTML='<div class="card"><p class="result-sub">名前を2人以上入れてください</p></div>';return;}
+  var g=mode==='groups'?Math.min(+$('numRange').value,list.length):groupCountForSize(list.length,+$('numRange').value);
+  lastGroups=splitGroups(list,g,Math.random);
+  $('result').innerHTML=lastGroups.map(function(members,i){
+    return '<div class="card"><h2 style="font-size:1.05rem;font-weight:800;color:var(--primary)">'+(i+1)+'班（'+members.length+'人）</h2><p style="margin-top:6px">'+members.map(function(m){return m.replace(/&/g,'&amp;').replace(/</g,'&lt;');}).join('、')+'</p></div>';
+  }).join('');
+});
+$('copyBtn').addEventListener('click',function(){
+  if(!lastGroups.length)return;
+  var text=lastGroups.map(function(m,i){return (i+1)+'班: '+m.join('、');}).join('\n');
+  if(navigator.clipboard)navigator.clipboard.writeText(text);
+  $('copyBtn').textContent='コピーしました';
+  setTimeout(function(){$('copyBtn').textContent='結果をコピー';},1500);
+});
+$('printBtn').addEventListener('click',function(){window.print();});
+updateCount();
+
+</script>
+</body>
+</html>

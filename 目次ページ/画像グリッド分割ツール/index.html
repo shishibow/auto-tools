@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画像グリッド分割ツール - 写真を3×3などに分割して保存</title>
+<meta name="description" content="写真を縦横に分割して保存。Instagramの3×3投稿やカルーセル分割に。ZIPでまとめて保存もできます。画像は端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.25rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.92rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+canvas{max-width:100%;height:auto;display:block;border-radius:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+.tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+.tile{text-align:center;font-size:.78rem;color:var(--text-muted);font-weight:700}
+.tile img{width:100%;border-radius:10px;border:1px solid var(--border);display:block}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../media.html">🎨 画像・動画の一覧</a></nav>
+<header><h1>画像グリッド分割</h1><p class="subtitle">写真を分割して、まとめて保存</p></header>
+<div class="card">
+<button class="btn-primary" id="pickBtn" type="button">画像を選ぶ</button>
+<input type="file" id="fileInput" accept="image/*" style="display:none">
+<p class="hint">画像を選ぶか、この画面に貼り付け（Ctrl+V）でも読み込めます。最初はサンプル画像が入っています。</p>
+<canvas id="preview" width="480" height="480" style="margin-top:12px"></canvas>
+<div class="slider-row"><div class="sr-head"><span>横の分割数（列）</span><span class="sr-val" id="colsVal">3列</span></div>
+<input type="range" id="colsRange" min="1" max="5" step="1" value="3"></div>
+<div class="slider-row"><div class="sr-head"><span>縦の分割数（行）</span><span class="sr-val" id="rowsVal">3行</span></div>
+<input type="range" id="rowsRange" min="1" max="5" step="1" value="3"></div>
+<div class="chip-row">
+<button type="button" class="chip preset" data-c="3" data-r="3">3×3</button>
+<button type="button" class="chip preset" data-c="3" data-r="1">横3分割</button>
+<button type="button" class="chip preset" data-c="1" data-r="3">縦3分割</button>
+<button type="button" class="chip preset" data-c="2" data-r="2">2×2</button>
+</div>
+<p class="hint" id="tileInfo"></p>
+<button class="btn-primary" id="zipBtn" type="button" style="margin-top:12px">ZIPでまとめて保存</button>
+<div id="tiles" class="tile-grid"></div>
+<p class="hint">Instagramの3×3投稿は、右下のピースから順に投稿するとプロフィールで絵がつながります。ファイル名は投稿順（01が最初）になっています。</p>
+</div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">画像グリッド分割ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function tileRects(w,h,cols,rows){
+  var rects=[];
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+    var x=Math.round(c*w/cols),y=Math.round(r*h/rows);
+    rects.push({x:x,y:y,w:Math.round((c+1)*w/cols)-x,h:Math.round((r+1)*h/rows)-y,row:r,col:c});
+  }
+  return rects;
+}
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){CRC_TABLE=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_TABLE[n]=c>>>0;}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function buildZip(files){ /* files: [{name, data:Uint8Array}] 無圧縮(store) */
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data);
+    var local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true);local.setUint32(14,crc,true);
+    local.setUint32(18,f.data.length,true);local.setUint32(22,f.data.length,true);
+    local.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(local.buffer),name,f.data);
+    var cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);
+    cen.setUint16(8,0x0800,true);cen.setUint32(16,crc,true);
+    cen.setUint32(20,f.data.length,true);cen.setUint32(24,f.data.length,true);
+    cen.setUint16(28,name.length,true);cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer),name);
+    offset+=30+name.length+f.data.length;
+  });
+  var cenSize=central.reduce(function(s,p){return s+p.length;},0);
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+  end.setUint32(12,cenSize,true);end.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+document.querySelectorAll('input[type=range]').forEach(function(el){fillRange(el);el.addEventListener('input',function(){fillRange(el);});});
+function $(id){return document.getElementById(id);}
+
+var img=null,imgW=900,imgH=900;
+function makeSample(){
+  var c=document.createElement('canvas');c.width=900;c.height=900;var g=c.getContext('2d');
+  var grad=g.createLinearGradient(0,0,900,900);grad.addColorStop(0,'#f59e0b');grad.addColorStop(.5,'#ec4899');grad.addColorStop(1,'#4f46e5');
+  g.fillStyle=grad;g.fillRect(0,0,900,900);
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(450,380,170,0,Math.PI*2);g.fill();
+  g.fillStyle='#0f172a';g.font='800 64px sans-serif';g.textAlign='center';g.fillText('SAMPLE',450,780);
+  return c;
+}
+img=makeSample();
+function drawPreview(){
+  var cols=+$('colsRange').value,rows=+$('rowsRange').value;
+  $('colsVal').textContent=cols+'列';$('rowsVal').textContent=rows+'行';
+  var pv=$('preview'),scale=Math.min(480/imgW,480/imgH);
+  pv.width=Math.round(imgW*scale);pv.height=Math.round(imgH*scale);
+  var g=pv.getContext('2d');g.drawImage(img,0,0,pv.width,pv.height);
+  g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=3;g.setLineDash([8,6]);
+  for(var c=1;c<cols;c++){g.beginPath();g.moveTo(pv.width*c/cols,0);g.lineTo(pv.width*c/cols,pv.height);g.stroke();}
+  for(var r=1;r<rows;r++){g.beginPath();g.moveTo(0,pv.height*r/rows);g.lineTo(pv.width,pv.height*r/rows);g.stroke();}
+  var rects=tileRects(imgW,imgH,cols,rows);
+  $('tileInfo').textContent='元の画像 '+imgW+'×'+imgH+'px → '+rects.length+'枚（1枚 約'+rects[0].w+'×'+rects[0].h+'px）';
+  renderTiles(rects,cols,rows);
+}
+function tileCanvas(rect){
+  var c=document.createElement('canvas');c.width=rect.w;c.height=rect.h;
+  c.getContext('2d').drawImage(img,rect.x,rect.y,rect.w,rect.h,0,0,rect.w,rect.h);
+  return c;
+}
+function postOrder(rects){ /* 右下から投稿する順 */
+  return rects.slice().sort(function(a,b){return (b.row-a.row)||(b.col-a.col);});
+}
+function renderTiles(rects,cols,rows){
+  var ordered=postOrder(rects),html='';
+  ordered.forEach(function(rect,i){
+    html+='<div class="tile"><img alt="" data-i="'+i+'"><span>'+String(i+1).padStart(2,'0')+'（'+(rect.row+1)+'行'+(rect.col+1)+'列）</span></div>';
+  });
+  $('tiles').innerHTML=html;
+  var imgs=$('tiles').querySelectorAll('img');
+  ordered.forEach(function(rect,i){imgs[i].src=tileCanvas(rect).toDataURL('image/png');});
+}
+function loadFile(file){
+  if(!file)return;
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){img=im;imgW=im.naturalWidth;imgH=im.naturalHeight;drawPreview();URL.revokeObjectURL(url);};
+  im.src=url;
+}
+$('pickBtn').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){loadFile(this.files[0]);});
+document.addEventListener('paste',function(e){
+  var items=(e.clipboardData||{}).items||[];
+  for(var i=0;i<items.length;i++)if(items[i].type.indexOf('image')===0){loadFile(items[i].getAsFile());break;}
+});
+$('colsRange').addEventListener('input',drawPreview);
+$('rowsRange').addEventListener('input',drawPreview);
+document.querySelectorAll('.preset').forEach(function(b){b.addEventListener('click',function(){
+  $('colsRange').value=b.dataset.c;$('rowsRange').value=b.dataset.r;
+  fillRange($('colsRange'));fillRange($('rowsRange'));drawPreview();
+});});
+$('zipBtn').addEventListener('click',function(){
+  var cols=+$('colsRange').value,rows=+$('rowsRange').value;
+  var ordered=postOrder(tileRects(imgW,imgH,cols,rows)),files=[],done=0;
+  ordered.forEach(function(rect,i){
+    tileCanvas(rect).toBlob(function(blob){
+      blob.arrayBuffer().then(function(buf){
+        files[i]={name:String(i+1).padStart(2,'0')+'_r'+(rect.row+1)+'c'+(rect.col+1)+'.png',data:new Uint8Array(buf)};
+        if(++done===ordered.length){
+          var a=document.createElement('a');a.href=URL.createObjectURL(buildZip(files));a.download='grid-'+cols+'x'+rows+'.zip';a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+        }
+      });
+    },'image/png');
+  });
+});
+drawPreview();
+
+</script>
+</body>
+</html>

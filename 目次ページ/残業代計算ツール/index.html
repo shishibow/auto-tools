@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>残業代計算ツール - 時間外・深夜・休日の割増賃金の目安</title>
+<meta name="description" content="月給と所定労働時間、残業・深夜・休日労働の時間から割増賃金の目安を計算。月60時間超の割増率引き上げにも対応。給与明細の確認に。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.25rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.92rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+canvas{max-width:100%;height:auto;display:block;border-radius:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../money.html">💰 お金・買い物の一覧</a></nav>
+<header><h1>残業代計算</h1><p class="subtitle">給与明細の残業代が合っているか確認</p></header>
+<div class="card">
+<div class="result-big"><div class="rb-label">割増賃金の合計（目安）</div>
+<div class="rb-val"><span id="totalVal">—</span><small> 円</small></div>
+<div class="result-sub" id="hourlySub"></div></div>
+<div class="stat-grid">
+<div class="stat"><div class="st-v" id="otVal">—</div><div class="st-l">時間外（25%割増）</div></div>
+<div class="stat"><div class="st-v" id="ot60Val">—</div><div class="st-l">うち月60時間超（50%割増）</div></div>
+<div class="stat"><div class="st-v" id="nightVal">—</div><div class="st-l">深夜の上乗せ（+25%）</div></div>
+<div class="stat"><div class="st-v" id="holVal">—</div><div class="st-l">休日（35%割増）</div></div>
+</div>
+</div>
+<div class="card">
+<div class="slider-row" style="margin-top:0"><div class="sr-head"><span>月給（割増の基礎になる額）</span><span class="sr-val" id="payVal">30万円</span></div>
+<input type="range" id="payRange" min="10" max="100" step="0.5" value="30"></div>
+<div class="slider-row"><div class="sr-head"><span>月の所定労働時間</span><span class="sr-val" id="schedVal">160時間</span></div>
+<input type="range" id="schedRange" min="80" max="200" step="1" value="160"></div>
+<div class="slider-row"><div class="sr-head"><span>時間外労働（残業）</span><span class="sr-val" id="otHVal">20時間</span></div>
+<input type="range" id="otRange" min="0" max="120" step="0.5" value="20"></div>
+<div class="slider-row"><div class="sr-head"><span>うち深夜（22時〜5時）</span><span class="sr-val" id="nightHVal">0時間</span></div>
+<input type="range" id="nightRange" min="0" max="120" step="0.5" value="0"></div>
+<div class="slider-row"><div class="sr-head"><span>法定休日の労働</span><span class="sr-val" id="holHVal">0時間</span></div>
+<input type="range" id="holRange" min="0" max="80" step="0.5" value="0"></div>
+<p class="hint">法定の割増率（時間外25%・月60時間超50%・休日35%・深夜はさらに+25%）で計算した目安です。基礎になる月給には、家族手当・通勤手当など法律で除ける手当は含めません。会社の規定が法定より高い場合はそちらが優先されます。固定残業代がある場合は、その額と見比べてください。</p>
+</div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">残業代計算ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function calcOvertime(monthlyPay,scheduledHours,otHours,nightHours,holidayHours){
+  var hourly=monthlyPay/scheduledHours;
+  var over60=Math.max(0,otHours-60),within60=otHours-over60;
+  var ot=hourly*1.25*within60,ot60=hourly*1.5*over60;
+  var night=hourly*0.25*Math.min(nightHours,otHours+holidayHours);
+  var hol=hourly*1.35*holidayHours;
+  return {hourly:hourly,ot:ot,ot60:ot60,night:night,hol:hol,total:ot+ot60+night+hol};
+}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+document.querySelectorAll('input[type=range]').forEach(function(el){fillRange(el);el.addEventListener('input',function(){fillRange(el);});});
+function $(id){return document.getElementById(id);}
+
+function yen(v){return Math.round(v).toLocaleString('ja-JP');}
+function update(){
+  var pay=+$('payRange').value*10000,sched=+$('schedRange').value,ot=+$('otRange').value,night=+$('nightRange').value,hol=+$('holRange').value;
+  $('payVal').textContent=$('payRange').value+'万円';$('schedVal').textContent=sched+'時間';
+  $('otHVal').textContent=ot+'時間';$('nightHVal').textContent=night+'時間';$('holHVal').textContent=hol+'時間';
+  var r=calcOvertime(pay,sched,ot,night,hol);
+  $('totalVal').textContent=yen(r.total);
+  $('hourlySub').textContent='1時間あたりの基礎額 約'+yen(r.hourly)+'円';
+  $('otVal').textContent=yen(r.ot)+'円';$('ot60Val').textContent=yen(r.ot60)+'円';
+  $('nightVal').textContent=yen(r.night)+'円';$('holVal').textContent=yen(r.hol)+'円';
+}
+['payRange','schedRange','otRange','nightRange','holRange'].forEach(function(id){$(id).addEventListener('input',update);});
+update();
+
+</script>
+</body>
+</html>

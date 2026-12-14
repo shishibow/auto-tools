@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ホワイトノイズ・睡眠音ジェネレーター - 眠れない夜・集中したいときに</title>
+<meta name="description" content="ホワイト・ピンク・ブラウンの3種のノイズをブラウザで生成。音量調整とスリープタイマー（フェードアウト付き）。音は端末内で生成され、途中で広告に切り替わりません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.result-big{text-align:center;padding:6px 0 2px}
+.result-big .rb-label{font-size:.85rem;color:var(--text-muted);font-weight:700}
+.result-big .rb-val{font-size:2.6rem;font-weight:900;color:var(--primary);line-height:1.2;font-variant-numeric:tabular-nums}
+.result-big .rb-val small{font-size:1.1rem}
+.result-sub{text-align:center;font-weight:700;font-size:.95rem;margin-top:2px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--primary-light);border-radius:12px;padding:12px 8px;text-align:center}
+.stat .st-v{font-size:1.25rem;font-weight:900;color:var(--primary-dark);font-variant-numeric:tabular-nums}
+.stat .st-l{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:2px}
+.slider-row{margin-top:16px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+textarea{width:100%;min-height:150px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.92rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+canvas{max-width:100%;height:auto;display:block;border-radius:12px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../lifestyle.html">🏠 生活・健康の一覧</a></nav>
+<header><h1>ホワイトノイズ・睡眠音</h1><p class="subtitle">眠れない夜や集中したいときに、途切れないノイズ音</p></header>
+<div class="card">
+<div class="result-big"><div class="rb-label" id="stateLabel">停止中</div>
+<div class="rb-val" id="typeVal">ブラウン</div>
+<div class="result-sub" id="timerSub">タイマーなし</div></div>
+<div class="chip-row" id="typeRow">
+<button type="button" class="chip" data-type="white">ホワイト</button>
+<button type="button" class="chip" data-type="pink">ピンク</button>
+<button type="button" class="chip on" data-type="brown">ブラウン</button>
+</div>
+<p class="hint">ホワイトは「サーッ」という明るい音、ピンクは少し柔らかく、ブラウンは低くこもった「ゴーッ」という音です。ブラウンは睡眠用に選ばれることが多い音です。</p>
+<div class="slider-row"><div class="sr-head"><span>音量</span><span class="sr-val" id="volVal">40%</span></div>
+<input type="range" id="volRange" min="0" max="100" step="1" value="40"></div>
+</div>
+<div class="card">
+<span class="field-label">スリープタイマー</span>
+<div class="chip-row" id="timerRow">
+<button type="button" class="chip on" data-min="0">なし</button>
+<button type="button" class="chip" data-min="15">15分</button>
+<button type="button" class="chip" data-min="30">30分</button>
+<button type="button" class="chip" data-min="60">60分</button>
+<button type="button" class="chip" data-min="120">120分</button>
+</div>
+<p class="hint">時間が来る30秒前から少しずつ小さくなって止まります。</p>
+<button class="btn-primary" id="playBtn" type="button" style="margin-top:14px">再生する</button>
+<button class="btn-ghost" id="darkBtn" type="button">画面を暗くする（タップで戻る）</button>
+<p class="hint">音はこの端末の中で作られています。再生中は画面を閉じずにそのままにしてください。音量は小さめから始めてください。</p>
+</div>
+<div id="darkOverlay" style="display:none;position:fixed;inset:0;background:#000;z-index:99"></div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ホワイトノイズ・睡眠音ジェネレーター</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） */
+function makeNoiseSamples(type,n,rand){
+  var out=new Float32Array(n),i,white;
+  if(type==='white'){for(i=0;i<n;i++)out[i]=rand()*2-1;return out;}
+  if(type==='brown'){var last=0;for(i=0;i<n;i++){white=rand()*2-1;last=(last+0.02*white)/1.02;out[i]=last*3.5;}return out;}
+  var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+  for(i=0;i<n;i++){white=rand()*2-1;
+    b0=0.99886*b0+white*0.0555179;b1=0.99332*b1+white*0.0750759;b2=0.96900*b2+white*0.1538520;
+    b3=0.86650*b3+white*0.3104856;b4=0.55000*b4+white*0.5329522;b5=-0.7616*b5-white*0.0168980;
+    out[i]=(b0+b1+b2+b3+b4+b5+b6+white*0.5362)*0.11;b6=white*0.115926;}
+  return out;
+}
+function fadeGainAt(remainSec,totalSec){if(totalSec<=0)return 1;if(remainSec>=30)return 1;if(remainSec<=0)return 0;return remainSec/30;}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+document.querySelectorAll('input[type=range]').forEach(function(el){fillRange(el);el.addEventListener('input',function(){fillRange(el);});});
+function $(id){return document.getElementById(id);}
+
+var type='brown',timerMin=0,ctx=null,src=null,gain=null,playing=false,endAt=0,tick=null;
+var TYPE_JA={white:'ホワイト',pink:'ピンク',brown:'ブラウン'};
+function setChips(rowId,attr,val){document.querySelectorAll('#'+rowId+' .chip').forEach(function(c){c.classList.toggle('on',c.dataset[attr]===String(val));});}
+$('typeRow').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;type=b.dataset.type;setChips('typeRow','type',type);$('typeVal').textContent=TYPE_JA[type];if(playing)startSource();});
+$('timerRow').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;timerMin=+b.dataset.min;setChips('timerRow','min',timerMin);if(playing)armTimer();else updateTimerLabel();});
+$('volRange').addEventListener('input',function(){$('volVal').textContent=$('volRange').value+'%';if(gain&&playing)gain.gain.value=baseGain();});
+function baseGain(){return ($('volRange').value/100)*0.5;}
+function startSource(){
+  if(src){try{src.stop();}catch(e){}src.disconnect();}
+  var len=ctx.sampleRate*4,buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  buf.getChannelData(0).set(makeNoiseSamples(type,len,Math.random));
+  src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(gain);src.start();
+}
+function armTimer(){endAt=timerMin>0?Date.now()+timerMin*60000:0;updateTimerLabel();}
+function updateTimerLabel(){
+  if(!playing){$('timerSub').textContent=timerMin>0?('タイマー '+timerMin+'分'):'タイマーなし';return;}
+  if(!endAt){$('timerSub').textContent='タイマーなし';return;}
+  var remain=Math.max(0,Math.round((endAt-Date.now())/1000));
+  $('timerSub').textContent='あと '+Math.floor(remain/60)+'分'+String(remain%60).padStart(2,'0')+'秒で停止';
+}
+function stop(){
+  playing=false;if(tick)clearInterval(tick);
+  if(src){try{src.stop();}catch(e){}src=null;}
+  $('playBtn').textContent='再生する';$('stateLabel').textContent='停止中';updateTimerLabel();
+}
+$('playBtn').addEventListener('click',function(){
+  if(playing){stop();return;}
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination);}
+  if(ctx.state==='suspended')ctx.resume();
+  gain.gain.value=baseGain();playing=true;startSource();armTimer();
+  $('playBtn').textContent='止める';$('stateLabel').textContent='再生中';
+  tick=setInterval(function(){
+    if(!endAt)return;
+    var remain=(endAt-Date.now())/1000;
+    gain.gain.value=baseGain()*fadeGainAt(remain,timerMin*60);
+    updateTimerLabel();
+    if(remain<=0)stop();
+  },500);
+});
+$('darkBtn').addEventListener('click',function(){$('darkOverlay').style.display='block';});
+$('darkOverlay').addEventListener('click',function(){$('darkOverlay').style.display='none';});
+
+</script>
+</body>
+</html>
