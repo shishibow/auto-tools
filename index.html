@@ -2,111 +2,708 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Webツール自動発注パネル</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="google-site-verification" content="-6wVpKBLuMbzI1EvJouNAwWOBqw4uWqgvaJI9H3sK64" />
+  <title>実用Web便利ツール集 - 計算・変換・画像編集ツール一覧</title>
+  <meta name="description" content="日常、仕事、学業、創作で役立つ実用的なWeb計算・変換・画像編集ツールを分野別にまとめた一覧ページ。検索で目的のツールをすぐに見つけられます。">
+  <meta name="theme-color" content="#ffffff">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f8fafc;
-      color: #1e293b;
-      max-width: 480px;
-      margin: 40px auto;
-      padding: 20px;
+    :root{
+      --indigo:#4f46e5; --text:#0f172a; --muted:#64748b;
+      --bg:#f6f7fb; --card:#ffffff; --border:#e6e8f0;
+      --shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px -12px rgba(15,23,42,.12);
+      --radius:18px; --tint:#eef2ff;
     }
-    .card {
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-      border: 1px solid #e2e8f0;
+    @media (prefers-color-scheme: dark){
+      :root{
+        --text:#e2e8f0; --muted:#94a3b8;
+        --bg:#0b1120; --card:#131c31; --border:#22304d;
+        --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+        --tint:#1e2547;
+      }
     }
-    h2 {
-      font-size: 1.2rem;
-      color: #2563eb;
-      margin-bottom: 16px;
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.75; letter-spacing:.02em;
+      padding-bottom:64px;
     }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
+    .container{max-width:1024px;margin:0 auto;padding:0 16px}
+    .hero{padding:28px 0 6px}
+    h1{font-size:clamp(1.5rem,5.5vw,2rem);font-weight:800;line-height:1.4}
+    .lead{color:var(--muted);margin-top:6px}
+    .search-wrap{position:relative;margin:18px 0 6px}
+    .search-wrap .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
+    #searchInput{
+      width:100%;min-height:56px;padding:12px 52px 12px 48px;font-size:1rem;
+      border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);
+      box-shadow:var(--shadow);outline:none;
     }
-    input[type="text"] {
-      width: 100%;
-      padding: 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 1rem;
-      box-sizing: border-box;
-      margin-bottom: 16px;
+    #searchInput:focus{border-color:var(--indigo)}
+    #searchClear{
+      position:absolute;right:8px;top:50%;transform:translateY(-50%);
+      width:48px;height:48px;border:none;background:transparent;color:var(--muted);
+      font-size:1.1rem;cursor:pointer;display:none;
     }
-    input[type="text"]:focus {
-      outline: none;
-      border-color: #2563eb;
+    .result-count{color:var(--muted);font-size:.9rem;min-height:1.6em;margin:4px 4px 0}
+    .category-section{margin-top:28px}
+    .category-section h2{font-size:1.2rem;margin-bottom:12px}
+    .category-section h2 .count{
+      font-size:.8rem;color:var(--muted);background:var(--tint);
+      border-radius:999px;padding:2px 10px;margin-left:10px;vertical-align:middle;
     }
-    button {
-      width: 100%;
-      background: #2563eb;
-      color: white;
-      border: none;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
+    .tool-list{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:640px){.tool-list{grid-template-columns:1fr 1fr}}
+    .tool-card{
+      display:flex;align-items:center;gap:14px;min-height:72px;
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      padding:14px 16px;text-decoration:none;color:var(--text);box-shadow:var(--shadow);
     }
-    button:active {
-      transform: scale(0.98);
+    .tool-icon{
+      flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:var(--tint);
+      display:flex;align-items:center;justify-content:center;font-size:1.4rem;
     }
-    #status {
-      margin-top: 16px;
-      font-size: 0.85rem;
-      text-align: center;
-      color: #64748b;
+    .tool-info{flex:1;min-width:0}
+    .tool-title{font-weight:700;line-height:1.45}
+    .tool-desc{color:var(--muted);font-size:.88rem;line-height:1.55}
+    .arrow{color:var(--muted);font-size:1.3rem}
+    .hidden{display:none!important}
+    .request{margin-top:44px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;box-shadow:var(--shadow)}
+    .request h2{font-size:1.15rem;margin-bottom:6px}
+    .request p{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+    #requestInput{
+      width:100%;min-height:56px;padding:12px 16px;font-size:1rem;
+      border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);outline:none;
     }
+    #requestInput:focus{border-color:var(--indigo)}
+    #requestBtn{
+      margin-top:12px;min-height:52px;padding:12px 28px;border:none;border-radius:999px;
+      background:var(--indigo);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;
+    }
+    footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
   </style>
 </head>
 <body>
-
-  <div class="card">
-    <h2>🛠️ ツール自動発注パネル</h2>
-    <div class="form-group">
-      <label for="themeInput">作りたいツールのテーマ・キーワード</label>
-      <input type="text" id="themeInput" placeholder="例: 奨学金返済シミュレーター">
+  <div class="container">
+    <div class="hero">
+      <h1>実用Web便利ツール集</h1>
+      <p class="lead">計算・変換・画像編集などのツールを分野別にまとめています。検索で絞り込めます。</p>
     </div>
-    <button onclick="sendOrder()">発注する（工場を動かす）</button>
-    <div id="status"></div>
+    <div class="search-wrap">
+      <span class="icon">🔍</span>
+      <input id="searchInput" type="search" inputmode="search" placeholder="ツールを検索（例：画像 圧縮）" aria-label="ツールを検索" autocomplete="off">
+      <button id="searchClear" type="button" aria-label="検索をクリア">✕</button>
+    </div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <section class="category-section">
+      <h2>🎨 画像・動画<span class="count">26</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/かんたん画像トリミング/" class="tool-card" data-search="かんたん画像トリミング ドラッグだけで画像を切り取り。自動で素材を選択">
+          <div class="tool-icon">✨</div>
+          <div class="tool-info"><div class="tool-title">かんたん画像トリミング</div><div class="tool-desc">ドラッグだけで画像を切り取り。自動で素材を選択</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像圧縮ツール/" class="tool-card" data-search="画像圧縮 画質を調整して画像の容量を削減。変更前後のKBを表示">
+          <div class="tool-icon">🗜️</div>
+          <div class="tool-info"><div class="tool-title">画像圧縮</div><div class="tool-desc">画質を調整して画像の容量を削減。変更前後のKBを表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像リサイズツール/" class="tool-card" data-search="画像リサイズ 画像の大きさをスライダーで変更。PNG・JPEG対応">
+          <div class="tool-icon">📏</div>
+          <div class="tool-info"><div class="tool-title">画像リサイズ</div><div class="tool-desc">画像の大きさをスライダーで変更。PNG・JPEG対応</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像の傾き補正ツール/" class="tool-card" data-search="画像の傾き補正 傾いた写真をスライダーでまっすぐに。90度回転もワンタップ">
+          <div class="tool-icon">📐</div>
+          <div class="tool-info"><div class="tool-title">画像の傾き補正</div><div class="tool-desc">傾いた写真をスライダーでまっすぐに。90度回転もワンタップ</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像の角丸ツール/" class="tool-card" data-search="画像の角丸 画像の角を丸くして透過PNGで保存。アイコン作成に">
+          <div class="tool-icon">🟪</div>
+          <div class="tool-info"><div class="tool-title">画像の角丸</div><div class="tool-desc">画像の角を丸くして透過PNGで保存。アイコン作成に</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/背景透過ツール/" class="tool-card" data-search="背景透過 単色の背景を透明にしてPNGで保存。内側の背景も抜ける">
+          <div class="tool-icon">🪄</div>
+          <div class="tool-info"><div class="tool-title">背景透過</div><div class="tool-desc">単色の背景を透明にしてPNGで保存。内側の背景も抜ける</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/グリーンバック透過ツール/" class="tool-card" data-search="グリーンバック透過ツール 緑・青の背景をワンタップで透過して透明PNGを保存">
+          <div class="tool-icon">🖼️</div>
+          <div class="tool-info"><div class="tool-title">グリーンバック透過ツール</div><div class="tool-desc">緑・青の背景をワンタップで透過して透明PNGを保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像モザイクツール/" class="tool-card" data-search="画像モザイク 画像全体にモザイクをかけて保存。粗さを調整可能">
+          <div class="tool-icon">👾</div>
+          <div class="tool-info"><div class="tool-title">画像モザイク</div><div class="tool-desc">画像全体にモザイクをかけて保存。粗さを調整可能</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像フィルター変換ツール/" class="tool-card" data-search="画像フィルター 白黒・セピア・ネガ反転・鮮やかの色変換">
+          <div class="tool-icon">🌈</div>
+          <div class="tool-info"><div class="tool-title">画像フィルター</div><div class="tool-desc">白黒・セピア・ネガ反転・鮮やかの色変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像結合ツール/" class="tool-card" data-search="画像結合 2枚の画像を横・縦に並べて1枚に結合">
+          <div class="tool-icon">🧩</div>
+          <div class="tool-info"><div class="tool-title">画像結合</div><div class="tool-desc">2枚の画像を横・縦に並べて1枚に結合</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/透過画像余白・比率調整ツール/" class="tool-card" data-search="透過画像 余白・比率調整ツール 正方形枠を維持したまま、本体のサイズ・余白比率を微調整">
+          <div class="tool-icon">🔲</div>
+          <div class="tool-info"><div class="tool-title">透過画像 余白・比率調整ツール</div><div class="tool-desc">正方形枠を維持したまま、本体のサイズ・余白比率を微調整</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/QRコード作成ツール/" class="tool-card" data-search="QRコード作成 URLやテキストからQRコードを作成してPNGで保存">
+          <div class="tool-icon">📱</div>
+          <div class="tool-info"><div class="tool-title">QRコード作成</div><div class="tool-desc">URLやテキストからQRコードを作成してPNGで保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像PDF変換ツール/" class="tool-card" data-search="画像PDF変換 複数の画像を1つのPDFにまとめて保存">
+          <div class="tool-icon">📄</div>
+          <div class="tool-info"><div class="tool-title">画像PDF変換</div><div class="tool-desc">複数の画像を1つのPDFにまとめて保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/動画トリミング・前後カットツール/" class="tool-card" data-search="動画トリミング・前後カットツール 不要な前後をブラウザ上で安全＆瞬時に切り取り">
+          <div class="tool-icon">✂️</div>
+          <div class="tool-info"><div class="tool-title">動画トリミング・前後カットツール</div><div class="tool-desc">不要な前後をブラウザ上で安全＆瞬時に切り取り</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/動画軽量化・画質fps低下ツール/" class="tool-card" data-search="動画軽量化・画質fps低下ツール 解像度やフレームレートを落として動画ファイル容量を削減">
+          <div class="tool-icon">🗜️</div>
+          <div class="tool-info"><div class="tool-title">動画軽量化・画質fps低下ツール</div><div class="tool-desc">解像度やフレームレートを落として動画ファイル容量を削減</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/倍速再生・動画視聴時間計算機/" class="tool-card" data-search="倍速再生・動画視聴時間計算機 講義・YouTube・映画の倍速視聴時間と短縮分を即算出">
+          <div class="tool-icon">⏩</div>
+          <div class="tool-info"><div class="tool-title">倍速再生・動画視聴時間計算機</div><div class="tool-desc">講義・YouTube・映画の倍速視聴時間と短縮分を即算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像フォーマット変換ツール/" class="tool-card" data-search="画像フォーマット変換 PNG・JPEG・WebPを相互変換">
+          <div class="tool-icon">🔄</div>
+          <div class="tool-info"><div class="tool-title">画像フォーマット変換</div><div class="tool-desc">PNG・JPEG・WebPを相互変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ボイスチェンジャー/" class="tool-card" data-search="ボイスチェンジャー 声 録音 高い声 ロボット こだま 変換 WAV">
+          <div class="tool-icon">🎤</div>
+          <div class="tool-info"><div class="tool-title">ボイスチェンジャー</div><div class="tool-desc">録音した声を高い声・ロボット・こだまに変換してWAV保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ドット絵変換/" class="tool-card" data-search="ドット絵変換 画像 ドット絵 ピクセルアート 変換 PNG">
+          <div class="tool-icon">👾</div>
+          <div class="tool-info"><div class="tool-title">ドット絵変換</div><div class="tool-desc">写真やイラストをドット絵風に変換してPNGで保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/証明写真作成ツール/" class="tool-card" data-search="証明写真作成ツール 履歴書 パスポート 運転免許 切り抜き 印刷 L判 写真">
+          <div class="tool-icon">📸</div>
+          <div class="tool-info"><div class="tool-title">証明写真作成ツール</div><div class="tool-desc">履歴書やパスポート用に、写真を規格サイズに切り抜いて印刷シートも作成</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/写真のEXIF表示・削除ツール/" class="tool-card" data-search="写真のEXIF表示・削除ツール EXIF 位置情報 GPS 削除 メタデータ 撮影日時">
+          <div class="tool-icon">🖼️</div>
+          <div class="tool-info"><div class="tool-title">写真のEXIF表示・削除ツール</div><div class="tool-desc">写真の撮影日時や位置情報などのEXIFを表示し、除去して保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/色覚シミュレーションツール/" class="tool-card" data-search="色覚シミュレーションツール 色覚 色弱 シミュレーション 画像 見え方">
+          <div class="tool-icon">👁️</div>
+          <div class="tool-info"><div class="tool-title">色覚シミュレーションツール</div><div class="tool-desc">画像をアップロードして色覚タイプ別の見え方を確認・保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/動画サムネイル抽出ツール/" class="tool-card" data-search="動画サムネイル抽出ツール 動画 サムネイル 画像 切り出し PNG フレーム">
+          <div class="tool-icon">🎬</div>
+          <div class="tool-info"><div class="tool-title">動画サムネイル抽出ツール</div><div class="tool-desc">動画ファイルから好きな場面を画像で保存。等間隔6枚の一括取り出しも</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/配色コントラストチェック/" class="tool-card" data-search="配色コントラストチェック コントラスト比 文字色 背景色 WCAG アクセシビリティ">
+          <div class="tool-icon">🎨</div>
+          <div class="tool-info"><div class="tool-title">配色コントラストチェック</div><div class="tool-desc">文字色と背景色のコントラスト比を計算し、WCAGのAA/AAA判定を表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/写真の色温度・ホワイトバランス調整ツール/" class="tool-card" data-search="写真の色温度・ホワイトバランス調整ツール 色温度 ホワイトバランス 色かぶり 露出 彩度 写真 補正">
+          <div class="tool-icon">🌡️</div>
+          <div class="tool-info"><div class="tool-title">写真の色温度・ホワイトバランス調整ツール</div><div class="tool-desc">色温度・色かぶり・露出・彩度のスライダーで写真の色味を補正。長押しで元画像と比較</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画像に文字入れツール/" class="tool-card" data-search="画像に文字入れツール 文字入れ テキスト 画像 編集 保存">
+          <div class="tool-icon">✏️</div>
+          <div class="tool-info"><div class="tool-title">画像に文字入れツール</div><div class="tool-desc">写真に文字を入れてPNG保存。大きさ・位置・色・影をスライダーで調整</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="category-section">
+      <h2>💰 お金・買い物<span class="count">16</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/実質時給計算/" class="tool-card" data-search="実質時給計算機 通勤時間・準備時間・交通費を含めた「本当の時給」を算出">
+          <div class="tool-icon">⌛</div>
+          <div class="tool-info"><div class="tool-title">実質時給計算機</div><div class="tool-desc">通勤時間・準備時間・交通費を含めた「本当の時給」を算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/割り勘・端数スッキリ計算機/" class="tool-card" data-search="端数スッキリ割り勘計算機 100円・500円単位でキレイに丸めて傾斜配分もできる割り勘ツール">
+          <div class="tool-icon">👥</div>
+          <div class="tool-info"><div class="tool-title">端数スッキリ割り勘計算機</div><div class="tool-desc">100円・500円単位でキレイに丸めて傾斜配分もできる割り勘ツール</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/お釣り・硬貨紙幣計算機/" class="tool-card" data-search="お釣り・硬貨紙幣計算機 請求額とお預かり金額からお釣りの最小枚数を即算出">
+          <div class="tool-icon">🪙</div>
+          <div class="tool-info"><div class="tool-title">お釣り・硬貨紙幣計算機</div><div class="tool-desc">請求額とお預かり金額からお釣りの最小枚数を即算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/メルカリ・フリマ利益計算機/" class="tool-card" data-search="メルカリ・フリマ利益計算機 販売価格・手数料・送料・原価から手元に残る純利益と利益率を即算出">
+          <div class="tool-icon">📦</div>
+          <div class="tool-info"><div class="tool-title">メルカリ・フリマ利益計算機</div><div class="tool-desc">販売価格・手数料・送料・原価から手元に残る純利益と利益率を即算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/割引・セール価格計算機/" class="tool-card" data-search="割引・セール価格計算機 「〇%OFF」「〇割引」の値下げ後価格とお得額を即計算">
+          <div class="tool-icon">🏷️</div>
+          <div class="tool-info"><div class="tool-title">割引・セール価格計算機</div><div class="tool-desc">「〇%OFF」「〇割引」の値下げ後価格とお得額を即計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/単価・コスパ比較計算機/" class="tool-card" data-search="単価・コスパ比較計算機 内容量とお値段から「1g・1個あたりどちらが安いか」を判定">
+          <div class="tool-icon">⚖️</div>
+          <div class="tool-info"><div class="tool-title">単価・コスパ比較計算機</div><div class="tool-desc">内容量とお値段から「1g・1個あたりどちらが安いか」を判定</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/消費税・税込税抜計算機/" class="tool-card" data-search="消費税・税込税抜計算機 標準税率10%・軽減税率8%の税込・税抜価格と税額を即算出">
+          <div class="tool-icon">🧾</div>
+          <div class="tool-info"><div class="tool-title">消費税・税込税抜計算機</div><div class="tool-desc">標準税率10%・軽減税率8%の税込・税抜価格と税額を即算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/奨学金・借金返済シミュレーター/" class="tool-card" data-search="奨学金・返済シミュレーター 借入残高と利息から、毎月の返済額・総支払利息をシミュレーション">
+          <div class="tool-icon">📉</div>
+          <div class="tool-info"><div class="tool-title">奨学金・返済シミュレーター</div><div class="tool-desc">借入残高と利息から、毎月の返済額・総支払利息をシミュレーション</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/積立貯金シミュレーター/" class="tool-card" data-search="積立貯金シミュレーター 毎月の積立額と金利から将来の貯金額と目標までの期間を計算">
+          <div class="tool-icon">🏦</div>
+          <div class="tool-info"><div class="tool-title">積立貯金シミュレーター</div><div class="tool-desc">毎月の積立額と金利から将来の貯金額と目標までの期間を計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ポイント還元計算ツール/" class="tool-card" data-search="ポイント還元計算 還元ポイントと実質価格を計算">
+          <div class="tool-icon">💳</div>
+          <div class="tool-info"><div class="tool-title">ポイント還元計算</div><div class="tool-desc">還元ポイントと実質価格を計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/為替換算ツール/" class="tool-card" data-search="為替換算 ドル ユーロ ポンド 円換算 レート">
+          <div class="tool-icon">💱</div>
+          <div class="tool-info"><div class="tool-title">為替換算ツール</div><div class="tool-desc">ドル・ユーロ・ポンドなどを円に換算。レートは自分で更新できます</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/複利・単利計算ツール/" class="tool-card" data-search="複利 単利 利息 元金 年利 比較">
+          <div class="tool-icon">📈</div>
+          <div class="tool-info"><div class="tool-title">複利・単利計算ツール</div><div class="tool-desc">元金・年利・年数から単利と複利の増え方を並べて比較</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/手取り給与計算ツール/" class="tool-card" data-search="手取り給与計算ツール 手取り 月給 ボーナス 社会保険 所得税 住民税">
+          <div class="tool-icon">💴</div>
+          <div class="tool-info"><div class="tool-title">手取り給与計算ツール</div><div class="tool-desc">月給とボーナスから社会保険と税を引いた手取りを概算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/宝くじ再現シミュレーター/" class="tool-card" data-search="宝くじ再現シミュレーター ジャンボ ロト6 ナンバーズ 抽選 収支 シミュレーション">
+          <div class="tool-icon">🎟️</div>
+          <div class="tool-info"><div class="tool-title">宝くじ再現シミュレーター</div><div class="tool-desc">ジャンボ・ロト6・ナンバーズ風の抽選を毎正時に再現。収支も記録できる</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/パチンコ再現シミュレーター/" class="tool-card" data-search="パチンコ再現シミュレーター 確率 確変 ST 時短 ボーダーライン 収支">
+          <div class="tool-icon">🎰</div>
+          <div class="tool-info"><div class="tool-title">パチンコ再現シミュレーター</div><div class="tool-desc">ミドル・ライトミドル・甘デジの確率と確変・STを再現。収支グラフつき</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ふるさと納税・控除上限目安シミュレーター/" class="tool-card" data-search="ふるさと納税・控除上限目安シミュレーター ふるさと納税 控除 上限額 年収 寄付">
+          <div class="tool-icon">🎁</div>
+          <div class="tool-info"><div class="tool-title">ふるさと納税・控除上限目安シミュレーター</div><div class="tool-desc">年収と家族構成から控除上限額の目安を計算。税の内訳つき</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="category-section">
+      <h2>🕐 時間・日付<span class="count">16</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/時間計算・タイムカード合計ツール/" class="tool-card" data-search="時間計算・タイムカード合計ツール 開始・終了時刻の差分や休憩引き後の実働時間を即算出">
+          <div class="tool-icon">⏰</div>
+          <div class="tool-info"><div class="tool-title">時間計算・タイムカード合計ツール</div><div class="tool-desc">開始・終了時刻の差分や休憩引き後の実働時間を即算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ポモドーロタイマー/" class="tool-card" data-search="ポモドーロタイマー 25分集中＋5分休憩の黄金サイクルで集中力を持続するタイマー">
+          <div class="tool-icon">🍅</div>
+          <div class="tool-info"><div class="tool-title">ポモドーロタイマー</div><div class="tool-desc">25分集中＋5分休憩の黄金サイクルで集中力を持続するタイマー</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/推し活・イベントカウントダウンタイマー/" class="tool-card" data-search="推し活・イベントカウントダウン ライブ・記念日・締め切りまでの日・時間・分・秒をリアルタイム表示">
+          <div class="tool-icon">✨</div>
+          <div class="tool-info"><div class="tool-title">推し活・イベントカウントダウン</div><div class="tool-desc">ライブ・記念日・締め切りまでの日・時間・分・秒をリアルタイム表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/日数計算・日付カウントツール/" class="tool-card" data-search="日数計算・日付カウントツール 2つの日付の間の日数差や「今日から〇日後」の正確な日付を算出">
+          <div class="tool-icon">📅</div>
+          <div class="tool-info"><div class="tool-title">日数計算・日付カウントツール</div><div class="tool-desc">2つの日付の間の日数差や「今日から〇日後」の正確な日付を算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/睡眠サイクル計算機/" class="tool-card" data-search="睡眠サイクル計算機 90分周期のレム睡眠に合わせて「スッキリ起きられる就寝・起床時間」を逆算">
+          <div class="tool-icon">🌙</div>
+          <div class="tool-info"><div class="tool-title">睡眠サイクル計算機</div><div class="tool-desc">90分周期のレム睡眠に合わせて「スッキリ起きられる就寝・起床時間」を逆算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/経過年数・勤続年数計算機/" class="tool-card" data-search="経過年数・勤続年数計算機 入社日や記念日からの「〇年〇ヶ月〇日」を瞬時に算出">
+          <div class="tool-icon">⏳</div>
+          <div class="tool-info"><div class="tool-title">経過年数・勤続年数計算機</div><div class="tool-desc">入社日や記念日からの「〇年〇ヶ月〇日」を瞬時に算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ストップウォッチ/" class="tool-card" data-search="ストップウォッチ ラップタイム対応。100分の1秒まで表示">
+          <div class="tool-icon">⏱️</div>
+          <div class="tool-info"><div class="tool-title">ストップウォッチ</div><div class="tool-desc">ラップタイム対応。100分の1秒まで表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/時差計算ツール/" class="tool-card" data-search="時差計算 日本の日時を世界の都市の時間に変換">
+          <div class="tool-icon">🌍</div>
+          <div class="tool-info"><div class="tool-title">時差計算</div><div class="tool-desc">日本の日時を世界の都市の時間に変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/メトロノームツール/" class="tool-card" data-search="メトロノーム スライダーでテンポ調整、タップテンポ付き">
+          <div class="tool-icon">🎵</div>
+          <div class="tool-info"><div class="tool-title">メトロノーム</div><div class="tool-desc">スライダーでテンポ調整、タップテンポ付き</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/時間単位換算ツール/" class="tool-card" data-search="時間単位換算 秒・分・時・日・週を相互換算">
+          <div class="tool-icon">⏱️</div>
+          <div class="tool-info"><div class="tool-title">時間単位換算</div><div class="tool-desc">秒・分・時・日・週を相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/インターバルタイマー/" class="tool-card" data-search="インターバルタイマー 作業 休憩 セット 運動 勉強 繰り返し">
+          <div class="tool-icon">⏱️</div>
+          <div class="tool-info"><div class="tool-title">インターバルタイマー</div><div class="tool-desc">作業と休憩を自動で繰り返し。運動や勉強のインターバルに</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/反射神経テスト/" class="tool-card" data-search="反射神経テスト 反応速度 ミリ秒 測定 タップ ゲーム">
+          <div class="tool-icon">⚡</div>
+          <div class="tool-info"><div class="tool-title">反射神経テスト</div><div class="tool-desc">緑に変わった瞬間にタップ。反応速度をミリ秒で測定</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/月齢・今夜の月チェック/" class="tool-card" data-search="月齢・今夜の月チェック 月齢 満月 新月 月相 満ち欠け">
+          <div class="tool-icon">🌙</div>
+          <div class="tool-info"><div class="tool-title">月齢・今夜の月チェック</div><div class="tool-desc">日付から月齢と月の満ち欠け、次の満月・新月を表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/BPMタップ測定ツール/" class="tool-card" data-search="BPMタップ測定ツール BPM テンポ タップ 測定 音楽">
+          <div class="tool-icon">🥁</div>
+          <div class="tool-info"><div class="tool-title">BPMタップ測定ツール</div><div class="tool-desc">ビートに合わせてタップするだけで曲のBPMを測定</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/日の出・日の入り時刻チェック/" class="tool-card" data-search="日の出・日の入り時刻チェック 日の出 日の入り 日没 南中 昼の長さ 太陽">
+          <div class="tool-icon">🌅</div>
+          <div class="tool-info"><div class="tool-title">日の出・日の入り時刻チェック</div><div class="tool-desc">日付と場所から日の出・日の入り・南中と昼の長さを計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/世界時計・複数都市の同時表示/" class="tool-card" data-search="世界時計・複数都市の同時表示 世界時計 時差 海外 都市 現在時刻">
+          <div class="tool-icon">🌍</div>
+          <div class="tool-info"><div class="tool-title">世界時計・複数都市の同時表示</div><div class="tool-desc">世界17都市の現在時刻を同時表示。日本との時差と昼・夜もわかる</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="category-section">
+      <h2>🌿 生活・健康<span class="count">20</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/徒歩・移動時間計算機/" class="tool-card" data-search="徒歩・移動時間計算機 距離から正確な所要時間・推定歩数・消費カロリーを算出">
+          <div class="tool-icon">🚶</div>
+          <div class="tool-info"><div class="tool-title">徒歩・移動時間計算機</div><div class="tool-desc">距離から正確な所要時間・推定歩数・消費カロリーを算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ガソリン代・燃費計算機/" class="tool-card" data-search="ガソリン代・燃費計算機 走行距離とガソリン価格から合計費用＆1km単価を算出">
+          <div class="tool-icon">⛽</div>
+          <div class="tool-info"><div class="tool-title">ガソリン代・燃費計算機</div><div class="tool-desc">走行距離とガソリン価格から合計費用＆1km単価を算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/電気代・家電消費電力計算機/" class="tool-card" data-search="電気代・家電消費電力計算機 消費電力(W)と使用時間から1時間・1日・1ヶ月の電気代を算出">
+          <div class="tool-icon">💡</div>
+          <div class="tool-info"><div class="tool-title">電気代・家電消費電力計算機</div><div class="tool-desc">消費電力(W)と使用時間から1時間・1日・1ヶ月の電気代を算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/料理の分量・大さじ小さじ換算機/" class="tool-card" data-search="料理の分量・大さじ小さじ換算機 大さじ・小さじ・カップの容量と調味料別の重さ(g)を即換算">
+          <div class="tool-icon">🍳</div>
+          <div class="tool-info"><div class="tool-title">料理の分量・大さじ小さじ換算機</div><div class="tool-desc">大さじ・小さじ・カップの容量と調味料別の重さ(g)を即換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/長さ・重さ単位換算機/" class="tool-card" data-search="長さ・重さ単位換算機 インチ・センチ・ポンド・kgなどをリアルタイム相互換算">
+          <div class="tool-icon">📏</div>
+          <div class="tool-info"><div class="tool-title">長さ・重さ単位換算機</div><div class="tool-desc">インチ・センチ・ポンド・kgなどをリアルタイム相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/BMI・適正体重計算機/" class="tool-card" data-search="BMI・適正体重計算機 身長と体重から肥満度・適正体重・美容体重を即時算出">
+          <div class="tool-icon">⚖️</div>
+          <div class="tool-info"><div class="tool-title">BMI・適正体重計算機</div><div class="tool-desc">身長と体重から肥満度・適正体重・美容体重を即時算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/基礎代謝・消費カロリー計算機/" class="tool-card" data-search="基礎代謝・消費カロリー計算機 年齢・性別・活動量から1日の推定消費カロリーと維持カロリーを算出">
+          <div class="tool-icon">🔥</div>
+          <div class="tool-info"><div class="tool-title">基礎代謝・消費カロリー計算機</div><div class="tool-desc">年齢・性別・活動量から1日の推定消費カロリーと維持カロリーを算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/アルコール分解時間計算機/" class="tool-card" data-search="アルコール分解時間計算機 お酒の量・度数・体重から身体からアルコールが抜ける目安時間を算出">
+          <div class="tool-icon">🍺</div>
+          <div class="tool-info"><div class="tool-title">アルコール分解時間計算機</div><div class="tool-desc">お酒の量・度数・体重から身体からアルコールが抜ける目安時間を算出</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/靴サイズ変換ツール/" class="tool-card" data-search="靴のサイズ変換 cmからUS・UK・EUサイズへ変換。メンズ・レディース・キッズ対応">
+          <div class="tool-icon">👟</div>
+          <div class="tool-info"><div class="tool-title">靴のサイズ変換</div><div class="tool-desc">cmからUS・UK・EUサイズへ変換。メンズ・レディース・キッズ対応</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ペット年齢換算ツール/" class="tool-card" data-search="ペット年齢換算 犬・猫の年齢を人間の年齢に換算">
+          <div class="tool-icon">🐶</div>
+          <div class="tool-info"><div class="tool-title">ペット年齢換算</div><div class="tool-desc">犬・猫の年齢を人間の年齢に換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/温度変換ツール/" class="tool-card" data-search="温度変換 摂氏・華氏・ケルビンを相互換算">
+          <div class="tool-icon">🌡️</div>
+          <div class="tool-info"><div class="tool-title">温度変換</div><div class="tool-desc">摂氏・華氏・ケルビンを相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/運動消費カロリー計算ツール/" class="tool-card" data-search="運動消費カロリー計算 運動と体重・時間から消費カロリーを概算">
+          <div class="tool-icon">🏃</div>
+          <div class="tool-info"><div class="tool-title">運動消費カロリー計算</div><div class="tool-desc">運動と体重・時間から消費カロリーを概算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ピアノキーボード/" class="tool-card" data-search="ピアノキーボード ミニピアノ 音色 オクターブ 演奏 タップ">
+          <div class="tool-icon">🎹</div>
+          <div class="tool-info"><div class="tool-title">ピアノキーボード</div><div class="tool-desc">タップで弾けるミニピアノ。音色4種とオクターブ切替</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/耳年齢チェック/" class="tool-card" data-search="耳年齢チェック 高音 聞こえる 周波数 モスキート音 イヤホン">
+          <div class="tool-icon">👂</div>
+          <div class="tool-info"><div class="tool-title">耳年齢チェック</div><div class="tool-desc">高い音がどこまで聞こえるかで耳年齢の目安を表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/楽器チューナー/" class="tool-card" data-search="楽器チューナー 音程 マイク ギター チューニング セント 基準音">
+          <div class="tool-icon">🎵</div>
+          <div class="tool-info"><div class="tool-title">楽器チューナー</div><div class="tool-desc">マイクで音程を判定し、音名とセントのずれを表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/体脂肪率計算ツール/" class="tool-card" data-search="体脂肪率計算ツール 体脂肪率 ウエスト 首回り 除脂肪体重 BMI">
+          <div class="tool-icon">🏃</div>
+          <div class="tool-info"><div class="tool-title">体脂肪率計算ツール</div><div class="tool-desc">ウエストや首回りから体脂肪率と除脂肪体重を推定</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/カフェイン残量チェック/" class="tool-card" data-search="カフェイン残量チェック カフェイン 半減期 残量 コーヒー 睡眠">
+          <div class="tool-icon">☕</div>
+          <div class="tool-info"><div class="tool-title">カフェイン残量チェック</div><div class="tool-desc">飲んだ量と時刻から体内のカフェイン残量と抜ける時刻を計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/騒音レベル測定ツール/" class="tool-card" data-search="騒音レベル測定ツール 騒音 デシベル dB 音量 マイク 測定">
+          <div class="tool-icon">🔊</div>
+          <div class="tool-info"><div class="tool-title">騒音レベル測定ツール</div><div class="tool-desc">マイクで今の音の大きさをデシベル表示。最大・平均も記録（録音はしません）</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/シールガチャとシール帳/" class="tool-card" data-search="シールガチャとシール帳 ガチャ シール帳 図鑑 コレクション">
+          <div class="tool-icon">✨</div>
+          <div class="tool-info"><div class="tool-title">シールガチャとシール帳</div><div class="tool-desc">ガチャでシールを集めて、シール帳に自由に貼れる。図鑑コレクションつき</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/体重記録・グラフツール/" class="tool-card" data-search="体重記録・グラフツール 体重 記録 グラフ BMI 目標">
+          <div class="tool-icon">⚖️</div>
+          <div class="tool-info"><div class="tool-title">体重記録・グラフツール</div><div class="tool-desc">毎日の体重を記録してグラフ表示。BMI・前回比・目標までの残りも</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="category-section">
+      <h2>🧰 便利・その他<span class="count">26</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/文字数・原稿用紙カウントツール/" class="tool-card" data-search="文字数・原稿用紙カウントツール 空白除外文字数・行数・400字詰め原稿用紙の枚数換算をリアルタイム表示">
+          <div class="tool-icon">📝</div>
+          <div class="tool-info"><div class="tool-title">文字数・原稿用紙カウントツール</div><div class="tool-desc">空白除外文字数・行数・400字詰め原稿用紙の枚数換算をリアルタイム表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/全角半角・大文字小文字変換ツール/" class="tool-card" data-search="全角半角・大文字小文字変換 英数・カナ・大文字・小文字をワンタップで一括変換">
+          <div class="tool-icon">🔤</div>
+          <div class="tool-info"><div class="tool-title">全角半角・大文字小文字変換</div><div class="tool-desc">英数・カナ・大文字・小文字をワンタップで一括変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/履歴書・入学卒業年計算機/" class="tool-card" data-search="履歴書・入学卒業年計算機 生年月日を選ぶだけ！履歴書用の学歴（入学・卒業年）を自動作成">
+          <div class="tool-icon">🎓</div>
+          <div class="tool-info"><div class="tool-title">履歴書・入学卒業年計算機</div><div class="tool-desc">生年月日を選ぶだけ！履歴書用の学歴（入学・卒業年）を自動作成</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/年齢・和暦西暦早見計算機/" class="tool-card" data-search="年齢・和暦西暦早見計算機 生年月日から現在の満年齢・干支・令和/平成/昭和の和暦を即座に相互変換">
+          <div class="tool-icon">🗓️</div>
+          <div class="tool-info"><div class="tool-title">年齢・和暦西暦早見計算機</div><div class="tool-desc">生年月日から現在の満年齢・干支・令和/平成/昭和の和暦を即座に相互変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/パーセント・割合計算機/" class="tool-card" data-search="パーセント・割合計算機 「AのB%は？」「AはBの何%？」日常の割合を迷わずワンタップ計算">
+          <div class="tool-icon">％</div>
+          <div class="tool-info"><div class="tool-title">パーセント・割合計算機</div><div class="tool-desc">「AのB%は？」「AはBの何%？」日常の割合を迷わずワンタップ計算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/パスワード生成ツール/" class="tool-card" data-search="強力パスワード生成ツール 英大文字・小文字・数字・記号を組み合わせた安全なパスワードを自動生成">
+          <div class="tool-icon">🔑</div>
+          <div class="tool-info"><div class="tool-title">強力パスワード生成ツール</div><div class="tool-desc">英大文字・小文字・数字・記号を組み合わせた安全なパスワードを自動生成</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/乱数・くじ引き生成ツール/" class="tool-card" data-search="乱数・くじ引き生成ツール 指定範囲の数字ランダム抽出やルーレット形式の抽選ツール">
+          <div class="tool-icon">🎲</div>
+          <div class="tool-info"><div class="tool-title">乱数・くじ引き生成ツール</div><div class="tool-desc">指定範囲の数字ランダム抽出やルーレット形式の抽選ツール</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/カラーコード変換ツール/" class="tool-card" data-search="カラーコード変換 HEX・RGB・HSLを相互変換。色見本とコピー機能つき">
+          <div class="tool-icon">🖌️</div>
+          <div class="tool-info"><div class="tool-title">カラーコード変換</div><div class="tool-desc">HEX・RGB・HSLを相互変換。色見本とコピー機能つき</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/重複行削除ツール/" class="tool-card" data-search="重複行の削除 テキストの重複行を取り除く。空行削除・並び替えも">
+          <div class="tool-icon">🧹</div>
+          <div class="tool-info"><div class="tool-title">重複行の削除</div><div class="tool-desc">テキストの重複行を取り除く。空行削除・並び替えも</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/音声読み上げツール/" class="tool-card" data-search="音声読み上げ テキストを音声で読み上げ。声と速度を選べる">
+          <div class="tool-icon">🔊</div>
+          <div class="tool-info"><div class="tool-title">音声読み上げ</div><div class="tool-desc">テキストを音声で読み上げ。声と速度を選べる</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ひらがな・カタカナ変換ツール/" class="tool-card" data-search="ひらがな・カタカナ変換 入力するだけ自動変換、コピー付き">
+          <div class="tool-icon">あ</div>
+          <div class="tool-info"><div class="tool-title">ひらがな・カタカナ変換</div><div class="tool-desc">入力するだけ自動変換、コピー付き</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/データ量単位換算ツール/" class="tool-card" data-search="データ量単位換算 B・KB・MB・GB・TBを相互換算">
+          <div class="tool-icon">💾</div>
+          <div class="tool-info"><div class="tool-title">データ量単位換算</div><div class="tool-desc">B・KB・MB・GB・TBを相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/面積単位換算ツール/" class="tool-card" data-search="面積単位換算 ㎡・坪・畳・a・haを相互換算">
+          <div class="tool-icon">📐</div>
+          <div class="tool-info"><div class="tool-title">面積単位換算</div><div class="tool-desc">㎡・坪・畳・a・haを相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/テキスト置換ツール/" class="tool-card" data-search="テキスト置換 文字列をまとめて置き換え、件数も表示">
+          <div class="tool-icon">🔁</div>
+          <div class="tool-info"><div class="tool-title">テキスト置換</div><div class="tool-desc">文字列をまとめて置き換え、件数も表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/進数変換ツール/" class="tool-card" data-search="進数変換 2進数 8進数 10進数 16進数">
+          <div class="tool-icon">🔢</div>
+          <div class="tool-info"><div class="tool-title">進数変換ツール</div><div class="tool-desc">2進数・8進数・10進数・16進数を一気に相互変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/速度単位換算ツール/" class="tool-card" data-search="速度単位換算 km/h m/s mph ノット">
+          <div class="tool-icon">🚗</div>
+          <div class="tool-info"><div class="tool-title">速度単位換算ツール</div><div class="tool-desc">km/h・m/s・マイル毎時・ノットを一気に相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/体積単位換算ツール/" class="tool-card" data-search="体積単位換算 L mL ガロン カップ">
+          <div class="tool-icon">🧪</div>
+          <div class="tool-info"><div class="tool-title">体積単位換算ツール</div><div class="tool-desc">L・mL・ガロン・カップ・液量オンスを一気に相互換算</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ゲームパッドテスター/" class="tool-card" data-search="ゲームパッドテスター コントローラー ボタン スティック 振動 テスト 動作確認">
+          <div class="tool-icon">🎮</div>
+          <div class="tool-info"><div class="tool-title">ゲームパッドテスター</div><div class="tool-desc">コントローラーのボタン・スティックの反応と振動を確認</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/タイピング速度テスト/" class="tool-card" data-search="タイピング速度テスト 文字数 正確さ 入力スピード ローマ字 かな">
+          <div class="tool-icon">⌨️</div>
+          <div class="tool-info"><div class="tool-title">タイピング速度テスト</div><div class="tool-desc">文章を打って1分あたりの文字数と正確さを測定</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/Xポスト棚卸しツール/" class="tool-card" data-search="Xポスト棚卸しツール X ツイート アーカイブ tweets.js 削除候補 CSV 整理">
+          <div class="tool-icon">📋</div>
+          <div class="tool-info"><div class="tool-title">Xポスト棚卸しツール</div><div class="tool-desc">Xアーカイブから期間・キーワードで絞り込み、削除候補リストをCSVで書き出し</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/バーコード作成ツール/" class="tool-card" data-search="バーコード作成ツール JAN CODE39 チェックデジット 生成 バーコード">
+          <div class="tool-icon">🏷️</div>
+          <div class="tool-info"><div class="tool-title">バーコード作成ツール</div><div class="tool-desc">CODE39とJAN-13のバーコードを作成して画像で保存</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/スマホ水準器・傾斜計ツール/" class="tool-card" data-search="スマホ水準器・傾斜計ツール 水準器 傾斜 水平 角度 センサー">
+          <div class="tool-icon">📐</div>
+          <div class="tool-info"><div class="tool-title">スマホ水準器・傾斜計ツール</div><div class="tool-desc">スマホの傾きセンサーで水平と傾斜角度をその場で表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/文字コード変換ツール/" class="tool-card" data-search="文字コード変換ツール Shift_JIS EUC-JP UTF-8 文字化け 変換">
+          <div class="tool-icon">🔤</div>
+          <div class="tool-info"><div class="tool-title">文字コード変換ツール</div><div class="tool-desc">Shift_JISやEUC-JPのテキストファイルをUTF-8に変換</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/ファイルハッシュ値チェック/" class="tool-card" data-search="ファイルハッシュ値チェック ハッシュ SHA-256 SHA-1 チェックサム 照合">
+          <div class="tool-icon">🔐</div>
+          <div class="tool-info"><div class="tool-title">ファイルハッシュ値チェック</div><div class="tool-desc">ファイルのSHA-1/256/384/512を計算。公開ハッシュ値との照合判定も</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/CSVビューア・並べ替え/" class="tool-card" data-search="CSVビューア・並べ替え CSV 表 並べ替え ソート 絞り込み ビューア">
+          <div class="tool-icon">📊</div>
+          <div class="tool-info"><div class="tool-title">CSVビューア・並べ替え</div><div class="tool-desc">CSVを表で表示。見出しタップで並べ替え、絞り込みや保存も</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/画面ものさし・長さ測定ツール/" class="tool-card" data-search="画面ものさし・長さ測定ツール ものさし 定規 長さ 測定 ミリ インチ">
+          <div class="tool-icon">📏</div>
+          <div class="tool-info"><div class="tool-title">画面ものさし・長さ測定ツール</div><div class="tool-desc">画面に物を当ててドラッグで長さを測定。カードで校正、mm・cm・インチ表示</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="category-section">
+      <h2>🛠️ 開発者向け<span class="count">2</span></h2>
+      <div class="tool-list">
+        <a href="./目次ページ/画像カット・センタリング調整ツール/" class="tool-card" data-search="画像カット・センタリング調整 切り抜き・センタリング・各種透過・余白調整・一括ZIP書き出し">
+          <div class="tool-icon">✂️</div>
+          <div class="tool-info"><div class="tool-title">画像カット・センタリング調整</div><div class="tool-desc">切り抜き・センタリング・各種透過・余白調整・一括ZIP書き出し</div></div>
+          <span class="arrow">›</span>
+        </a>
+        <a href="./目次ページ/開発者向け動画編集ツール/" class="tool-card" data-search="動画編集（開発者向け） 前後カット・解像度・fps・ビットレートを一括設定して書き出し">
+          <div class="tool-icon">🎞️</div>
+          <div class="tool-info"><div class="tool-title">動画編集（開発者向け）</div><div class="tool-desc">前後カット・解像度・fps・ビットレートを一括設定して書き出し</div></div>
+          <span class="arrow">›</span>
+        </a>
+      </div>
+    </section>
+    <section class="request">
+      <h2>欲しいツールのリクエスト</h2>
+      <p>「こんなツールが欲しい」という希望があれば書いてください。ボタンを押すと、内容が入った状態でGitHubの投稿画面が開きます。</p>
+      <input id="requestInput" type="text" placeholder="例：写真のEXIF情報を消すツール" aria-label="欲しいツール" autocomplete="off">
+      <br>
+      <button id="requestBtn" type="button">リクエストを送る</button>
+    </section>
+    <footer>実用Web便利ツール集</footer>
   </div>
-
   <script>
-    function sendOrder() {
-      const theme = document.getElementById('themeInput').value.trim();
-      const statusDiv = id => document.getElementById('status');
-      
-      if (!theme) {
-        alert('テーマを入力してください');
-        return;
-      }
-
-      // ★ここにあなたのMakeのWebhook URLを貼り付けてください
-      const webhookUrl = "https://hook.us2.make.com/gbhgw78kha8vcnplse6mw8jcx63h5pmu";
-
-      document.getElementById('status').textContent = "送信中...";
-
-      // Makeへデータを送信（URLエンコード付き）
-      fetch(webhookUrl + "?theme=" + encodeURIComponent(theme))
-        .then(response => {
-          if (response.ok) {
-            document.getElementById('status').textContent = "✅ 発注完了しました！数分後にGitHubを確認してください。";
-            document.getElementById('themeInput').value = "";
-          } else {
-            document.getElementById('status').textContent = "❌ 送信に失敗しました。";
-          }
-        })
-        .catch(error => {
-          document.getElementById('status').textContent = "❌ エラーが発生しました。";
+    (function(){
+      var input=document.getElementById('searchInput');
+      var clear=document.getElementById('searchClear');
+      var count=document.getElementById('resultCount');
+      var cards=Array.prototype.slice.call(document.querySelectorAll('.tool-card'));
+      var sections=Array.prototype.slice.call(document.querySelectorAll('.category-section'));
+      function normalize(s){return s.toLowerCase().replace(/\s+/g,' ');}
+      function apply(){
+        var q=normalize(input.value.trim());
+        clear.style.display=q?'block':'none';
+        var terms=q?q.split(' '):[];
+        var shown=0;
+        cards.forEach(function(card){
+          var hay=normalize(card.getAttribute('data-search')||'');
+          var ok=terms.every(function(t){return hay.indexOf(t)!==-1;});
+          card.classList.toggle('hidden',!ok);
+          if(ok)shown++;
         });
-    }
+        sections.forEach(function(sec){
+          var any=sec.querySelector('.tool-card:not(.hidden)');
+          sec.classList.toggle('hidden',!any);
+        });
+        count.textContent=q?shown+'件のツールが見つかりました':'';
+      }
+      input.addEventListener('input',apply);
+      clear.addEventListener('click',function(){input.value='';apply();input.focus();});
+
+      var req=document.getElementById('requestInput');
+      document.getElementById('requestBtn').addEventListener('click',function(){
+        var text=req.value.trim();
+        if(!text){req.focus();return;}
+        var title='ツールリクエスト: '+text;
+        var body='欲しいツール:\n'+text+'\n\n（どんな場面で使いたいかなど、補足があればここに書いてください）';
+        var url='https://github.com/shishibow/auto-tools/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body);
+        window.open(url,'_blank','noopener');
+      });
+      req.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('requestBtn').click();});
+    })();
   </script>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
 </body>
 </html>
