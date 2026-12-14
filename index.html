@@ -68,7 +68,7 @@
     .tool-desc{color:var(--muted);font-size:.88rem;line-height:1.55}
     .arrow{color:var(--muted);font-size:1.3rem}
     .hidden{display:none!important}
-    .request{margin-top:44px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;box-shadow:var(--shadow)}
+    .request{margin:14px 0 30px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 18px;box-shadow:var(--shadow)}
     .request h2{font-size:1.15rem;margin-bottom:6px}
     .request p{color:var(--muted);font-size:.92rem;margin-bottom:14px}
     #requestInput{
@@ -95,6 +95,13 @@
       <button id="searchClear" type="button" aria-label="検索をクリア">✕</button>
     </div>
     <p class="result-count" id="resultCount" aria-live="polite"></p>
+    <section class="request">
+      <h2>欲しいツールのリクエスト</h2>
+      <p>「こんなツールが欲しい」という希望があれば書いてください。ボタンを押すと、内容が入った状態でGitHubの投稿画面が開きます。</p>
+      <input id="requestInput" type="text" placeholder="例：写真のEXIF情報を消すツール" aria-label="欲しいツール" autocomplete="off">
+      <br>
+      <button id="requestBtn" type="button">リクエストを送る</button>
+    </section>
     <section class="category-section">
       <h2>🎨 画像・動画<span class="count">26</span></h2>
       <div class="tool-list">
@@ -654,13 +661,6 @@
           <span class="arrow">›</span>
         </a>
       </div>
-    </section>
-    <section class="request">
-      <h2>欲しいツールのリクエスト</h2>
-      <p>「こんなツールが欲しい」という希望があれば書いてください。ボタンを押すと、内容が入った状態でGitHubの投稿画面が開きます。</p>
-      <input id="requestInput" type="text" placeholder="例：写真のEXIF情報を消すツール" aria-label="欲しいツール" autocomplete="off">
-      <br>
-      <button id="requestBtn" type="button">リクエストを送る</button>
     </section>
     <footer>実用Web便利ツール集</footer>
   </div>
