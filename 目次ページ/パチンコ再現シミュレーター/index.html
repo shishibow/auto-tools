@@ -160,6 +160,16 @@
   .hit-graph { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding-top: 6px; }
   .hit-bar { flex: 1; background: linear-gradient(180deg, #ffd75e, #c9930a); border-radius: 2px 2px 0 0; min-height: 4px; }
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <h1>🎰 パチンコ再現シミュレーター</h1>
@@ -237,6 +247,13 @@
   <button id="btnReset">リセット</button>
 </div>
 
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../宝くじ再現シミュレーター/"><span class="nt-icon">🎟️</span><span><span class="nt-name">宝くじ再現シミュレーター</span><span class="nt-desc">抽選と収支を再現</span></span><span class="nt-arrow">›</span></a>
+      <a href="../シールガチャとシール帳/"><span class="nt-icon">✨</span><span><span class="nt-name">シールガチャとシール帳</span><span class="nt-desc">ガチャでシールを集めて貼る</span></span><span class="nt-arrow">›</span></a>
+      <a href="../乱数・くじ引き生成ツール/"><span class="nt-icon">🎲</span><span><span class="nt-name">乱数・くじ引き生成ツール</span><span class="nt-desc">範囲を指定してランダム抽選</span></span><span class="nt-arrow">›</span></a>
+    </div>
+    <div style="text-align:center;margin-top:14px"><a href="../money.html" style="font-weight:800;font-size:.85rem;text-decoration:none">← お金・買い物のツール一覧へ</a></div>
 <footer>
   <p>遊び方：玉は千円（250玉）単位で自動で補充され、投資額に加算されます。確変・ST中は高確率で抽選し、時短中は通常確率のまま電サポ状態として玉減りを抑えて再現しています。出玉・確率は各スペック類型の本家的な構成をもとにした目安です。ボーダーラインは、確変・ST・時短中の玉減り（1回転あたり0.8玉）も見込んで計算しています。</p>
 </footer>

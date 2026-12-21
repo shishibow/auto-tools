@@ -38,6 +38,16 @@ th{color:var(--text-muted);font-weight:700}
 .site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
 .site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -59,6 +69,12 @@ th{color:var(--text-muted);font-weight:700}
   <table id="nextTable"></table>
   <p class="hint">月齢は朔（新月）からの経過日数です。月齢 0 が新月、約 7.4 が上弦、約 14.8 が満月、約 22.1 が下弦です。計算は平均朔望月 29.530588853 日にもとづく概算で、実際の月齢と ±1 日程度のズレが出る場合があります。</p>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../日の出・日の入り時刻チェック/"><span class="nt-icon">🌅</span><span><span class="nt-name">日の出・日の入り時刻チェック</span><span class="nt-desc">日の出・日の入りと昼の長さ</span></span><span class="nt-arrow">›</span></a>
+      <a href="../睡眠サイクル計算機/"><span class="nt-icon">🌙</span><span><span class="nt-name">睡眠サイクル計算機</span><span class="nt-desc">起きやすい就寝・起床時刻</span></span><span class="nt-arrow">›</span></a>
+      <a href="../推し活・イベントカウントダウンタイマー/"><span class="nt-icon">✨</span><span><span class="nt-name">推し活・イベントカウントダウン</span><span class="nt-desc">目標日時までの残り時間</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../time.html">← 時間・日程のツール一覧へ</a><span class="sf-note">実用Webツール集</span></footer>
 </div>
 <!-- 忍者AdMax広告コード -->

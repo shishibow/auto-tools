@@ -80,6 +80,16 @@ canvas#graph{width:100%;height:220px;display:block;background:#f8fafc;border-rad
 select#drawSelect{width:100%}
 @media (max-width:520px){.ticket .t-main{font-size:1.35rem}.ball{width:44px;height:44px}}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <header class="site">
@@ -214,6 +224,13 @@ select#drawSelect{width:100%}
 <p class="foot">仕組みの参考：宝くじ公式サイト等の公開情報。ジャンボの等級・賞金・本数は年末ジャンボ宝くじ（2026年・第1134回）の公式発表をもとにしています。ロト6の等級間配分率は公式に公開されていないため、本家の見込み当せん金額（理論値）から逆算した目安の比率を使っています。仮想の発売総額は近年の実績をもとにした目安で、毎回同じ時刻に開くと全員に同じ当せん番号・同じ金額が表示されます（端末内で時刻を種に計算しているため）。</p>
 </section>
 
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../パチンコ再現シミュレーター/"><span class="nt-icon">🎰</span><span><span class="nt-name">パチンコ再現シミュレーター</span><span class="nt-desc">確率と収支を再現</span></span><span class="nt-arrow">›</span></a>
+      <a href="../シールガチャとシール帳/"><span class="nt-icon">✨</span><span><span class="nt-name">シールガチャとシール帳</span><span class="nt-desc">ガチャでシールを集めて貼る</span></span><span class="nt-arrow">›</span></a>
+      <a href="../乱数・くじ引き生成ツール/"><span class="nt-icon">🎲</span><span><span class="nt-name">乱数・くじ引き生成ツール</span><span class="nt-desc">範囲を指定してランダム抽選</span></span><span class="nt-arrow">›</span></a>
+    </div>
+    <div style="text-align:center;margin-top:14px"><a href="../money.html" style="font-weight:800;font-size:.85rem;text-decoration:none">← お金・買い物のツール一覧へ</a></div>
 </div>
 <script>
 "use strict";
