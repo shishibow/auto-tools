@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>請求書・見積書作成ツール - インボイス対応の明細計算と印刷</title>
+<meta name="description" content="宛先と明細を入れるだけで請求書・見積書を作成。消費税10%・8%の混在、源泉徴収の差し引き、登録番号欄に対応し、A4印刷・PDF保存ができます。入力内容は端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:760px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:12px 0 6px}
+.field-label:first-child{margin-top:0}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:1rem;font-family:inherit;outline:none;background:#fff;color:var(--text)}
+textarea{min-height:76px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 20px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.95rem}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.item-row{border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+.item-row .nums{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:8px}
+@media(max-width:560px){.item-row .nums{grid-template-columns:1fr 1fr}}
+.del-btn{background:#fff;border:1.5px solid var(--border);color:#b91c1c;min-width:52px}
+.check-row{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;font-size:.95rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+/* 書類プレビュー */
+.doc{background:#fff;border:1px solid var(--border);border-radius:8px;padding:28px 24px;font-size:.92rem}
+.doc h2{text-align:center;font-size:1.5rem;letter-spacing:.5em;margin-bottom:18px}
+.doc .doc-meta{text-align:right;color:#334155}
+.doc .doc-to{font-size:1.1rem;font-weight:800;border-bottom:2px solid #0f172a;display:inline-block;padding-right:24px;margin:14px 0}
+.doc .doc-from{text-align:right;white-space:pre-line}
+.doc table{width:100%;border-collapse:collapse;margin-top:18px}
+.doc th,.doc td{border:1px solid #cbd5e1;padding:8px;text-align:left}
+.doc th{background:#eef2ff}
+.doc td.num,.doc th.num{text-align:right;font-variant-numeric:tabular-nums}
+.doc .totals{margin-left:auto;width:min(320px,100%);margin-top:12px}
+.doc .totals div{display:flex;justify-content:space-between;padding:4px 8px}
+.doc .totals .grand{font-size:1.2rem;font-weight:900;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;margin-top:6px}
+.doc .doc-note{white-space:pre-line;margin-top:18px;color:#334155}
+@media print{
+  body{background:#fff;padding:0}
+  .site-nav,header,.no-print,.site-foot{display:none!important}
+  .container{max-width:none;padding:0}
+  .card{border:none;padding:0;margin:0}
+  .doc{border:none;border-radius:0;padding:10mm}
+  @page{size:A4;margin:0}
+}
+</style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../money.html">💰 お金の一覧</a></nav>
+<header><h1>請求書・見積書作成</h1><p class="subtitle">明細を入れるだけで、税率混在の計算から印刷まで</p></header>
+
+<div class="card no-print">
+<span class="field-label">書類の種類</span>
+<div class="chip-row" id="typeChips">
+<button type="button" class="chip on" data-type="請求書">請求書</button>
+<button type="button" class="chip" data-type="見積書">見積書</button>
+</div>
+<div class="grid2">
+<div><span class="field-label">宛先</span><input type="text" id="toName" placeholder="例）株式会社サンプル 御中"></div>
+<div><span class="field-label">件名</span><input type="text" id="subject" placeholder="例）Webサイト制作費として"></div>
+<div><span class="field-label">発行日</span><input type="date" id="issueDate"></div>
+<div><span class="field-label" id="dueLabel">お支払い期限</span><input type="date" id="dueDate"></div>
+</div>
+<span class="field-label">発行者（名前・住所・連絡先）</span>
+<textarea id="fromInfo" placeholder="例）山田 太郎&#10;〒100-0001 東京都千代田区…&#10;090-0000-0000"></textarea>
+<span class="field-label">インボイス登録番号（任意）</span>
+<input type="text" id="regNo" placeholder="例）T1234567890123" autocomplete="off">
+</div>
+
+<div class="card no-print">
+<span class="field-label">明細</span>
+<div id="items"></div>
+<button type="button" class="btn-ghost" id="addItem" style="margin-top:0">＋ 明細を追加</button>
+<label class="check-row"><input type="checkbox" id="withholding">源泉徴収（10.21%）を差し引く</label>
+<span class="field-label">振込先・備考</span>
+<textarea id="note" placeholder="例）○○銀行 ○○支店 普通 1234567 ヤマダ タロウ"></textarea>
+<button type="button" class="btn-ghost" id="saveBtn">発行者情報と振込先をこの端末に保存</button>
+<p class="hint" id="saveHint">保存した情報はこの端末の中だけに残り、次回開いたときに自動で入ります。消費税は税率ごとに合計してから1回だけ端数処理（切り捨て）します。</p>
+</div>
+
+<div class="card">
+<div class="doc" id="doc"></div>
+</div>
+<div class="card no-print">
+<button type="button" class="btn-primary" id="printBtn">印刷・PDF保存</button>
+<p class="hint">印刷画面で送信先を「PDFに保存」にするとPDFファイルになります。A4縦に合わせてあります。</p>
+</div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../消費税・税込税抜計算機/"><span class="nt-icon">🧮</span><span><span class="nt-name">消費税・税込税抜計算機</span><span class="nt-desc">税込・税抜をすぐ換算</span></span><span class="nt-arrow">›</span></a>
+      <a href="../残業代計算ツール/"><span class="nt-icon">⏰</span><span><span class="nt-name">残業代計算ツール</span><span class="nt-desc">法定割増率で残業代の目安</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ふるさと納税・控除上限目安シミュレーター/"><span class="nt-icon">🎁</span><span><span class="nt-name">ふるさと納税・控除上限目安シミュレーター</span><span class="nt-desc">控除上限の目安を計算</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">請求書・見積書作成ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 計算（純粋関数・検証用） items:[{name,qty,price,rate}] */
+function calcInvoice(items,withholding){
+  var byRate={},subtotal=0;
+  items.forEach(function(it){
+    var amt=Math.round(it.qty*it.price);
+    subtotal+=amt;
+    if(!byRate[it.rate])byRate[it.rate]=0;
+    byRate[it.rate]+=amt;
+  });
+  var taxTotal=0,taxByRate={};
+  Object.keys(byRate).forEach(function(r){
+    var tax=Math.floor(byRate[r]*Number(r)/100);
+    taxByRate[r]=tax;taxTotal+=tax;
+  });
+  var wh=withholding?Math.floor(subtotal*0.1021):0;
+  return {subtotal:subtotal,byRate:byRate,taxByRate:taxByRate,taxTotal:taxTotal,
+          withholding:wh,total:subtotal+taxTotal-wh};
+}
+function yen(n){return '¥'+Math.round(n).toLocaleString('ja-JP');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+
+var docType='請求書';
+function addItemRow(name,qty,price,rate){
+  var row=document.createElement('div');row.className='item-row';
+  row.innerHTML='<input type="text" class="it-name" placeholder="品名・内容">'+
+    '<div class="nums">'+
+    '<input type="number" class="it-qty" min="0" step="any" placeholder="数量" inputmode="decimal">'+
+    '<input type="number" class="it-price" min="0" step="any" placeholder="単価（税抜）" inputmode="decimal">'+
+    '<select class="it-rate"><option value="10">税率10%</option><option value="8">税率8%</option><option value="0">非課税</option></select>'+
+    '<button type="button" class="del-btn" aria-label="この明細を削除">削除</button></div>';
+  row.querySelector('.it-name').value=name||'';
+  row.querySelector('.it-qty').value=qty==null?1:qty;
+  row.querySelector('.it-price').value=price==null?'':price;
+  row.querySelector('.it-rate').value=String(rate==null?10:rate);
+  row.querySelector('.del-btn').addEventListener('click',function(){row.remove();update();});
+  row.addEventListener('input',update);
+  $('items').appendChild(row);
+}
+function readItems(){
+  var out=[];
+  document.querySelectorAll('.item-row').forEach(function(row){
+    out.push({name:row.querySelector('.it-name').value,
+      qty:parseFloat(row.querySelector('.it-qty').value)||0,
+      price:parseFloat(row.querySelector('.it-price').value)||0,
+      rate:Number(row.querySelector('.it-rate').value)});
+  });
+  return out;
+}
+function fmtDate(v){
+  if(!v)return '';
+  var p=v.split('-');return p[0]+'年'+Number(p[1])+'月'+Number(p[2])+'日';
+}
+function update(){
+  var items=readItems(),calc=calcInvoice(items,$('withholding').checked);
+  var rows=items.map(function(it){
+    return '<tr><td>'+esc(it.name||'（品名未入力）')+'</td><td class="num">'+it.qty+'</td>'+
+      '<td class="num">'+yen(it.price)+'</td><td class="num">'+it.rate+'%</td>'+
+      '<td class="num">'+yen(it.qty*it.price)+'</td></tr>';
+  }).join('');
+  var taxLines=Object.keys(calc.byRate).sort(function(a,b){return b-a;}).map(function(r){
+    if(Number(r)===0)return '<div><span>非課税対象</span><span>'+yen(calc.byRate[r])+'</span></div>';
+    return '<div><span>'+r+'%対象 '+yen(calc.byRate[r])+' の消費税</span><span>'+yen(calc.taxByRate[r])+'</span></div>';
+  }).join('');
+  var dueText=docType==='請求書'?'お支払い期限':'有効期限';
+  $('doc').innerHTML=
+    '<h2>'+docType+'</h2>'+
+    '<div class="doc-meta">発行日：'+esc(fmtDate($('issueDate').value))+
+    ($('dueDate').value?'<br>'+dueText+'：'+esc(fmtDate($('dueDate').value)):'')+'</div>'+
+    '<div class="doc-to">'+esc($('toName').value||'（宛先未入力）')+'</div>'+
+    ($('subject').value?'<div>件名：'+esc($('subject').value)+'</div>':'')+
+    '<div class="doc-from">'+esc($('fromInfo').value)+
+    ($('regNo').value?'\n登録番号：'+esc($('regNo').value):'')+'</div>'+
+    '<table><tr><th>品名・内容</th><th class="num">数量</th><th class="num">単価（税抜）</th><th class="num">税率</th><th class="num">金額</th></tr>'+rows+'</table>'+
+    '<div class="totals"><div><span>小計（税抜）</span><span>'+yen(calc.subtotal)+'</span></div>'+taxLines+
+    (calc.withholding?'<div><span>源泉徴収額（10.21%）</span><span>−'+yen(calc.withholding)+'</span></div>':'')+
+    '<div class="grand"><span>'+(docType==='請求書'?'ご請求金額':'お見積り金額')+'</span><span>'+yen(calc.total)+'</span></div></div>'+
+    ($('note').value?'<div class="doc-note">'+esc($('note').value)+'</div>':'');
+}
+document.querySelectorAll('#typeChips .chip').forEach(function(ch){
+  ch.addEventListener('click',function(){
+    document.querySelectorAll('#typeChips .chip').forEach(function(c){c.classList.remove('on');});
+    ch.classList.add('on');docType=ch.dataset.type;
+    $('dueLabel').textContent=docType==='請求書'?'お支払い期限':'有効期限';
+    update();
+  });
+});
+['toName','subject','issueDate','dueDate','fromInfo','regNo','note'].forEach(function(id){
+  $(id).addEventListener('input',update);
+});
+$('withholding').addEventListener('change',update);
+$('addItem').addEventListener('click',function(){addItemRow('',1,'',10);update();});
+$('printBtn').addEventListener('click',function(){window.print();});
+$('saveBtn').addEventListener('click',function(){
+  try{
+    localStorage.setItem('invoice-issuer',JSON.stringify({from:$('fromInfo').value,reg:$('regNo').value,note:$('note').value}));
+    $('saveHint').textContent='保存しました。次回開いたときに自動で入ります。';
+  }catch(e){$('saveHint').textContent='このブラウザでは保存できませんでした。';}
+});
+/* 初期値 */
+var today=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+$('issueDate').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+var due=new Date(today.getFullYear(),today.getMonth()+1,0);
+$('dueDate').value=due.getFullYear()+'-'+pad(due.getMonth()+1)+'-'+pad(due.getDate());
+try{
+  var saved=JSON.parse(localStorage.getItem('invoice-issuer')||'null');
+  if(saved){$('fromInfo').value=saved.from||'';$('regNo').value=saved.reg||'';$('note').value=saved.note||'';}
+}catch(e){}
+addItemRow('',1,'',10);
+update();
+</script>
+</body>
+</html>

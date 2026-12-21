@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音声トリミングツール - 波形を見て切り取り・フェード・WAV保存</title>
+<meta name="description" content="音声ファイルの波形を見ながら開始・終了位置をスライダーで決めて切り取り。フェードイン・フェードアウト、無音部分の自動カット、音量そろえに対応し、WAVで保存できます。ファイルは端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:640px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin-bottom:6px}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-primary:disabled{opacity:.45;cursor:default}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.btn-ghost:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-row button{flex:1;margin-top:0}
+.file-btn{display:flex;align-items:center;justify-content:center;min-height:64px;border:2px dashed var(--primary);border-radius:12px;color:var(--primary-dark);font-weight:800;cursor:pointer;text-align:center;padding:10px;background:var(--primary-light)}
+input[type=file]{display:none}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.check-row{display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700;font-size:.95rem;cursor:pointer}
+.check-row input{width:24px;height:24px;accent-color:var(--primary)}
+.result-sub{text-align:center;font-weight:800;font-size:1rem;margin-top:10px}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../media.html">🎬 画像・動画・音声の一覧</a></nav>
+<header><h1>音声トリミング</h1><p class="subtitle">波形を見て切り取り、フェードを付けて保存</p></header>
+
+<div class="card">
+<label class="file-btn" for="fileInput" id="fileLabel">音声ファイルを選ぶ（MP3・WAV・M4Aなど）</label>
+<input type="file" id="fileInput" accept="audio/*">
+<p class="hint">ファイルはこの端末の中だけで処理します。着信音や切り抜き音声づくりにどうぞ。</p>
+</div>
+
+<div class="card" id="editCard" style="display:none">
+<span class="field-label">波形（明るい部分が残す範囲）</span>
+<canvas id="wave" width="880" height="220"></canvas>
+<div class="slider-row"><div class="sr-head"><span>開始位置</span><span class="sr-val" id="startVal">0.0秒</span></div>
+<input type="range" id="startRange" min="0" max="10" step="0.1" value="0"></div>
+<div class="slider-row"><div class="sr-head"><span>終了位置</span><span class="sr-val" id="endVal">0.0秒</span></div>
+<input type="range" id="endRange" min="0" max="10" step="0.1" value="10"></div>
+<button type="button" class="btn-ghost" id="silenceBtn">前後の無音を自動で詰める</button>
+<div class="slider-row"><div class="sr-head"><span>フェードイン</span><span class="sr-val" id="fadeInVal">0.0秒</span></div>
+<input type="range" id="fadeInRange" min="0" max="3" step="0.1" value="0"></div>
+<div class="slider-row"><div class="sr-head"><span>フェードアウト</span><span class="sr-val" id="fadeOutVal">0.0秒</span></div>
+<input type="range" id="fadeOutRange" min="0" max="3" step="0.1" value="0"></div>
+<label class="check-row"><input type="checkbox" id="normalize">音量をそろえる（最大音量まで持ち上げる）</label>
+<p class="result-sub" id="lenInfo"></p>
+<div class="btn-row">
+<button type="button" class="btn-ghost" id="playBtn">▶ 切り取り範囲を再生</button>
+<button type="button" class="btn-ghost" id="stopBtn">■ 停止</button>
+</div>
+<button type="button" class="btn-primary" id="saveBtn" style="margin-top:10px">WAVで保存</button>
+<p class="hint">保存形式はWAV（無圧縮）です。容量はMP3より大きくなりますが、音質はそのまま残ります。</p>
+</div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../動画トリミング・前後カットツール/"><span class="nt-icon">🎬</span><span><span class="nt-name">動画トリミング・前後カットツール</span><span class="nt-desc">動画の前後をカット</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ボイスチェンジャー/"><span class="nt-icon">🎤</span><span><span class="nt-name">ボイスチェンジャー</span><span class="nt-desc">声の高さや響きを変える</span></span><span class="nt-arrow">›</span></a>
+      <a href="../音声読み上げツール/"><span class="nt-icon">🔊</span><span><span class="nt-name">音声読み上げツール</span><span class="nt-desc">文章を音声で読み上げ</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">音声トリミングツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 純粋関数（検証用） */
+/* 無音でない最初と最後のサンプル位置を返す。全部無音ならnull */
+function findSilenceTrim(data,sampleRate,threshold){
+  var first=-1,last=-1;
+  for(var i=0;i<data.length;i++){
+    if(Math.abs(data[i])>threshold){first=i;break;}
+  }
+  if(first<0)return null;
+  for(var j=data.length-1;j>=0;j--){
+    if(Math.abs(data[j])>threshold){last=j;break;}
+  }
+  var pad=Math.floor(sampleRate*0.05); /* 前後50msだけ余白を残す */
+  return {startSec:Math.max(0,first-pad)/sampleRate,
+          endSec:Math.min(data.length,last+1+pad)/sampleRate};
+}
+/* フェード係数: 位置t(秒), 全長dur, フェードインfi, アウトfo */
+function fadeFactor(t,dur,fi,fo){
+  var f=1;
+  if(fi>0&&t<fi)f=Math.min(f,t/fi);
+  if(fo>0&&t>dur-fo)f=Math.min(f,(dur-t)/fo);
+  return Math.max(0,Math.min(1,f));
+}
+/* 16bit PCM WAVのバイト列を作る。channels: Float32Array配列 */
+function encodeWav(channels,sampleRate){
+  var numCh=channels.length,len=channels[0].length;
+  var bytes=44+len*numCh*2,buf=new ArrayBuffer(bytes),v=new DataView(buf);
+  function wstr(off,s){for(var i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));}
+  wstr(0,'RIFF');v.setUint32(4,bytes-8,true);wstr(8,'WAVE');wstr(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,numCh,true);
+  v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*numCh*2,true);
+  v.setUint16(32,numCh*2,true);v.setUint16(34,16,true);
+  wstr(36,'data');v.setUint32(40,len*numCh*2,true);
+  var off=44;
+  for(var i=0;i<len;i++)for(var c=0;c<numCh;c++){
+    var s=Math.max(-1,Math.min(1,channels[c][i]));
+    v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true);off+=2;
+  }
+  return new Uint8Array(buf);
+}
+function $(id){return document.getElementById(id);}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var audioCtx=null,audioBuffer=null,fileName='audio',playingSrc=null;
+function ensureCtx(){
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+function rangeVals(){
+  var s=parseFloat($('startRange').value),e=parseFloat($('endRange').value);
+  if(e<s+0.1)e=s+0.1;
+  return {start:s,end:e};
+}
+function drawWave(){
+  if(!audioBuffer)return;
+  var cv=$('wave'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  var data=audioBuffer.getChannelData(0),dur=audioBuffer.duration;
+  var r=rangeVals();
+  ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);
+  var cols=W,per=Math.floor(data.length/cols)||1;
+  for(var x=0;x<cols;x++){
+    var max=0,base=x*per;
+    for(var i=0;i<per;i+=Math.max(1,Math.floor(per/50))){
+      var a=Math.abs(data[base+i]||0);if(a>max)max=a;
+    }
+    var t=x/cols*dur,inside=t>=r.start&&t<=r.end;
+    ctx.fillStyle=inside?'#818cf8':'#334155';
+    var h=Math.max(2,max*(H-16));
+    ctx.fillRect(x,(H-h)/2,1,h);
+  }
+  ctx.fillStyle='#fbbf24';
+  ctx.fillRect(r.start/dur*W-1,0,3,H);
+  ctx.fillRect(r.end/dur*W-1,0,3,H);
+}
+function update(){
+  if(!audioBuffer)return;
+  var r=rangeVals();
+  $('startVal').textContent=r.start.toFixed(1)+'秒';
+  $('endVal').textContent=r.end.toFixed(1)+'秒';
+  $('fadeInVal').textContent=parseFloat($('fadeInRange').value).toFixed(1)+'秒';
+  $('fadeOutVal').textContent=parseFloat($('fadeOutRange').value).toFixed(1)+'秒';
+  $('lenInfo').textContent='切り取り後：'+(r.end-r.start).toFixed(1)+'秒（元は'+audioBuffer.duration.toFixed(1)+'秒）';
+  ['startRange','endRange','fadeInRange','fadeOutRange'].forEach(function(id){fillRange($(id));});
+  drawWave();
+}
+$('fileInput').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  fileName=f.name.replace(/\.[^.]+$/,'')||'audio';
+  $('fileLabel').textContent='読み込み中… '+f.name;
+  f.arrayBuffer().then(function(ab){
+    return ensureCtx().decodeAudioData(ab);
+  }).then(function(buf){
+    audioBuffer=buf;
+    $('fileLabel').textContent='♪ '+f.name+'（タップで別のファイル）';
+    $('editCard').style.display='block';
+    var dur=Math.floor(buf.duration*10)/10;
+    $('startRange').max=dur;$('endRange').max=dur;
+    $('startRange').value=0;$('endRange').value=dur;
+    update();
+  }).catch(function(){
+    $('fileLabel').textContent='この形式は読み込めませんでした。別のファイルを選んでください';
+  });
+});
+['startRange','endRange','fadeInRange','fadeOutRange'].forEach(function(id){
+  $(id).addEventListener('input',update);
+});
+$('silenceBtn').addEventListener('click',function(){
+  if(!audioBuffer)return;
+  var trim=findSilenceTrim(audioBuffer.getChannelData(0),audioBuffer.sampleRate,0.01);
+  if(!trim)return;
+  $('startRange').value=Math.floor(trim.startSec*10)/10;
+  $('endRange').value=Math.ceil(trim.endSec*10)/10;
+  update();
+});
+function stopPlay(){
+  if(playingSrc){try{playingSrc.stop();}catch(e){}playingSrc=null;}
+}
+$('stopBtn').addEventListener('click',stopPlay);
+$('playBtn').addEventListener('click',function(){
+  if(!audioBuffer)return;
+  var ctx=ensureCtx(),r=rangeVals();
+  stopPlay();
+  var src=ctx.createBufferSource();src.buffer=audioBuffer;
+  var gain=ctx.createGain(),now=ctx.currentTime,dur=r.end-r.start;
+  var fi=parseFloat($('fadeInRange').value),fo=parseFloat($('fadeOutRange').value);
+  gain.gain.setValueAtTime(fi>0?0:1,now);
+  if(fi>0)gain.gain.linearRampToValueAtTime(1,now+Math.min(fi,dur));
+  if(fo>0&&dur>fo){
+    gain.gain.setValueAtTime(1,now+dur-fo);
+    gain.gain.linearRampToValueAtTime(0,now+dur);
+  }
+  src.connect(gain);gain.connect(ctx.destination);
+  src.start(now,r.start,dur);
+  playingSrc=src;
+});
+$('saveBtn').addEventListener('click',function(){
+  if(!audioBuffer)return;
+  var r=rangeVals(),sr=audioBuffer.sampleRate;
+  var sIdx=Math.floor(r.start*sr),eIdx=Math.min(audioBuffer.length,Math.floor(r.end*sr));
+  var dur=(eIdx-sIdx)/sr;
+  var fi=parseFloat($('fadeInRange').value),fo=parseFloat($('fadeOutRange').value);
+  var channels=[],peak=0,c,i;
+  for(c=0;c<audioBuffer.numberOfChannels;c++){
+    var src=audioBuffer.getChannelData(c),out=new Float32Array(eIdx-sIdx);
+    for(i=0;i<out.length;i++){
+      out[i]=src[sIdx+i]*fadeFactor(i/sr,dur,fi,fo);
+      var a=Math.abs(out[i]);if(a>peak)peak=a;
+    }
+    channels.push(out);
+  }
+  if($('normalize').checked&&peak>0&&peak<0.99){
+    var g=0.99/peak;
+    channels.forEach(function(ch){for(var j=0;j<ch.length;j++)ch[j]*=g;});
+  }
+  var wav=encodeWav(channels,sr);
+  var blob=new Blob([wav],{type:'audio/wav'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fileName+'_trim.wav';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+});
+</script>
+</body>
+</html>

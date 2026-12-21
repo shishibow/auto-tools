@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宛名ラベル・封筒印刷ツール - 住所一覧からラベル面付け印刷</title>
+<meta name="description" content="住所の一覧を貼り付けるだけで、A4ラベルシールへの面付け印刷や封筒の宛名印刷ができます。12面・10面・21面・24面のレイアウト、印刷位置の微調整、差出人の同時印刷に対応。住所は端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:760px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:14px 0 6px}
+.field-label:first-child{margin-top:0}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;padding:0 18px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+textarea{width:100%;min-height:170px;border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:1rem;font-family:inherit;outline:none;resize:vertical;line-height:1.6}
+textarea:focus{border-color:var(--primary)}
+textarea.small{min-height:84px}
+.slider-row{margin-top:12px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.result-sub{font-weight:800;font-size:.98rem;margin-top:10px}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+/* 印刷シート */
+.sheet-wrap{overflow:auto;border:1px solid var(--border);border-radius:12px;background:#e2e8f0;padding:10px}
+.sheet{background:#fff;margin:0 auto 10px;position:relative;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.label-cell{position:absolute;border:1px dashed #cbd5e1;overflow:hidden;padding:3mm 4mm;line-height:1.5;color:#0f172a}
+.label-cell .zip{font-size:.82em;letter-spacing:.08em}
+.label-cell .addr{font-size:.92em}
+.label-cell .name{font-weight:800;font-size:1.12em;margin-top:1mm}
+.label-cell .sender{font-size:.72em;color:#475569;margin-top:1.5mm;white-space:pre-line}
+.env-cell{position:absolute;inset:0;padding:18mm 16mm;line-height:1.7;color:#0f172a}
+.env-cell .zip{font-size:1.05rem;letter-spacing:.15em}
+.env-cell .addr{font-size:1.15rem}
+.env-cell .name{font-weight:800;font-size:1.7rem;margin-top:8mm;text-align:center}
+.env-cell .sender{position:absolute;left:16mm;bottom:14mm;font-size:.9rem;color:#334155;white-space:pre-line}
+@media print{
+  body{background:#fff;padding:0}
+  .site-nav,header,.no-print,.site-foot{display:none!important}
+  .container{max-width:none;padding:0}
+  .card{border:none;padding:0;margin:0}
+  .sheet-wrap{border:none;padding:0;overflow:visible;background:#fff}
+  .sheet{box-shadow:none;margin:0!important;transform:none!important;page-break-after:always}
+  .label-cell{border:none}
+  @page{margin:0}
+}
+</style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🧰 便利・変換の一覧</a></nav>
+<header><h1>宛名ラベル・封筒印刷</h1><p class="subtitle">住所一覧を貼るだけで、面付けして印刷</p></header>
+
+<div class="card no-print">
+<span class="field-label">宛先の一覧（1件ごとに空行で区切る）</span>
+<textarea id="addrInput" placeholder="〒100-0001&#10;東京都千代田区千代田1-1&#10;山田 太郎 様&#10;&#10;〒530-0001&#10;大阪府大阪市北区梅田2-2&#10;佐藤 花子 様"></textarea>
+<span class="field-label">差出人（任意・各ラベルの下に小さく入ります）</span>
+<textarea id="senderInput" class="small" placeholder="〒150-0001 東京都渋谷区神宮前3-3&#10;鈴木 一郎"></textarea>
+<p class="result-sub" id="countInfo"></p>
+</div>
+
+<div class="card no-print">
+<span class="field-label">用紙レイアウト</span>
+<div class="chip-row" id="layoutChips"></div>
+<div class="slider-row"><div class="sr-head"><span>文字の大きさ</span><span class="sr-val" id="fontVal">標準</span></div>
+<input type="range" id="fontRange" min="70" max="140" step="5" value="100"></div>
+<div class="slider-row"><div class="sr-head"><span>印刷位置のずれ補正（左右）</span><span class="sr-val" id="offXVal">0mm</span></div>
+<input type="range" id="offXRange" min="-5" max="5" step="0.5" value="0"></div>
+<div class="slider-row"><div class="sr-head"><span>印刷位置のずれ補正（上下）</span><span class="sr-val" id="offYVal">0mm</span></div>
+<input type="range" id="offYRange" min="-5" max="5" step="0.5" value="0"></div>
+<p class="hint">ラベルシールはメーカーや品番で余白が少しずつ違います。まず普通紙に試し刷りして、シールに重ねてずれを確認し、補正スライダーで合わせてください。印刷画面では「余白：なし」「倍率：100%」にしてください。</p>
+</div>
+
+<div class="card">
+<div class="sheet-wrap" id="sheetWrap"></div>
+</div>
+<div class="card no-print">
+<button type="button" class="btn-primary" id="printBtn">印刷する</button>
+</div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../履歴書・入学卒業年計算機/"><span class="nt-icon">🎓</span><span><span class="nt-name">履歴書・入学卒業年計算機</span><span class="nt-desc">入学・卒業年を自動作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../バーコード作成ツール/"><span class="nt-icon">🏷️</span><span><span class="nt-name">バーコード作成ツール</span><span class="nt-desc">バーコードを作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../QRコード作成ツール/"><span class="nt-icon">⬛</span><span><span class="nt-name">QRコード作成ツール</span><span class="nt-desc">QRコードを作成</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">宛名ラベル・封筒印刷ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 純粋関数（検証用） */
+/* 空行区切りの住所一覧を {zip, addr, name} に分ける。
+   1行目が〒で始まれば郵便番号、最後の行が名前、間が住所 */
+function parseAddresses(text){
+  return String(text).split(/\n\s*\n/).map(function(block){
+    var lines=block.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    if(!lines.length)return null;
+    var zip='';
+    if(/^[〒\d]/.test(lines[0])&&/\d{3}-?\d{4}/.test(lines[0])){
+      zip=lines.shift();
+      if(zip.charAt(0)!=='〒')zip='〒'+zip;
+    }
+    var name=lines.length?lines.pop():'';
+    return {zip:zip,addr:lines.join(' '),name:name};
+  }).filter(Boolean);
+}
+/* レイアウト定義（A4:210×297mm）。marginは上下左右、gapは面の間隔 */
+var LAYOUTS={
+  label12:{label:'ラベル12面（2×6）',cols:2,rows:6,cellW:86.4,cellH:42.3,marginX:18.6,marginY:21.2,gapX:0,gapY:0,pageW:210,pageH:297},
+  label10:{label:'ラベル10面（2×5）',cols:2,rows:5,cellW:86.4,cellH:50.8,marginX:18.6,marginY:21.5,gapX:0,gapY:0,pageW:210,pageH:297},
+  label21:{label:'ラベル21面（3×7）',cols:3,rows:7,cellW:63.5,cellH:38.1,marginX:9.75,marginY:15.15,gapX:0,gapY:0,pageW:210,pageH:297},
+  label24:{label:'ラベル24面（3×8）',cols:3,rows:8,cellW:66,cellH:33.9,marginX:6,marginY:12.9,gapX:0,gapY:0,pageW:210,pageH:297},
+  envelope:{label:'封筒 長形3号（1件ずつ）',cols:1,rows:1,cellW:120,cellH:235,marginX:0,marginY:0,gapX:0,gapY:0,pageW:120,pageH:235,envelope:true}
+};
+function pageCount(count,layout){
+  var per=layout.cols*layout.rows;
+  return Math.max(1,Math.ceil(count/per));
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var selLayout='label12';
+Object.keys(LAYOUTS).forEach(function(key){
+  var b=document.createElement('button');
+  b.type='button';b.className='chip'+(key===selLayout?' on':'');
+  b.textContent=LAYOUTS[key].label;b.dataset.v=key;
+  b.addEventListener('click',function(){
+    document.querySelectorAll('#layoutChips .chip').forEach(function(c){c.classList.remove('on');});
+    b.classList.add('on');selLayout=key;update();
+  });
+  $('layoutChips').appendChild(b);
+});
+function update(){
+  var list=parseAddresses($('addrInput').value);
+  var sender=$('senderInput').value.trim();
+  var layout=LAYOUTS[selLayout];
+  var fontScale=+$('fontRange').value/100;
+  var offX=+$('offXRange').value,offY=+$('offYRange').value;
+  $('fontVal').textContent=$('fontRange').value+'%';
+  $('offXVal').textContent=offX+'mm';
+  $('offYVal').textContent=offY+'mm';
+  ['fontRange','offXRange','offYRange'].forEach(function(id){fillRange($(id));});
+  var per=layout.cols*layout.rows;
+  $('countInfo').textContent=list.length?
+    '宛先 '+list.length+'件 → '+pageCount(list.length,layout)+'ページ（1ページ'+per+'件）':
+    '宛先を入力すると、ここに件数とページ数が表示されます。';
+  var scale=Math.min(1,680/(layout.pageW*3.78));
+  var pages=pageCount(Math.max(list.length,1),layout);
+  var html='';
+  for(var p=0;p<pages;p++){
+    html+='<div class="sheet" style="width:'+layout.pageW+'mm;height:'+layout.pageH+'mm;'+
+      'transform:scale('+scale+');transform-origin:top left;'+
+      'margin-bottom:'+(-(1-scale)*layout.pageH)+'mm">';
+    for(var i=0;i<per;i++){
+      var item=list[p*per+i];
+      if(!item&&list.length)continue;
+      var col=i%layout.cols,row=Math.floor(i/layout.cols);
+      var x=layout.marginX+col*(layout.cellW+layout.gapX)+offX;
+      var y=layout.marginY+row*(layout.cellH+layout.gapY)+offY;
+      var body=item?
+        (item.zip?'<div class="zip">'+esc(item.zip)+'</div>':'')+
+        (item.addr?'<div class="addr">'+esc(item.addr)+'</div>':'')+
+        '<div class="name">'+esc(item.name)+'</div>'+
+        (sender?'<div class="sender">'+esc(sender)+'</div>':'')
+        :'<div class="zip">〒000-0000</div><div class="addr">住所がここに入ります</div><div class="name">宛名 様</div>';
+      if(layout.envelope){
+        html+='<div class="env-cell" style="font-size:'+(11*fontScale)+'pt;left:'+offX+'mm;top:'+offY+'mm">'+body+'</div>';
+      }else{
+        html+='<div class="label-cell" style="left:'+x+'mm;top:'+y+'mm;width:'+layout.cellW+'mm;height:'+layout.cellH+'mm;font-size:'+(10.5*fontScale)+'pt">'+body+'</div>';
+      }
+    }
+    html+='</div>';
+  }
+  $('sheetWrap').innerHTML=html;
+}
+['addrInput','senderInput','fontRange','offXRange','offYRange'].forEach(function(id){
+  $(id).addEventListener('input',update);
+});
+$('printBtn').addEventListener('click',function(){window.print();});
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファビコン作成ツール - 画像・文字からアイコン一式とICO</title>
+<meta name="description" content="画像や1〜2文字の文字から、サイト用ファビコン一式を作成。16px・32px・180px・512pxのPNGとfavicon.icoをまとめてZIPで保存でき、設置用HTMLコードもコピーできます。画像は端末の外に出ません。">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:600px;margin:0 auto;padding:16px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:14px 0 6px}
+.field-label:first-child{margin-top:0}
+button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;padding:0 14px}
+.btn-primary{width:100%;background:var(--primary);color:#fff}
+.btn-ghost{width:100%;background:var(--primary-light);color:var(--primary-dark);margin-top:10px}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;padding:0 20px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.file-btn{display:flex;align-items:center;justify-content:center;min-height:60px;border:2px dashed var(--primary);border-radius:12px;color:var(--primary-dark);font-weight:800;cursor:pointer;text-align:center;padding:10px;background:var(--primary-light)}
+input[type=file]{display:none}
+input[type=text]{width:100%;min-height:56px;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:1.3rem;font-weight:800;text-align:center;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:var(--primary)}
+.color-row{display:flex;gap:10px}
+.color-box{flex:1}
+.color-box input[type=color]{width:100%;height:56px;border:1.5px solid var(--border);border-radius:12px;background:#fff;padding:6px;cursor:pointer}
+.slider-row{margin-top:12px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.preview-row{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+.preview-item{text-align:center}
+.preview-item canvas{border:1px solid var(--border);border-radius:6px;background:repeating-conic-gradient(#e2e8f0 0 25%,#fff 0 50%) 0 0/14px 14px;image-rendering:pixelated}
+.preview-item .pl{font-size:.75rem;color:var(--text-muted);font-weight:700;margin-top:4px}
+.tab-mock{display:flex;align-items:center;gap:8px;background:#e8eaed;border-radius:12px 12px 0 0;padding:10px 14px;max-width:320px;margin-top:14px}
+.tab-mock span{font-size:.85rem;color:#3c4043;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code-box{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../media.html">🎬 画像・動画・音声の一覧</a></nav>
+<header><h1>ファビコン作成</h1><p class="subtitle">画像でも文字でも、サイトのアイコン一式に</p></header>
+
+<div class="card">
+<span class="field-label">作り方</span>
+<div class="chip-row" id="modeChips">
+<button type="button" class="chip on" data-v="text">文字から作る</button>
+<button type="button" class="chip" data-v="image">画像から作る</button>
+</div>
+<div id="textBox">
+<span class="field-label">入れる文字（1〜2文字）</span>
+<input type="text" id="letterInput" value="あ" maxlength="2">
+<div class="color-row">
+<div class="color-box"><span class="field-label">背景の色</span><input type="color" id="bgColor" value="#4f46e5"></div>
+<div class="color-box"><span class="field-label">文字の色</span><input type="color" id="fgColor" value="#ffffff"></div>
+</div>
+</div>
+<div id="imageBox" style="display:none">
+<span class="field-label">元画像（正方形でなくても中央を切り取ります）</span>
+<label class="file-btn" for="fileInput" id="fileLabel">画像ファイルを選ぶ</label>
+<input type="file" id="fileInput" accept="image/*">
+</div>
+<div class="slider-row"><div class="sr-head"><span>角の丸み</span><span class="sr-val" id="radiusVal">22%</span></div>
+<input type="range" id="radiusRange" min="0" max="50" step="1" value="22"></div>
+<div class="slider-row" id="padRow"><div class="sr-head"><span>文字の大きさ</span><span class="sr-val" id="padVal">標準</span></div>
+<input type="range" id="padRange" min="50" max="95" step="1" value="72"></div>
+</div>
+
+<div class="card">
+<span class="field-label">できあがりの見え方</span>
+<div class="preview-row">
+<div class="preview-item"><canvas id="pv16" width="16" height="16" style="width:32px;height:32px"></canvas><div class="pl">16px（タブ）</div></div>
+<div class="preview-item"><canvas id="pv32" width="32" height="32" style="width:48px;height:48px"></canvas><div class="pl">32px</div></div>
+<div class="preview-item"><canvas id="pv180" width="180" height="180" style="width:96px;height:96px"></canvas><div class="pl">180px（ホーム画面）</div></div>
+</div>
+<div class="tab-mock"><canvas id="pvTab" width="16" height="16" style="width:16px;height:16px"></canvas><span>あなたのサイトのタイトル</span></div>
+<p class="hint">16pxでも読めるかどうかが大事です。文字は1文字、画像は細かい部分の少ないものが向いています。</p>
+</div>
+
+<div class="card">
+<button type="button" class="btn-primary" id="zipBtn">一式をZIPで保存（ICO＋PNG 4サイズ）</button>
+<button type="button" class="btn-ghost" id="icoBtn">favicon.icoだけ保存</button>
+<span class="field-label">設置用HTMLコード</span>
+<div class="code-box" id="codeBox"></div>
+<button type="button" class="btn-ghost" id="copyBtn">コードをコピー</button>
+<p class="hint">ZIPの中身をサイトのルート（トップ階層）に置き、上のコードを各ページの&lt;head&gt;に入れてください。</p>
+</div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../QRコード作成ツール/"><span class="nt-icon">⬛</span><span><span class="nt-name">QRコード作成ツール</span><span class="nt-desc">QRコードを作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../バーコード作成ツール/"><span class="nt-icon">🏷️</span><span><span class="nt-name">バーコード作成ツール</span><span class="nt-desc">バーコードを作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../画像リサイズツール/"><span class="nt-icon">🖼️</span><span><span class="nt-name">画像リサイズツール</span><span class="nt-desc">画像の大きさを変更</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ファビコン作成ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+/* 純粋関数（検証用） */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){
+    CRC_TABLE=[];
+    for(var n=0;n<256;n++){
+      var c=n;
+      for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+      CRC_TABLE[n]=c>>>0;
+    }
+  }
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+/* PNG埋め込みICOを作る。entries:[{size, png:Uint8Array}] */
+function buildIco(entries){
+  var headerSize=6+16*entries.length;
+  var total=headerSize;
+  entries.forEach(function(e){total+=e.png.length;});
+  var buf=new ArrayBuffer(total),v=new DataView(buf),out=new Uint8Array(buf);
+  v.setUint16(0,0,true);v.setUint16(2,1,true);v.setUint16(4,entries.length,true);
+  var offset=headerSize;
+  entries.forEach(function(e,i){
+    var p=6+16*i;
+    v.setUint8(p,e.size>=256?0:e.size);
+    v.setUint8(p+1,e.size>=256?0:e.size);
+    v.setUint8(p+2,0);v.setUint8(p+3,0);
+    v.setUint16(p+4,1,true);v.setUint16(p+6,32,true);
+    v.setUint32(p+8,e.png.length,true);
+    v.setUint32(p+12,offset,true);
+    out.set(e.png,offset);
+    offset+=e.png.length;
+  });
+  return out;
+}
+/* 無圧縮ZIP（store方式）。files:[{name, data:Uint8Array}] */
+function buildZip(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data);
+    var head=new ArrayBuffer(30),hv=new DataView(head);
+    hv.setUint32(0,0x04034b50,true);hv.setUint16(4,20,true);
+    hv.setUint16(6,0x0800,true); /* UTF-8ファイル名 */
+    hv.setUint16(8,0,true);hv.setUint16(10,0,true);hv.setUint16(12,0x21,true);
+    hv.setUint32(14,crc,true);
+    hv.setUint32(18,f.data.length,true);hv.setUint32(22,f.data.length,true);
+    hv.setUint16(26,name.length,true);hv.setUint16(28,0,true);
+    parts.push(new Uint8Array(head),name,f.data);
+    var cen=new ArrayBuffer(46),cv=new DataView(cen);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+    cv.setUint16(12,0,true);cv.setUint16(14,0x21,true);
+    cv.setUint32(16,crc,true);
+    cv.setUint32(20,f.data.length,true);cv.setUint32(24,f.data.length,true);
+    cv.setUint16(28,name.length,true);
+    cv.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen),name);
+    offset+=30+name.length+f.data.length;
+  });
+  var centralSize=central.reduce(function(s,p){return s+p.length;},0);
+  var end=new ArrayBuffer(22),ev=new DataView(end);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+  var all=parts.concat(central,[new Uint8Array(end)]);
+  var total=all.reduce(function(s,p){return s+p.length;},0);
+  var out=new Uint8Array(total),pos=0;
+  all.forEach(function(p){out.set(p,pos);pos+=p.length;});
+  return out;
+}
+function $(id){return document.getElementById(id);}
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var mode='text',srcImage=null;
+var HTML_CODE='<link rel="icon" href="/favicon.ico" sizes="32x32">\n'+
+  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">\n'+
+  '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">\n'+
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">';
+$('codeBox').textContent=HTML_CODE;
+
+function drawIcon(canvas){
+  var size=canvas.width,ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,size,size);
+  var radius=size*(+$('radiusRange').value)/100;
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(0,0,size,size,radius);
+  else ctx.rect(0,0,size,size);
+  ctx.clip();
+  if(mode==='image'&&srcImage){
+    var iw=srcImage.naturalWidth,ih=srcImage.naturalHeight,side=Math.min(iw,ih);
+    ctx.drawImage(srcImage,(iw-side)/2,(ih-side)/2,side,side,0,0,size,size);
+  }else{
+    ctx.fillStyle=$('bgColor').value;
+    ctx.fillRect(0,0,size,size);
+    var text=($('letterInput').value||'あ').slice(0,2);
+    var fontSize=size*(+$('padRange').value)/100/(text.length>1?1.55:1);
+    ctx.fillStyle=$('fgColor').value;
+    ctx.font='900 '+fontSize+'px -apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(text,size/2,size/2+size*0.02);
+  }
+}
+function update(){
+  $('radiusVal').textContent=$('radiusRange').value+'%';
+  $('padVal').textContent=$('padRange').value+'%';
+  fillRange($('radiusRange'));fillRange($('padRange'));
+  ['pv16','pv32','pv180','pvTab'].forEach(function(id){drawIcon($(id));});
+}
+function makePng(size){
+  return new Promise(function(resolve){
+    var c=document.createElement('canvas');c.width=size;c.height=size;
+    drawIcon(c);
+    c.toBlob(function(blob){
+      blob.arrayBuffer().then(function(ab){resolve(new Uint8Array(ab));});
+    },'image/png');
+  });
+}
+function download(bytes,name,type){
+  var blob=new Blob([bytes],{type:type});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+document.querySelectorAll('#modeChips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    document.querySelectorAll('#modeChips .chip').forEach(function(x){x.classList.remove('on');});
+    c.classList.add('on');mode=c.dataset.v;
+    $('textBox').style.display=mode==='text'?'block':'none';
+    $('imageBox').style.display=mode==='image'?'block':'none';
+    $('padRow').style.display=mode==='text'?'block':'none';
+    update();
+  });
+});
+$('fileInput').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var img=new Image();
+  img.onload=function(){srcImage=img;$('fileLabel').textContent='♪ '+f.name+'（タップで別の画像）';update();};
+  img.src=URL.createObjectURL(f);
+});
+['letterInput','bgColor','fgColor','radiusRange','padRange'].forEach(function(id){
+  $(id).addEventListener('input',update);
+});
+$('icoBtn').addEventListener('click',function(){
+  Promise.all([makePng(16),makePng(32)]).then(function(pngs){
+    download(buildIco([{size:16,png:pngs[0]},{size:32,png:pngs[1]}]),'favicon.ico','image/x-icon');
+  });
+});
+$('zipBtn').addEventListener('click',function(){
+  Promise.all([makePng(16),makePng(32),makePng(180),makePng(512)]).then(function(p){
+    var ico=buildIco([{size:16,png:p[0]},{size:32,png:p[1]}]);
+    var zip=buildZip([
+      {name:'favicon.ico',data:ico},
+      {name:'favicon-16x16.png',data:p[0]},
+      {name:'favicon-32x32.png',data:p[1]},
+      {name:'apple-touch-icon.png',data:p[2]},
+      {name:'icon-512x512.png',data:p[3]}
+    ]);
+    download(zip,'favicon-set.zip','application/zip');
+  });
+});
+$('copyBtn').addEventListener('click',function(){
+  if(navigator.clipboard)navigator.clipboard.writeText(HTML_CODE);
+  this.textContent='コピーしました';
+  var btn=this;setTimeout(function(){btn.textContent='コードをコピー';},1600);
+});
+update();
+</script>
+</body>
+</html>

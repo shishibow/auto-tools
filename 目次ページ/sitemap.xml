@@ -476,4 +476,28 @@
     <loc>https://shishibow.github.io/auto-tools/目次ページ/班分け・グループ分けツール/</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/請求書・見積書作成ツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/音声トリミングツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/麻雀点数計算ツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/字幕ファイル時間ずらしツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/宛名ラベル・封筒印刷ツール/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shishibow.github.io/auto-tools/目次ページ/ファビコン作成ツール/</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>
