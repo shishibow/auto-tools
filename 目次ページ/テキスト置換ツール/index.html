@@ -27,6 +27,16 @@ button.ghost{min-height:48px;width:100%;border:1.5px solid var(--border);border-
 .site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
 .site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -45,6 +55,12 @@ button.ghost{min-height:48px;width:100%;border:1.5px solid var(--border);border-
 <button class="ghost" id="copy">コピーする</button>
 <p class="hint" id="msg">文字はそのままの文字列として扱います（正規表現ではありません）。探す文字が空のときは何もしません。</p>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../重複行削除ツール/"><span class="nt-icon">🧹</span><span><span class="nt-name">重複行の削除</span><span class="nt-desc">テキストの重複行を取り除く</span></span><span class="nt-arrow">›</span></a>
+      <a href="../文字数・原稿用紙カウントツール/"><span class="nt-icon">📝</span><span><span class="nt-name">文字数・原稿用紙カウントツール</span><span class="nt-desc">文字数と原稿用紙の枚数</span></span><span class="nt-arrow">›</span></a>
+      <a href="../全角半角・大文字小文字変換ツール/"><span class="nt-icon">🔤</span><span><span class="nt-name">全角半角・大文字小文字変換</span><span class="nt-desc">全角・半角と大文字・小文字を変換</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../utility.html">← テキスト・便利機能のツール一覧へ</a><span class="sf-note">実用Webツール集</span></footer>
 </div>
 <!-- 忍者AdMax広告コード -->

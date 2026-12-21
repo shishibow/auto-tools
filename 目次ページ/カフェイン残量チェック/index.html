@@ -42,6 +42,16 @@ th{color:var(--text-muted);font-weight:700}
 .site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
 .site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -70,6 +80,12 @@ th{color:var(--text-muted);font-weight:700}
   <table id="detailTable"></table>
   <p class="hint">カフェインは体内で半減期（約4〜7時間、平均5時間）で減っていきます。残量 = 飲んだ量 × 0.5^(経過時間 ÷ 半減期) で計算しています。体質・体調で大きく変わるため、あくまで目安です。寝る6時間前以降のカフェインは睡眠に影響しやすいと言われています。</p>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../睡眠サイクル計算機/"><span class="nt-icon">🌙</span><span><span class="nt-name">睡眠サイクル計算機</span><span class="nt-desc">起きやすい就寝・起床時刻</span></span><span class="nt-arrow">›</span></a>
+      <a href="../アルコール分解時間計算機/"><span class="nt-icon">🍺</span><span><span class="nt-name">アルコール分解時間計算機</span><span class="nt-desc">アルコールが抜ける目安時間</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ポモドーロタイマー/"><span class="nt-icon">🍅</span><span><span class="nt-name">ポモドーロタイマー</span><span class="nt-desc">25分作業＋5分休憩</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../lifestyle.html">← 生活のツール一覧へ</a><span class="sf-note">実用Webツール集</span></footer>
 </div>
 <!-- 忍者AdMax広告コード -->
