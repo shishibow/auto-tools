@@ -55,6 +55,16 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 .check-row input{width:24px;height:24px;accent-color:var(--primary)}
 @media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -90,6 +100,12 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 <button class="btn-ghost" id="scoresBtn" type="button">平均と標準偏差を計算して反映</button>
 <p class="hint" id="scoresHint">クラス全員の点数が分かる場合に使えます。入力した点数は端末の外に出ません。</p>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../パーセント・割合計算機/"><span class="nt-icon">％</span><span><span class="nt-name">パーセント・割合計算機</span><span class="nt-desc">〇％と割合を計算</span></span><span class="nt-arrow">›</span></a>
+      <a href="../履歴書・入学卒業年計算機/"><span class="nt-icon">🎓</span><span><span class="nt-name">履歴書・入学卒業年計算機</span><span class="nt-desc">入学・卒業年を自動作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../日数計算・日付カウントツール/"><span class="nt-icon">📅</span><span><span class="nt-name">日数計算・日付カウントツール</span><span class="nt-desc">日付の間隔と〇日後を計算</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">偏差値計算ツール</span></footer>
 </div>
 <!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->

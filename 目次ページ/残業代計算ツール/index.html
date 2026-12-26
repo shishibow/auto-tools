@@ -55,6 +55,16 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 .check-row input{width:24px;height:24px;accent-color:var(--primary)}
 @media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -84,6 +94,12 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 <input type="range" id="holRange" min="0" max="80" step="0.5" value="0"></div>
 <p class="hint">法定の割増率（時間外25%・月60時間超50%・休日35%・深夜はさらに+25%）で計算した目安です。基礎になる月給には、家族手当・通勤手当など法律で除ける手当は含めません。会社の規定が法定より高い場合はそちらが優先されます。固定残業代がある場合は、その額と見比べてください。</p>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../手取り給与計算ツール/"><span class="nt-icon">💴</span><span><span class="nt-name">手取り給与計算ツール</span><span class="nt-desc">社会保険と税を引いた手取り</span></span><span class="nt-arrow">›</span></a>
+      <a href="../実質時給計算/"><span class="nt-icon">💰</span><span><span class="nt-name">実質時給計算</span><span class="nt-desc">残業込みの実質時給を計算</span></span><span class="nt-arrow">›</span></a>
+      <a href="../時間計算・タイムカード合計ツール/"><span class="nt-icon">⏰</span><span><span class="nt-name">時間計算・タイムカード合計ツール</span><span class="nt-desc">休憩を引いた実働時間</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">残業代計算ツール</span></footer>
 </div>
 <!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->

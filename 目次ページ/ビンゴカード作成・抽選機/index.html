@@ -65,6 +65,16 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 .ball.hit{background:var(--primary);color:#fff}
 @media print{.bingo-card{page-break-inside:avoid}}
 </style>
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
 </head>
 <body>
 <div class="container">
@@ -87,6 +97,12 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 <button class="btn-ghost" id="resetBtn" type="button">抽選をリセット</button>
 <div class="bingo-board" id="board"></div>
 </div>
+    <div class="next-tools">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../乱数・くじ引き生成ツール/"><span class="nt-icon">🎲</span><span><span class="nt-name">乱数・くじ引き生成ツール</span><span class="nt-desc">範囲を指定してランダム抽選</span></span><span class="nt-arrow">›</span></a>
+      <a href="../宝くじ再現シミュレーター/"><span class="nt-icon">🎟️</span><span><span class="nt-name">宝くじ再現シミュレーター</span><span class="nt-desc">抽選と収支を再現</span></span><span class="nt-arrow">›</span></a>
+      <a href="../班分け・グループ分けツール/"><span class="nt-icon">👥</span><span><span class="nt-name">班分け・グループ分けツール</span><span class="nt-desc">名前を入れてランダムに班分け</span></span><span class="nt-arrow">›</span></a>
+    </div>
 <footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ビンゴカード作成・抽選機</span></footer>
 </div>
 <!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
