@@ -233,7 +233,7 @@
     .slider-head label { margin-bottom: 0; }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -828,6 +828,7 @@
           if (y0 + h > srcC.height) { h = srcC.height - y0; w = h * aspect; x0 = p.x >= ax ? ax : ax - w; }
         }
         crop = { x: x0, y: y0, w: w, h: h };
+        if (aspect) normalizeCrop();
       } else if (drag.type === 'move') {
         crop.x = clamp(drag.orig.x + (p.x - drag.start.x), 0, srcC.width - drag.orig.w);
         crop.y = clamp(drag.orig.y + (p.y - drag.start.y), 0, srcC.height - drag.orig.h);

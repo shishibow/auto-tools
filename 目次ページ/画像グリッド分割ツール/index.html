@@ -163,6 +163,9 @@ function makeSample(){
 }
 img=makeSample();
 function drawPreview(){
+  $('colsRange').max=Math.min(5,imgW);$('rowsRange').max=Math.min(5,imgH);
+  if(+$('colsRange').value>+$('colsRange').max)$('colsRange').value=$('colsRange').max;
+  if(+$('rowsRange').value>+$('rowsRange').max)$('rowsRange').value=$('rowsRange').max;
   var cols=+$('colsRange').value,rows=+$('rowsRange').value;
   $('colsVal').textContent=cols+'列';$('rowsVal').textContent=rows+'行';
   var pv=$('preview'),scale=Math.min(480/imgW,480/imgH);
@@ -215,6 +218,7 @@ $('zipBtn').addEventListener('click',function(){
   var ordered=postOrder(tileRects(imgW,imgH,cols,rows)),files=[],done=0;
   ordered.forEach(function(rect,i){
     tileCanvas(rect).toBlob(function(blob){
+      if(!blob){files[i]={name:String(i+1).padStart(2,'0')+'_r'+(rect.row+1)+'c'+(rect.col+1)+'.png',data:new Uint8Array(0)};if(++done===ordered.length){var a=document.createElement('a');a.href=URL.createObjectURL(buildZip(files));a.download='grid-'+cols+'x'+rows+'.zip';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}return;}
       blob.arrayBuffer().then(function(buf){
         files[i]={name:String(i+1).padStart(2,'0')+'_r'+(rect.row+1)+'c'+(rect.col+1)+'.png',data:new Uint8Array(buf)};
         if(++done===ordered.length){

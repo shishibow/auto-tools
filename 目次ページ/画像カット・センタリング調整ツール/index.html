@@ -163,7 +163,7 @@
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 
     .chip {
-      min-height: 44px;
+      min-height: 48px;
       padding: 6px 14px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -235,7 +235,7 @@
     }
 
     .mini-btn {
-      min-height: 44px;
+      min-height: 48px;
       padding: 6px 12px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -305,7 +305,7 @@
     .slider-head label { margin-bottom: 0; }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -572,7 +572,7 @@
           <input type="range" id="qualityRange" min="10" max="100" value="90">
         </div>
         <div class="num-grid" style="grid-template-columns:1fr 1fr">
-          <div class="num-box"><label for="outWidth">出力幅 px（空欄=元の幅）</label><input type="number" id="outWidth" min="1" step="1" placeholder="元の幅"></div>
+          <div class="num-box"><label for="outWidth">出力幅 px（空欄=元の幅）</label><input type="number" id="outWidth" min="1" max="8192" step="1" placeholder="元の幅"></div>
           <div class="num-box"><label>出力サイズ</label><p class="out-info" id="outSizeInfo" style="margin-top:10px">-</p></div>
         </div>
         <div class="preview-section" id="previewSection">
@@ -1004,6 +1004,7 @@
           if (y0 + h > srcC.height) { h = srcC.height - y0; w = h * aspect; x0 = p.x >= ax ? ax : ax - w; }
         }
         crop = { x: x0, y: y0, w: w, h: h };
+        if (aspect) normalizeCrop();
       } else if (drag.type === 'move') {
         var dx = p.x - drag.start.x, dy = p.y - drag.start.y;
         crop.x = clamp(drag.orig.x + dx, 0, srcC.width - drag.orig.w);
@@ -1209,7 +1210,7 @@
         if (cx > maxX) maxX = cx;
         if (cy < minY) minY = cy;
         if (cy > maxY) maxY = cy;
-        for (var n = 0; n < 8; n++) {
+        for (var n = 0; n < 9; n++) {
           var ox = (n % 3) - 1, oy = Math.floor(n / 3) - 1;
           if (ox === 0 && oy === 0) continue;
           var px = cx + ox, py = cy + oy;
@@ -1605,7 +1606,7 @@
       fctx.imageSmoothingEnabled = true;
       fctx.imageSmoothingQuality = 'high';
       fctx.drawImage(region, 0, 0, bw, bh, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      if (format !== 'image/png') {
+      if (format === 'image/jpeg') {
         var flat = document.createElement('canvas');
         flat.width = W; flat.height = H;
         var fx2 = flat.getContext('2d');
@@ -1715,7 +1716,8 @@
           if (!b) { i++; next(); return; }
           b.arrayBuffer().then(function (buf) {
             var num = (i + 1 < 10 ? '0' : '') + (i + 1);
-            files.push({ name: 'icon_' + num + '.' + ext, data: new Uint8Array(buf) });
+            var actualExt = b.type === 'image/jpeg' ? 'jpg' : (b.type === 'image/webp' ? 'webp' : 'png');
+            files.push({ name: 'icon_' + num + '.' + actualExt, data: new Uint8Array(buf) });
             i++;
             btn.textContent = '生成中… ' + i + '/' + batch.length;
             next();
@@ -1782,7 +1784,12 @@
       saveSettings();
       scheduleRender();
     });
-    $('outWidth').addEventListener('change', function () { if (hasImage) renderOutput(); });
+    $('outWidth').addEventListener('change', function () {
+      var v = parseInt($('outWidth').value, 10);
+      if (v > 8192) $('outWidth').value = 8192;
+      else if (v < 1) $('outWidth').value = '';
+      if (hasImage) renderOutput();
+    });
 
     var outTimer = null;
     function scheduleRender() {
@@ -1799,6 +1806,7 @@
     // ===== 出力レンダリング =====
     var lastTier = 'full';
     var pendingDownload = false;
+    var lastBlobExt = null;
 
     function renderOutput(tier) {
       if (!hasImage || crop.w < 1 || crop.h < 1) return;
@@ -1820,10 +1828,10 @@
       var fullW, fullH;
       if (outMode === 'center' && centerAspect !== 'fit') {
         fullW = outWInput > 0 ? outWInput : (centerAspect === 1 ? 512 : 800);
-        fullH = Math.round(fullW / centerAspect);
+        fullH = Math.max(1, Math.round(fullW / centerAspect));
       } else {
         fullW = outWInput > 0 ? outWInput : cw;
-        fullH = Math.round(fullW * ch / cw);
+        fullH = Math.max(1, Math.round(fullW * ch / cw));
       }
       var fs = preview ? Math.min(1, 640 / Math.max(fullW, fullH)) : 1;
       var W = Math.max(1, Math.round(fullW * fs)), H = Math.max(1, Math.round(fullH * fs));
@@ -1842,8 +1850,8 @@
       } else {
         fctx.drawImage(region, 0, 0, rw, rh, 0, 0, W, H);
       }
-      // JPEG / WebP は透過できないので白で塗りつぶす
-      if (format !== 'image/png') {
+      // JPEGは透過できないので白で塗りつぶす（WebPは透過を残す）
+      if (format === 'image/jpeg') {
         var flat = document.createElement('canvas');
         flat.width = W; flat.height = H;
         var fx2 = flat.getContext('2d');
@@ -1863,6 +1871,7 @@
       var quality = parseInt($('qualityRange').value, 10) / 100;
       final.toBlob(function (blob) {
         if (seq !== renderSeq || !blob) return;
+        lastBlobExt = blob.type === 'image/jpeg' ? 'jpg' : (blob.type === 'image/webp' ? 'webp' : 'png');
         if (downloadUrl) URL.revokeObjectURL(downloadUrl);
         downloadUrl = URL.createObjectURL(blob);
         var kb = Math.max(1, Math.round(blob.size / 1024));
@@ -1875,7 +1884,7 @@
 
     function doDownload() {
       if (!downloadUrl) return;
-      var ext = format === 'image/jpeg' ? 'jpg' : (format === 'image/webp' ? 'webp' : 'png');
+      var ext = lastBlobExt || (format === 'image/jpeg' ? 'jpg' : (format === 'image/webp' ? 'webp' : 'png'));
       var now = new Date();
       var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
       var name = 'image-cut_' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) +

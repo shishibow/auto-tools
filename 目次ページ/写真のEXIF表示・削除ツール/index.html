@@ -137,6 +137,7 @@ function parseExif(buf){
   var ifd0Off=base+t.getUint32(base+4,le);
   var ifd0=parseIFD(t,ifd0Off,base,le);
   var out={};
+  if(ifd0[0x0112])out.orientation=ifd0[0x0112];
   if(ifd0[0x010F])out.make=ifd0[0x010F];
   if(ifd0[0x0110])out.model=ifd0[0x0110];
   if(ifd0[0x0132])out.datetime=ifd0[0x0132];
@@ -188,11 +189,14 @@ fileInput.addEventListener('change',function(){
     currentBuf=e.target.result;
     thumb.src=URL.createObjectURL(f);thumb.style.display='block';
     fileMeta.textContent=f.name+'（'+(f.size/1024).toFixed(0)+' KB）';
-    var info=parseExif(currentBuf);
+    var info;
+    try{info=parseExif(currentBuf);}catch(err){info={error:'EXIFの形式が読み取れませんでした'};}
     resultArea.style.display='block';
     if(info.error){
       infoTable.innerHTML='<tr><th>結果</th><td>'+esc(info.error)+'</td></tr>';
-      gpsWarn.innerHTML='<div class="ok"><b>この写真にEXIFはありません。</b>位置情報などの心配なく共有できます。</div>';
+      gpsWarn.innerHTML=info.error.indexOf('見つかりません')>=0
+        ?'<div class="ok"><b>この写真にEXIFはありません。</b>位置情報などの心配なく共有できます。</div>'
+        :'<div class="warn"><b>EXIFを確認できませんでした。</b>位置情報が入っていないとは言い切れません。</div>';
       stripBtn.disabled=true;return;
     }
     stripBtn.disabled=false;
@@ -209,6 +213,7 @@ fileInput.addEventListener('change',function(){
     if(info.iso)rows.push(['感度',info.iso]);
     if(info.pixelSize)rows.push(['画像サイズ',info.pixelSize]);
     if(info.artist)rows.push(['作者',info.artist]);
+    if(info.orientation&&info.orientation!==1)rows.push(['向き情報','あり（削除すると写真の向きが変わる場合があります）']);
     if(info.gpsLat!==undefined)rows.push(['位置情報','緯度 '+info.gpsLat.toFixed(6)+' / 経度 '+info.gpsLon.toFixed(6)]);
     if(info.altitude)rows.push(['高度',info.altitude]);
     if(!rows.length)rows.push(['結果','EXIFはありますが、表示できる項目がありませんでした']);

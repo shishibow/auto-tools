@@ -127,7 +127,7 @@ function drawPreview(){
   var ch=cw/ratio;
   canvas.width=Math.round(cw*2);canvas.height=Math.round(ch*2);
   canvas.style.height=ch+'px';
-  var c=computeCrop(img.width,img.height,ratio,zoom,offX,offY);
+  var c=computeCrop(img.width,img.height,curW,curH,zoom,offX,offY);
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(img,c.sx,c.sy,c.sw,c.sh,0,0,canvas.width,canvas.height);
   outSize.textContent='出力サイズ：'+mm2px(curW)+' × '+mm2px(curH)+' px（'+curW+' × '+curH+' mm・300dpi）';
@@ -150,8 +150,9 @@ function pos(e){var r=canvas.getBoundingClientRect();var t=e.touches?e.touches[0
 canvas.addEventListener('pointerdown',function(e){if(!img)return;dragging=true;var p=pos(e);lastX=p.x;lastY=p.y;canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',function(e){
   if(!dragging||!img)return;var p=pos(e);
-  var scale=img.width/(canvas.width/2);
-  offX-=(p.x-lastX)*scale/2;offY-=(p.y-lastY)*scale/2;
+  var rect=canvas.getBoundingClientRect();
+  var cropNow=computeCrop(img.width,img.height,curW,curH,zoom,offX,offY);
+  offX-=(p.x-lastX)*(cropNow.sw/rect.width);offY-=(p.y-lastY)*(cropNow.sh/rect.height);
   lastX=p.x;lastY=p.y;drawPreview();});
 canvas.addEventListener('pointerup',function(){dragging=false;});
 canvas.addEventListener('pointercancel',function(){dragging=false;});
@@ -159,7 +160,7 @@ function renderPhoto(){
   var out=document.createElement('canvas');
   out.width=mm2px(curW);out.height=mm2px(curH);
   var octx=out.getContext('2d');octx.fillStyle='#fff';octx.fillRect(0,0,out.width,out.height);
-  var c=computeCrop(img.width,img.height,curW/curH,zoom,offX,offY);
+  var c=computeCrop(img.width,img.height,curW,curH,zoom,offX,offY);
   octx.drawImage(img,c.sx,c.sy,c.sw,c.sh,0,0,out.width,out.height);
   return out;
 }
@@ -171,7 +172,7 @@ sheetBtn.addEventListener('click',function(){
   var sheet=document.createElement('canvas');
   sheet.width=Math.round(89*MM2PX);sheet.height=Math.round(127*MM2PX);
   var sctx=sheet.getContext('2d');sctx.fillStyle='#fff';sctx.fillRect(0,0,sheet.width,sheet.height);
-  var gap=Math.round(3*MM2PX),mx=Math.round(8*MM2PX),my=Math.round(8*MM2PX);
+  var gap=Math.round(3*MM2PX),mx=Math.round((sheet.width-(photo.width*2+gap))/2),my=Math.round((sheet.height-(photo.height*2+gap))/2);
   var positions=[[mx,my],[mx+photo.width+gap,my],[mx,my+photo.height+gap],[mx+photo.width+gap,my+photo.height+gap]];
   sctx.strokeStyle='#cbd5e1';sctx.lineWidth=2;
   positions.forEach(function(p){sctx.drawImage(photo,p[0],p[1]);sctx.strokeRect(p[0],p[1],photo.width,photo.height);});

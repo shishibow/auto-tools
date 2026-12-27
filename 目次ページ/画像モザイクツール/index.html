@@ -233,7 +233,7 @@
     .slider-head label { margin-bottom: 0; }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -568,7 +568,8 @@
       var block = parseInt($('bRange').value, 10);
       var ps = preview ? Math.min(1, 640 / Math.max(origC.width, origC.height)) : 1;
       var dw = Math.max(1, Math.round(origC.width * ps)), dh = Math.max(1, Math.round(origC.height * ps));
-      var sw = Math.max(1, Math.round(dw / block)), sh = Math.max(1, Math.round(dh / block));
+      var blockPx = Math.max(1, Math.round(block * ps));
+      var sw = Math.max(1, Math.round(dw / blockPx)), sh = Math.max(1, Math.round(dh / blockPx));
       smallC.width = sw;
       smallC.height = sh;
       var sctx = smallC.getContext('2d');

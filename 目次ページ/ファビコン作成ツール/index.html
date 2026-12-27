@@ -223,7 +223,7 @@ function drawIcon(canvas){
   }else{
     ctx.fillStyle=$('bgColor').value;
     ctx.fillRect(0,0,size,size);
-    var text=($('letterInput').value||'あ').slice(0,2);
+    var text=Array.from($('letterInput').value||'あ').slice(0,2).join('');
     var fontSize=size*(+$('padRange').value)/100/(text.length>1?1.55:1);
     ctx.fillStyle=$('fgColor').value;
     ctx.font='900 '+fontSize+'px -apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';

@@ -123,7 +123,7 @@
     }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -154,6 +154,7 @@
 
     .chip {
       flex: 1;
+      min-height: 48px;
       padding: 6px 0;
       border: 1px solid var(--border);
       background: #f1f5f9;
@@ -285,6 +286,7 @@
         </div>
 
         <button type="button" class="btn-download" onclick="downloadImage()">調整した透過PNGを保存</button>
+        <p id="outSize" style="text-align:center;font-size:.85rem;color:#64748b;margin:8px 0 0;"></p>
       </div>
     </div>
           <div class="next-tools">
@@ -319,6 +321,7 @@
           canvasSize = Math.max(512, Math.min(maxDim, 1200));
 
           document.getElementById('editorPanel').style.display = 'block';
+          document.getElementById('outSize').textContent = '出力サイズ: ' + canvasSize + ' × ' + canvasSize + ' px';
           renderCanvas();
         };
         sourceImg.src = evt.target.result;

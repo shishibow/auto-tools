@@ -126,7 +126,7 @@
     }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -151,6 +151,7 @@
 
     .color-btn {
       flex: 1;
+      min-height: 48px;
       padding: 8px 4px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -279,6 +280,7 @@
             <canvas id="canvas"></canvas>
           </div>
           <button type="button" class="btn-download" onclick="downloadImage()">透過PNGをダウンロード</button>
+          <p id="outSize" style="text-align:center;font-size:.85rem;color:#64748b;margin:8px 0 0;"></p>
         </div>
       </div>
     </div>
@@ -348,10 +350,10 @@
       const maxSide = 1200;
       if (w > maxSide || h > maxSide) {
         if (w > h) {
-          h = Math.round((h * maxSide) / w);
+          h = Math.max(1, Math.round((h * maxSide) / w));
           w = maxSide;
         } else {
-          w = Math.round((w * maxSide) / h);
+          w = Math.max(1, Math.round((w * maxSide) / h));
           h = maxSide;
         }
       }
@@ -391,6 +393,7 @@
       }
 
       ctx.putImageData(frame, 0, 0);
+      document.getElementById('outSize').textContent = '出力サイズ: ' + w + ' × ' + h + ' px（長辺1200pxまで）';
     }
 
     function downloadImage() {

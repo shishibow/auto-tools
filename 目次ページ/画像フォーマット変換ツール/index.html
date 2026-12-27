@@ -68,10 +68,10 @@ button:disabled{opacity:.5;cursor:default}
 <button data-fmt="image/webp">WebP</button>
 </div>
 <div id="qWrap" style="display:none;margin-top:14px">
-<div class="row"><label style="margin:0">画質 <span id="qVal">90</span>%</label><button class="ghost" id="qReset" style="flex:0 0 auto;padding:6px 12px;min-height:36px">リセット</button></div>
+<div class="row"><label style="margin:0">画質 <span id="qVal">90</span>%</label><button class="ghost" id="qReset" style="flex:0 0 auto;padding:6px 12px;min-height:48px">リセット</button></div>
 <input type="range" id="quality" min="10" max="100" value="90">
 </div>
-<p class="hint" id="note">PNGは画質設定がありません。JPEG・WebPに変換するときは背景が白くなります（透過情報は残りません）。</p>
+<p class="hint" id="note">PNGは画質設定がありません。JPEGに変換するときは背景が白くなります（透過情報は残りません）。PNG・WebPは透過が残ります。</p>
 <button class="primary" id="dl" disabled style="width:100%;margin-top:14px">変換して保存する</button>
 <p class="hint" id="msg"></p>
 </div>
@@ -120,11 +120,13 @@ document.getElementById('dl').addEventListener('click',function(){
   if(!img) return;
   var c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
   var ctx=c.getContext('2d');
-  if(fmt!=='image/png'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);}
+  if(fmt==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);}
   ctx.drawImage(img,0,0);
   c.toBlob(function(blob){
     if(!blob){document.getElementById('msg').textContent='このブラウザではその形式に変換できませんでした。';return;}
-    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='converted.'+ext; a.click();
+    var actualExt=blob.type==='image/jpeg'?'jpg':(blob.type==='image/webp'?'webp':'png');
+    if(blob.type!==fmt)document.getElementById('msg').textContent='このブラウザではその形式に保存できないため、'+actualExt.toUpperCase()+'で保存しました。';
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='converted.'+actualExt; a.click();
   },fmt,fmt==='image/png'?undefined:q.value/100);
 });
 </script>

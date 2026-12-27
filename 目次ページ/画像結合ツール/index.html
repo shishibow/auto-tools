@@ -233,7 +233,7 @@
     .slider-head label { margin-bottom: 0; }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -517,13 +517,13 @@
         var h = Math.min(imgA.height, imgB.height) * scale;
         aH = h; aW = imgA.width * (h / imgA.height);
         bH = h; bW = imgB.width * (h / imgB.height);
-        W = Math.round(aW + gap + bW); H = Math.round(h);
+        W = Math.max(1, Math.round(aW + gap + bW)); H = Math.max(1, Math.round(h));
         bx = Math.round(aW + gap); by = 0;
       } else {
         var w = Math.min(imgA.width, imgB.width) * scale;
         aW = w; aH = imgA.height * (w / imgA.width);
         bW = w; bH = imgB.height * (w / imgB.width);
-        W = Math.round(w); H = Math.round(aH + gap + bH);
+        W = Math.max(1, Math.round(w)); H = Math.max(1, Math.round(aH + gap + bH));
         bx = 0; by = Math.round(aH + gap);
       }
       return { W: W, H: H, aW: aW, aH: aH, bW: bW, bH: bH, bx: bx, by: by };
