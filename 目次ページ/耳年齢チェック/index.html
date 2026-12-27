@@ -111,7 +111,7 @@ bar=document.getElementById('bar'),startBtn=document.getElementById('startBtn'),
 answerRow=document.getElementById('answerRow'),resultCard=document.getElementById('resultCard');
 function getCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
 var volRange=document.getElementById('volRange');
-volRange.addEventListener('input',function(){volume=+volRange.value/100;document.getElementById('volVal').textContent=volRange.value+'%';});
+volRange.addEventListener('input',function(){volume=+volRange.value/100;document.getElementById('volVal').textContent=volRange.value+'%';if(playing&&gain&&actx)gain.gain.setTargetAtTime(volume*0.4,actx.currentTime,0.03);});
 function playTone(freq){
   stopTone();
   var ctx=getCtx();

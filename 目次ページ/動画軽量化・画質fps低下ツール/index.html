@@ -266,7 +266,7 @@
           <div class="form-group">
             <label for="fpsSelect">フレームレート (fps)</label>
             <select id="fpsSelect">
-              <option value="original">元のfpsを維持</option>
+              <option value="original">元のfps相当 (30)</option>
               <option value="30" selected>30 fps (標準)</option>
               <option value="15">15 fps (軽め)</option>
               <option value="10">10 fps (最小限)</option>
@@ -303,6 +303,19 @@
     const compressBtn = document.getElementById('compressBtn');
 
     let compressedBlob = null;
+    let compressedExt = 'webm';
+    function seekVideo(t) {
+      return new Promise(r => {
+        if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) { r(); return; }
+        let done = false;
+        const finish = () => { if (!done) { done = true; video.removeEventListener('seeked', finish); r(); } };
+        video.addEventListener('seeked', finish);
+        video.currentTime = t;
+        setTimeout(finish, 2000);
+      });
+    }
+    function extFor(mime) { return mime && mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; }
+
 
     function loadVideo(e) {
       const file = e.target.files[0];
@@ -319,6 +332,10 @@
     }
 
     async function startCompression() {
+      if (typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) {
+        alert('このブラウザでは動画の軽量化に対応していません。別のブラウザでお試しください。');
+        return;
+      }
       compressBtn.disabled = true;
       downloadArea.style.display = 'none';
       statusBox.style.display = 'block';
@@ -338,6 +355,8 @@
         }
       }
 
+      targetW = Math.max(2, targetW - (targetW % 2));
+      targetH = Math.max(2, targetH - (targetH % 2));
       // オフスクリーンCanvasで解像度をリサイズしながらキャプチャ
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
@@ -360,6 +379,9 @@
       if (!MediaRecorder.isTypeSupported(options.mimeType)) {
         options = { mimeType: 'video/webm' };
       }
+      if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+        options = { mimeType: '' };
+      }
 
       const recorder = new MediaRecorder(stream, options);
       const chunks = [];
@@ -369,7 +391,8 @@
       };
 
       recorder.onstop = () => {
-        compressedBlob = new Blob(chunks, { type: 'video/webm' });
+        compressedExt = extFor(recorder.mimeType);
+        compressedBlob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         statusBox.style.display = 'none';
         downloadArea.style.display = 'block';
         compressBtn.disabled = false;
@@ -377,22 +400,21 @@
         video.currentTime = 0;
       };
 
-      video.currentTime = 0;
-      await new Promise(r => video.onseeked = r);
+      await seekVideo(0);
 
       recorder.start();
-      video.play();
+      video.play().catch(() => { if (recorder.state === 'recording') recorder.stop(); });
 
-      // 描画ループ
+      // 描画ループ（一時停止しても再開できるよう止めない）
       function drawFrame() {
-        if (video.ended || video.paused) return;
+        if (video.ended) return;
         ctx.drawImage(video, 0, 0, targetW, targetH);
         requestAnimationFrame(drawFrame);
       }
       drawFrame();
 
       video.onended = () => {
-        recorder.stop();
+        if (recorder.state === 'recording') recorder.stop();
       };
 
       // 万が一のタイムアウト対策（動画終了検知漏れ防止）
@@ -410,7 +432,7 @@
       if (!compressedBlob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(compressedBlob);
-      a.download = `compressed_${Date.now()}.webm`;
+      a.download = `compressed_${Date.now()}.${compressedExt}`;
       a.click();
     }
   </script>

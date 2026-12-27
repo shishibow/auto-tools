@@ -221,19 +221,29 @@
   <!-- admax -->
 
   <script>
+
     const WORK_TIME = 25 * 60;
     const BREAK_TIME = 5 * 60;
 
     let timeLeft = WORK_TIME;
+    let remainMs = WORK_TIME * 1000;
+    let endAt = 0;
     let isRunning = false;
     let isWork = true;
     let timerId = null;
     let completedCount = 0;
+    let audioCtx = null;
 
+    function primeAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
     // Web Audio API による終了アラームビープ音
     function playBeep() {
       try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        primeAudio();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -254,49 +264,60 @@
       document.title = `${str} - ${isWork ? '集中' : '休憩'} | ポモドーロタイマー`;
     }
 
+    function finishPhase() {
+      playBeep();
+      clearInterval(timerId);
+      timerId = null;
+      isRunning = false;
+      document.getElementById('startBtn').textContent = 'スタート';
+      if (isWork) {
+        completedCount++;
+        document.getElementById('completedSessions').textContent = completedCount;
+        isWork = false;
+        timeLeft = BREAK_TIME;
+        document.getElementById('modeBadge').textContent = '☕ 休憩タイム（5分）';
+        document.getElementById('modeBadge').className = 'mode-badge break';
+      } else {
+        isWork = true;
+        timeLeft = WORK_TIME;
+        document.getElementById('modeBadge').textContent = '🔥 集中タイム（25分）';
+        document.getElementById('modeBadge').className = 'mode-badge';
+      }
+      remainMs = timeLeft * 1000;
+      updateDisplay();
+    }
+
     function toggleTimer() {
       const btn = document.getElementById('startBtn');
+      primeAudio();
       if (isRunning) {
+        remainMs = Math.max(0, endAt - Date.now());
+        timeLeft = Math.ceil(remainMs / 1000);
         clearInterval(timerId);
+        timerId = null;
         isRunning = false;
         btn.textContent = '再開';
+        updateDisplay();
       } else {
         isRunning = true;
         btn.textContent = '一時停止';
+        endAt = Date.now() + remainMs;
         timerId = setInterval(() => {
-          if (timeLeft > 0) {
-            timeLeft--;
-            updateDisplay();
-          } else {
-            playBeep();
-            clearInterval(timerId);
-            isRunning = false;
-            btn.textContent = 'スタート';
-
-            if (isWork) {
-              completedCount++;
-              document.getElementById('completedSessions').textContent = completedCount;
-              isWork = false;
-              timeLeft = BREAK_TIME;
-              document.getElementById('modeBadge').textContent = '☕ 休憩タイム（5分）';
-              document.getElementById('modeBadge').className = 'mode-badge break';
-            } else {
-              isWork = true;
-              timeLeft = WORK_TIME;
-              document.getElementById('modeBadge').textContent = '🔥 集中タイム（25分）';
-              document.getElementById('modeBadge').className = 'mode-badge';
-            }
-            updateDisplay();
-          }
-        }, 1000);
+          const left = endAt - Date.now();
+          if (left <= 0) { finishPhase(); return; }
+          timeLeft = Math.ceil(left / 1000);
+          updateDisplay();
+        }, 250);
       }
     }
 
     function resetTimer() {
       clearInterval(timerId);
+      timerId = null;
       isRunning = false;
       isWork = true;
       timeLeft = WORK_TIME;
+      remainMs = WORK_TIME * 1000;
       document.getElementById('startBtn').textContent = 'スタート';
       document.getElementById('modeBadge').textContent = '🔥 集中タイム（25分）';
       document.getElementById('modeBadge').className = 'mode-badge';
@@ -304,6 +325,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', updateDisplay);
-  </script>
+
+</script>
 </body>
 </html>

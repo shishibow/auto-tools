@@ -242,7 +242,7 @@
     .btn-set {
       width: 100%;
       margin-top: 6px;
-      min-height: 40px;
+      min-height: 48px;
       padding: 6px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
@@ -416,6 +416,19 @@
 
     let videoFile = null;
     let exportBlob = null;
+    let exportExt = 'webm';
+    function seekVideo(t) {
+      return new Promise(r => {
+        if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) { r(); return; }
+        let done = false;
+        const finish = () => { if (!done) { done = true; video.removeEventListener('seeked', finish); r(); } };
+        video.addEventListener('seeked', finish);
+        video.currentTime = t;
+        setTimeout(finish, 2000);
+      });
+    }
+    function extFor(mime) { return mime && mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; }
+
 
     function fmtSize(bytes) {
       if (bytes === null || bytes === undefined) return '-';
@@ -426,9 +439,9 @@
 
     function updateClipInfo() {
       if (!video.duration || isNaN(video.duration)) { clipInfo.textContent = ''; return; }
-      const start = parseFloat(startInput.value) || 0;
+      const start = Math.max(0, Math.min(parseFloat(startInput.value) || 0, video.duration));
       let end = parseFloat(endInput.value) || 0;
-      if (end <= 0) end = video.duration;
+      if (end <= 0 || end > video.duration) end = video.duration;
       const len = Math.max(0, end - start);
       clipInfo.textContent = '選択範囲: ' + len.toFixed(1) + ' 秒（全体 ' + video.duration.toFixed(1) + ' 秒）';
     }
@@ -469,6 +482,10 @@
       if (end <= 0 || end > video.duration) end = video.duration;
       if (start >= end) {
         alert('終了秒数は開始秒数より大きく設定してください。');
+        return;
+      }
+      if (typeof MediaRecorder === 'undefined' || !document.createElement('canvas').captureStream) {
+        alert('このブラウザでは動画の書き出しに対応していません。別のブラウザでお試しください。');
         return;
       }
 
@@ -537,7 +554,8 @@
       };
 
       recorder.onstop = () => {
-        exportBlob = new Blob(chunks, { type: 'video/webm' });
+        exportExt = extFor(recorder.mimeType);
+        exportBlob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         statusBox.style.display = 'none';
         downloadArea.style.display = 'block';
         document.getElementById('resultInfo').textContent =
@@ -546,11 +564,10 @@
         exportBtn.disabled = false;
       };
 
-      video.currentTime = start;
-      await new Promise(r => { video.onseeked = r; });
+      await seekVideo(start);
 
       recorder.start();
-      video.play();
+      video.play().catch(finish);
 
       function drawFrame() {
         if (finished) return;
@@ -570,7 +587,7 @@
       if (!exportBlob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(exportBlob);
-      a.download = `video_edit_${Date.now()}.webm`;
+      a.download = `video_edit_${Date.now()}.${exportExt}`;
       a.click();
     }
   </script>

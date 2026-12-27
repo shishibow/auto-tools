@@ -120,10 +120,10 @@ avgDb=document.getElementById('avgDb'),elapsed=document.getElementById('elapsed'
 calSlider=document.getElementById('calSlider'),calVal=document.getElementById('calVal'),
 errMsg=document.getElementById('errMsg');
 var audioCtx=null,analyser=null,stream=null,rafId=null;
-var running=false,smoothDb=0,maxDbVal=0,sumDb=0,countDb=0,startTime=0;
+var running=false,starting=false,smoothDb=0,maxDbVal=0,sumDb=0,countDb=0,startTime=0;
 function fmtElapsed(ms){
-  var s=Math.floor(ms/1000);
-  return Math.floor(s/60)+'分'+(s%60)+'秒';
+  var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  return (h?h+'時間':'')+m+'分'+(s%60)+'秒';
 }
 function tick(){
   if(!running)return;
@@ -162,9 +162,10 @@ startBtn.addEventListener('click',function(){
     errMsg.textContent='このブラウザーはマイクの測定に対応していません。';
     return;
   }
+  if(starting)return;starting=true;
   errMsg.style.display='none';
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
-    stream=s;
+    starting=false;stream=s;
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     var src=audioCtx.createMediaStreamSource(stream);
     analyser=audioCtx.createAnalyser();
@@ -176,6 +177,7 @@ startBtn.addEventListener('click',function(){
     startBtn.classList.add('stop');
     tick();
   }).catch(function(){
+    starting=false;
     errMsg.style.display='block';
     errMsg.textContent='マイクの使用が許可されませんでした。ブラウザーの設定でマイクを許可してください。';
   });

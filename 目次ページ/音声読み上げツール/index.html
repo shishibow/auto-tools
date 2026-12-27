@@ -250,7 +250,7 @@
     input[type="range"] {
       width: 100%;
       accent-color: var(--primary);
-      min-height: 36px;
+      min-height: 48px;
     }
 
     .preview-section { text-align: center; margin-top: 16px; }
@@ -405,6 +405,7 @@
       if (!('speechSynthesis' in window)) return;
       voices = speechSynthesis.getVoices();
       var sel = $('voiceSelect');
+      var prev = sel.value;
       sel.innerHTML = '';
       var ja = voices.filter(function (v) { return v.lang && v.lang.indexOf('ja') === 0; });
       var list = ja.length ? ja : voices;
@@ -418,6 +419,8 @@
         var opt = document.createElement('option');
         opt.textContent = '（音声が見つかりません）';
         sel.appendChild(opt);
+      } else if (prev !== '' && sel.querySelector('option[value="' + prev + '"]')) {
+        sel.value = prev;
       }
     }
     if ('speechSynthesis' in window) {
@@ -447,6 +450,7 @@
       speechSynthesis.speak(u);
     });
     $('btnStop').addEventListener('click', function () {
+      if (!('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
       $('ttsMsg').textContent = '停止しました。';
     });

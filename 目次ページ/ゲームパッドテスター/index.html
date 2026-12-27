@@ -96,7 +96,7 @@ for(let i=0;i<17;i++){
   d.innerHTML="<b>"+NAMES[i]+"</b><div class='bar'><i></i></div><small>0.00</small>";
   btnBox.appendChild(d);
 }
-function pad(){ const ps=navigator.getGamepads?navigator.getGamepads():[]; return ps?ps[0]:null; }
+function pad(){ const ps=navigator.getGamepads?navigator.getGamepads():[]; if(!ps)return null; for(const p of ps){if(p)return p;} return null; }
 function loop(){
   const gp=pad();
   if(gp){
@@ -115,6 +115,10 @@ function loop(){
   } else {
     statusEl.textContent="未接続 — コントローラーが見つかりません"; statusEl.className="";
     nameEl.textContent="";
+    for(let i=0;i<17;i++){const el=document.getElementById("b"+i);el.classList.remove("pressed");el.querySelector("i").style.width="0%";el.querySelector("small").textContent="0.00";}
+    document.getElementById("dot0").style.left="61px";document.getElementById("dot0").style.top="61px";
+    document.getElementById("dot1").style.left="61px";document.getElementById("dot1").style.top="61px";
+    document.getElementById("ax0").textContent="0.00, 0.00";document.getElementById("ax1").textContent="0.00, 0.00";
   }
   requestAnimationFrame(loop);
 }
@@ -125,7 +129,7 @@ document.getElementById("vibe").addEventListener("click",async()=>{
   if(!gp){ msg.textContent="コントローラーが接続されていません"; return; }
   const act=gp.vibrationActuator;
   if(!act||!act.playEffect){ msg.textContent="このコントローラーは振動に対応していません"; return; }
-  try{ await act.playEffect({duration:300,strongMagnitude:0.7,weakMagnitude:0.7}); msg.textContent="振動しました"; }
+  try{ await act.playEffect('dual-rumble',{duration:300,strongMagnitude:0.7,weakMagnitude:0.7}); msg.textContent="振動しました"; }
   catch(e){ msg.textContent="振動できませんでした"; }
 });
 loop();

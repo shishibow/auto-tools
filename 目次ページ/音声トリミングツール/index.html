@@ -152,8 +152,11 @@ function ensureCtx(){
   return audioCtx;
 }
 function rangeVals(){
-  var s=parseFloat($('startRange').value),e=parseFloat($('endRange').value);
-  if(e<s+0.1)e=s+0.1;
+  var s=parseFloat($('startRange').value)||0,e=parseFloat($('endRange').value)||0;
+  var dur=audioBuffer?audioBuffer.duration:Math.max(s,e);
+  var minLen=Math.min(0.1,dur);
+  s=Math.max(0,Math.min(s,Math.max(0,dur-minLen)));
+  e=Math.max(s+minLen,Math.min(e,dur));
   return {start:s,end:e};
 }
 function drawWave(){
@@ -211,7 +214,11 @@ $('fileInput').addEventListener('change',function(){
 });
 $('silenceBtn').addEventListener('click',function(){
   if(!audioBuffer)return;
-  var trim=findSilenceTrim(audioBuffer.getChannelData(0),audioBuffer.sampleRate,0.01);
+  var trim=null;
+  for(var c=0;c<audioBuffer.numberOfChannels;c++){
+    var t=findSilenceTrim(audioBuffer.getChannelData(c),audioBuffer.sampleRate,0.01);
+    if(t){if(!trim)trim=t;else{trim.startSec=Math.min(trim.startSec,t.startSec);trim.endSec=Math.max(trim.endSec,t.endSec);}}
+  }
   if(!trim)return;
   $('startRange').value=Math.floor(trim.startSec*10)/10;
   $('endRange').value=Math.ceil(trim.endSec*10)/10;
@@ -228,12 +235,9 @@ $('playBtn').addEventListener('click',function(){
   var src=ctx.createBufferSource();src.buffer=audioBuffer;
   var gain=ctx.createGain(),now=ctx.currentTime,dur=r.end-r.start;
   var fi=parseFloat($('fadeInRange').value),fo=parseFloat($('fadeOutRange').value);
-  gain.gain.setValueAtTime(fi>0?0:1,now);
-  if(fi>0)gain.gain.linearRampToValueAtTime(1,now+Math.min(fi,dur));
-  if(fo>0&&dur>fo){
-    gain.gain.setValueAtTime(1,now+dur-fo);
-    gain.gain.linearRampToValueAtTime(0,now+dur);
-  }
+  var curve=new Float32Array(101);
+  for(var i=0;i<curve.length;i++)curve[i]=fadeFactor(dur*i/(curve.length-1),dur,fi,fo);
+  gain.gain.setValueCurveAtTime(curve,now,Math.max(dur,0.01));
   src.connect(gain);gain.connect(ctx.destination);
   src.start(now,r.start,dur);
   playingSrc=src;

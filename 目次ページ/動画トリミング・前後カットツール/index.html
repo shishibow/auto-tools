@@ -169,6 +169,7 @@
     }
 
     .btn-set {
+      min-height: 48px;
       margin-top: 4px;
       width: 100%;
       background: #f1f5f9;
@@ -343,6 +344,19 @@
 
     let videoFile = null;
     let trimmedBlob = null;
+    let trimmedExt = 'webm';
+    function seekVideo(t) {
+      return new Promise(r => {
+        if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) { r(); return; }
+        let done = false;
+        const finish = () => { if (!done) { done = true; video.removeEventListener('seeked', finish); r(); } };
+        video.addEventListener('seeked', finish);
+        video.currentTime = t;
+        setTimeout(finish, 2000);
+      });
+    }
+    function extFor(mime) { return mime && mime.indexOf('mp4') >= 0 ? 'mp4' : 'webm'; }
+
 
     function loadVideo(e) {
       const file = e.target.files[0];
@@ -356,7 +370,7 @@
         document.getElementById('editorArea').style.display = 'block';
         downloadArea.style.display = 'none';
         startInput.value = 0;
-        endInput.value = Math.min(10, Math.floor(video.duration));
+        endInput.value = Math.min(10, Math.floor(video.duration * 10) / 10);
         endInput.max = video.duration;
       };
     }
@@ -370,11 +384,16 @@
     }
 
     async function startTrimming() {
-      const start = parseFloat(startInput.value) || 0;
-      const end = parseFloat(endInput.value) || 0;
+      const dur = isFinite(video.duration) ? video.duration : 0;
+      const start = Math.max(0, Math.min(parseFloat(startInput.value) || 0, dur));
+      const end = Math.max(0, Math.min(parseFloat(endInput.value) || 0, dur));
 
       if (start >= end) {
         alert('終了秒数は開始秒数より大きく設定してください。');
+        return;
+      }
+      if (typeof MediaRecorder === 'undefined' || !(video.captureStream || video.mozCaptureStream)) {
+        alert('このブラウザでは動画の切り取りに対応していません。別のブラウザでお試しください。');
         return;
       }
 
@@ -398,26 +417,28 @@
       };
 
       recorder.onstop = () => {
-        trimmedBlob = new Blob(chunks, { type: 'video/webm' });
+        trimmedExt = extFor(recorder.mimeType);
+        trimmedBlob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         statusBox.style.display = 'none';
         downloadArea.style.display = 'block';
         cutBtn.disabled = false;
         video.pause();
       };
 
-      video.currentTime = start;
-      await new Promise(r => video.onseeked = r);
+      await seekVideo(start);
 
       recorder.start();
-      video.play();
+      const stopRec = () => { if (recorder.state === 'recording') recorder.stop(); };
+      video.play().catch(stopRec);
 
       const checkTime = () => {
         if (video.currentTime >= end || video.ended) {
           video.removeEventListener('timeupdate', checkTime);
-          recorder.stop();
+          clearInterval(guard);
+          stopRec();
         }
       };
-
+      const guard = setInterval(checkTime, 250);
       video.addEventListener('timeupdate', checkTime);
     }
 
@@ -425,7 +446,7 @@
       if (!trimmedBlob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(trimmedBlob);
-      a.download = `trimmed_${Date.now()}.webm`;
+      a.download = `trimmed_${Date.now()}.${trimmedExt}`;
       a.click();
     }
   </script>

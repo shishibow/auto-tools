@@ -101,9 +101,10 @@ th{color:var(--text-muted);font-weight:700}
 <script>
 function fmtTime(sec){
   if(!isFinite(sec)||sec<0)sec=0;
-  var m=Math.floor(sec/60),s=sec-m*60;
+  var tenths=Math.round(sec*10),m=Math.floor(tenths/600),s=(tenths-m*600)/10;
   return m+':'+(s<10?'0':'')+s.toFixed(1);
 }
+function escHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmtSize(bytes){
   if(bytes<1024)return bytes+' B';
   if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';
@@ -139,13 +140,16 @@ function seekTo(t){
 }
 function captureFrame(t){
   return new Promise(function(resolve){
-    function onSeeked(){
-      video.removeEventListener('seeked',onSeeked);
+    var done=false;
+    function draw(){
+      if(done)return;done=true;
+      video.removeEventListener('seeked',draw);
       var size=captureSize(video.videoWidth,video.videoHeight);
       var canvas=document.createElement('canvas');
       canvas.width=size.w;canvas.height=size.h;
       canvas.getContext('2d').drawImage(video,0,0,size.w,size.h);
       canvas.toBlob(function(blob){
+        if(!blob){resolve();return;}
         var url=URL.createObjectURL(blob);
         var box=document.createElement('div');
         box.className='thumb';
@@ -159,8 +163,11 @@ function captureFrame(t){
         resolve();
       },'image/png');
     }
-    video.addEventListener('seeked',onSeeked);
+    var target=Math.max(0,Math.min(video.duration-0.05,t));
+    if(video.readyState>=2&&Math.abs(video.currentTime-target)<0.001){draw();return;}
+    video.addEventListener('seeked',draw);
     seekTo(t);
+    setTimeout(draw,2000);
   });
 }
 fileInput.addEventListener('change',function(){loadFile(fileInput.files[0]);});
@@ -170,7 +177,7 @@ video.addEventListener('loadedmetadata',function(){
   durTime.textContent='/ '+fmtTime(video.duration);
   seekSlider.max=video.duration;
   infoTable.innerHTML=
-    '<tr><th>ファイル名</th><td>'+curFile.name+'</td></tr>'+
+    '<tr><th>ファイル名</th><td>'+escHtml(curFile.name)+'</td></tr>'+
     '<tr><th>サイズ</th><td>'+fmtSize(curFile.size)+'</td></tr>'+
     '<tr><th>長さ</th><td>'+fmtTime(video.duration)+'</td></tr>'+
     '<tr><th>解像度</th><td>'+video.videoWidth+' × '+video.videoHeight+'</td></tr>';

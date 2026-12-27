@@ -315,10 +315,10 @@
       const mi = String(now.getMinutes()).padStart(2, '0');
 
       document.getElementById('targetDate').value = `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
-      startCountdown();
+      startCountdown(false);
     });
 
-    function startCountdown() {
+    function startCountdown(scroll) {
       const name = document.getElementById('eventName').value.trim() || '目標イベント';
       const targetInput = document.getElementById('targetDate').value;
 
@@ -328,6 +328,10 @@
       }
 
       const targetTime = new Date(targetInput).getTime();
+      if (isNaN(targetTime)) {
+        alert('日時を選択してください。');
+        return;
+      }
       const display = document.getElementById('timer-display');
       document.getElementById('displayTitle').textContent = `「${name}」まであと`;
 
@@ -345,6 +349,8 @@
           document.getElementById('dMin').textContent = "00";
           document.getElementById('dSec').textContent = "00";
           document.getElementById('totalSecText').textContent = "🎉 イベント開始・達成しました！";
+          const shareText = encodeURIComponent(`「${name}」のイベント当日になりました！\n`);
+          document.getElementById('shareBtn').href = `https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(window.location.href)}`;
           clearInterval(timerInterval);
           return;
         }
@@ -369,7 +375,7 @@
 
       update();
       timerInterval = setInterval(update, 1000);
-      display.scrollIntoView({ behavior: 'smooth' });
+      if (scroll !== false) display.scrollIntoView({ behavior: 'smooth' });
     }
   </script>
 </body>

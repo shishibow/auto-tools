@@ -113,6 +113,11 @@ demoXOut=document.getElementById('demoXOut'),demoYOut=document.getElementById('d
 var offsetX=0,offsetY=0,curX=0,curY=0,sensorOn=false,demoOn=false,MAXTILT=30,RANGE_PX=104;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function render(){
+  if(!sensorOn&&!demoOn){
+    bubble.style.transform='translate(0px,0px)';
+    valX.textContent='—°';valY.textContent='—°';
+    return;
+  }
   var x=clamp(curX,-MAXTILT,MAXTILT),y=clamp(curY,-MAXTILT,MAXTILT);
   bubble.style.transform='translate('+(x/MAXTILT*RANGE_PX)+'px,'+(y/MAXTILT*RANGE_PX)+'px)';
   valX.textContent=(curX>=0?'+':'')+curX.toFixed(1)+'°';
@@ -128,9 +133,13 @@ function onTilt(gamma,beta){
 }
 function onOrientation(e){
   if(e.gamma==null||e.beta==null)return;
-  sensorOn=true;demoOn=false;demoPanel.classList.add('hidden');
-  statusText.textContent='センサーで計測中';
-  onTilt(e.gamma,e.beta);
+  sensorOn=true;if(demoOn)return;demoPanel.classList.add('hidden');
+  var angle=(window.screen&&screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+  var x=e.gamma,y=e.beta;
+  if(angle===90){x=e.beta;y=-e.gamma;}
+  else if(angle===-90||angle===270){x=-e.beta;y=e.gamma;}
+  else if(angle===180){x=-e.gamma;y=-e.beta;}
+  onTilt(x,y);
 }
 function enableSensor(){
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
@@ -147,14 +156,16 @@ function enableSensor(){
 }
 permBtn.addEventListener('click',enableSensor);
 zeroBtn.addEventListener('click',function(){
-  if(demoOn){demoX.value=0;demoY.value=0;curX=0;curY=0;render();return;}
+  if(demoOn){demoX.value=0;demoY.value=0;demoXOut.textContent='0°';demoYOut.textContent='0°';curX=0;curY=0;render();return;}
+  if(!sensorOn)return;
   offsetX+=curX;offsetY+=curY;curX=0;curY=0;render();
 });
 demoBtn.addEventListener('click',function(){
   demoOn=!demoOn;
   demoPanel.classList.toggle('hidden',!demoOn);
-  if(demoOn){statusText.textContent='デモ表示中（スライダーで傾きを変えられます）';curX=parseFloat(demoX.value);curY=parseFloat(demoY.value);render();}
-  else if(sensorOn){statusText.textContent='センサーで計測中';}
+  if(demoOn){curX=parseFloat(demoX.value);curY=parseFloat(demoY.value);render();statusText.textContent='デモ表示中（スライダーで傾きを変えられます）';statusText.className='status';}
+  else if(sensorOn){render();}
+  else{render();statusText.textContent='傾きセンサーを待っています…';statusText.className='status';}
 });
 demoX.addEventListener('input',function(){demoXOut.textContent=demoX.value+'°';if(demoOn){curX=parseFloat(demoX.value);render();}});
 demoY.addEventListener('input',function(){demoYOut.textContent=demoY.value+'°';if(demoOn){curY=parseFloat(demoY.value);render();}});

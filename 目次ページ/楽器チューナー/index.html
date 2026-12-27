@@ -131,7 +131,7 @@ var noteBig=document.getElementById('noteBig'),freqText=document.getElementById(
 needle=document.getElementById('needle'),centsText=document.getElementById('centsText'),
 statusText=document.getElementById('statusText'),
 startBtn=document.getElementById('startBtn'),stopBtn=document.getElementById('stopBtn');
-var audioCtx=null,analyser=null,stream=null,rafId=null,refOsc=null,refGain=null,refFreq=440;
+var audioCtx=null,analyser=null,stream=null,rafId=null,refOsc=null,refGain=null,refFreq=440,starting=false;
 function tick(){
   var buf=new Float32Array(analyser.fftSize);
   analyser.getFloatTimeDomainData(buf);
@@ -151,10 +151,12 @@ function tick(){
   rafId=requestAnimationFrame(tick);
 }
 startBtn.addEventListener('click',function(){
+  if(starting||stream)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     statusText.textContent='このブラウザーはマイクに対応していません';return;}
+  starting=true;
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}}).then(function(s){
-    stream=s;
+    starting=false;stream=s;
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     var src=audioCtx.createMediaStreamSource(stream);
     analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
@@ -163,10 +165,12 @@ startBtn.addEventListener('click',function(){
     statusText.textContent='マイク待機中…音を出してください';
     tick();
   }).catch(function(){
+    starting=false;
     statusText.textContent='マイクの使用が許可されませんでした。ブラウザーの設定を確認してください';
   });
 });
 stopBtn.addEventListener('click',function(){
+  if(refOsc){try{refOsc.stop();}catch(e){}refOsc=null;}
   if(rafId)cancelAnimationFrame(rafId);rafId=null;
   if(stream)stream.getTracks().forEach(function(t){t.stop();});
   stream=null;startBtn.disabled=false;stopBtn.disabled=true;
@@ -185,7 +189,8 @@ document.querySelectorAll('.ref-btn').forEach(function(b){
     refOsc=audioCtx.createOscillator();refGain=audioCtx.createGain();
     refOsc.type='sine';refOsc.frequency.value=refFreq;refGain.gain.value=0.15;
     refOsc.connect(refGain);refGain.connect(audioCtx.destination);refOsc.start();
-    setTimeout(function(){try{refOsc.stop();}catch(e){}},1500);
+    var thisOsc=refOsc;
+    setTimeout(function(){try{thisOsc.stop();}catch(e){}if(refOsc===thisOsc)refOsc=null;},1500);
   });
 });
 </script>

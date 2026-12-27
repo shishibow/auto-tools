@@ -96,7 +96,7 @@ button:disabled{opacity:.45;cursor:default}
 var recBtn=document.getElementById('recBtn'),statusEl=document.getElementById('status'),
 playBtn=document.getElementById('playBtn'),dlBtn=document.getElementById('dlBtn'),
 mixRange=document.getElementById('mixRange'),mixVal=document.getElementById('mixVal');
-var mediaRec=null,chunks=[],audioBuf=null,recording=false,voice='normal',mix=1,actx=null;
+var mediaRec=null,chunks=[],audioBuf=null,recording=false,voice='normal',mix=1,actx=null,recSeq=0,starting=false,playSrc=null;
 var MIX_LABEL=['弱め','ふつう','強め'];
 mixRange.addEventListener('input',function(){mix=+mixRange.value;mixVal.textContent=MIX_LABEL[mix];});
 document.getElementById('voiceGrid').addEventListener('click',function(e){
@@ -107,10 +107,12 @@ document.getElementById('voiceGrid').addEventListener('click',function(e){
 function getCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx;}
 recBtn.addEventListener('click',function(){
   if(recording){stopRec();return;}
+  if(starting)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     statusEl.textContent='このブラウザではマイク録音が使えません';return;
   }
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  starting=true;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){starting=false;
     chunks=[];mediaRec=new MediaRecorder(stream);recording=true;
     recBtn.textContent='■ 停止する';recBtn.classList.add('recording');
     statusEl.textContent='録音中… 話してください';
@@ -126,8 +128,9 @@ recBtn.addEventListener('click',function(){
       });
     };
     mediaRec.start();
-    setTimeout(function(){if(recording)stopRec();},10000);
-  }).catch(function(){statusEl.textContent='マイクの許可が必要です';});
+    var seq=++recSeq;
+    setTimeout(function(){if(recording&&seq===recSeq)stopRec();},10000);
+  }).catch(function(){starting=false;statusEl.textContent='マイクの許可が必要です';});
 });
 function stopRec(){if(mediaRec&&recording){mediaRec.stop();}recording=false;recBtn.textContent='🎙️ 録音する（最大10秒）';recBtn.classList.remove('recording');}
 function rateFor(v,m){
@@ -138,13 +141,14 @@ function rateFor(v,m){
 }
 function renderBuf(){
   var ctx=getCtx(),rate=rateFor(voice,mix);
-  var len=Math.ceil(audioBuf.length/rate)+ctx.sampleRate;
+  var len=Math.ceil(audioBuf.length/rate)+(voice==='echo'?ctx.sampleRate:0);
   var off=new OfflineAudioContext(1,len,ctx.sampleRate);
   var src=off.createBufferSource();src.buffer=audioBuf;src.playbackRate.value=rate;
   var out=off.createGain();out.gain.value=1;src.connect(out);
   if(voice==='robot'){
     var sh=off.createWaveShaper(),curve=new Float32Array(256);
-    for(var i=0;i<256;i++){var x=i/128-1;curve[i]=x>0?1:-1;}
+    var k=mix===0?0.5:mix===1?0.8:1;
+    for(var i=0;i<256;i++){var x=i/128-1;curve[i]=(1-k)*x+k*(x>0?1:-1);}
     sh.curve=curve;src.disconnect();src.connect(sh);sh.connect(out);
   }
   if(voice==='echo'){
@@ -158,8 +162,10 @@ function renderBuf(){
 playBtn.addEventListener('click',function(){
   if(!audioBuf)return;statusEl.textContent='再生中…';
   renderBuf().then(function(buf){
-    var ctx=getCtx(),s=ctx.createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start(0);
-    s.onended=function(){statusEl.textContent='再生が終わりました';};
+    var ctx=getCtx();if(ctx.state==='suspended')ctx.resume();
+    if(playSrc){try{playSrc.stop();}catch(e){}}
+    var s=ctx.createBufferSource();playSrc=s;s.buffer=buf;s.connect(ctx.destination);s.start(0);
+    s.onended=function(){if(playSrc===s){playSrc=null;statusEl.textContent='再生が終わりました';}};
   });
 });
 dlBtn.addEventListener('click',function(){

@@ -146,6 +146,7 @@ function renderCal(){
   refMmLabel.textContent=refMm;
   calInfo.textContent='1mm あたり '+pxPerMm(px,refMm).toFixed(2)+'px で表示しています';
   paintFill(calRange);
+  if(typeof drawLine==='function'&&typeof updateLen==='function'){drawLine();updateLen();}
 }
 document.getElementById('refChips').addEventListener('click',function(e){
   var b=e.target.closest('.chip'); if(!b)return;
@@ -226,7 +227,7 @@ document.getElementById('clearBtn').addEventListener('click',function(){
   hint.style.display='flex';
   drawLine();
 });
-window.addEventListener('resize',sizeCanvas);
+window.addEventListener('resize',function(){sizeCanvas();updateLen();});
 renderCal();
 sizeCanvas();
 </script>

@@ -135,7 +135,7 @@ var TYPE_JA={white:'ホワイト',pink:'ピンク',brown:'ブラウン'};
 function setChips(rowId,attr,val){document.querySelectorAll('#'+rowId+' .chip').forEach(function(c){c.classList.toggle('on',c.dataset[attr]===String(val));});}
 $('typeRow').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;type=b.dataset.type;setChips('typeRow','type',type);$('typeVal').textContent=TYPE_JA[type];if(playing)startSource();});
 $('timerRow').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;timerMin=+b.dataset.min;setChips('timerRow','min',timerMin);if(playing)armTimer();else updateTimerLabel();});
-$('volRange').addEventListener('input',function(){$('volVal').textContent=$('volRange').value+'%';if(gain&&playing)gain.gain.value=baseGain();});
+$('volRange').addEventListener('input',function(){$('volVal').textContent=$('volRange').value+'%';if(gain&&playing)gain.gain.value=baseGain()*(endAt?fadeGainAt((endAt-Date.now())/1000,timerMin*60):1);});
 function baseGain(){return ($('volRange').value/100)*0.5;}
 function startSource(){
   if(src){try{src.stop();}catch(e){}src.disconnect();}
