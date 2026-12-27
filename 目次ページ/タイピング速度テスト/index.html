@@ -93,7 +93,7 @@ button{flex:1;min-height:52px;border:none;border-radius:12px;font-size:1.05rem;f
 <div class="rank" id="rankText"></div>
 <p class="hint" id="resultDetail"></p>
 </div>
-<div class="card"><p class="hint">日本語の文章をそのまま打ってください。変換は不要で、ひらがなのまま入力してOKです。間違えた文字はそのまま進めますが、正確さに反映されます。</p></div>
+<div class="card"><p class="hint">日本語の文章を表示どおりに打ってください。漢字は変換して入力してください。間違えた文字はそのまま進めますが、正確さに反映されます。</p></div>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../反射神経テスト/"><span class="nt-icon">⚡</span><span><span class="nt-name">反射神経テスト</span><span class="nt-desc">反応速度をミリ秒で測定</span></span><span class="nt-arrow">›</span></a>
@@ -125,8 +125,9 @@ sentenceEl=document.getElementById('sentence'),input=document.getElementById('ty
 startBtn=document.getElementById('startBtn'),resultCard=document.getElementById('resultCard');
 var limit=60,remain=60,timer=null,started=false,target='',pos=0,typed=0,correct=0,startTime=0;
 timeRange.addEventListener('input',function(){
+  if(started){timeRange.value=limit;return;}
   limit=+timeRange.value;timeVal.textContent=limit+'秒';
-  if(!started){remain=limit;timeLeft.textContent=limit;bar.style.width='100%';}
+  remain=limit;timeLeft.textContent=limit;bar.style.width='100%';
 });
 function pickSentence(){
   var s=SENTENCES[Math.floor(Math.random()*SENTENCES.length)];
@@ -184,16 +185,17 @@ document.getElementById('resetBtn').addEventListener('click',function(){
   document.getElementById('statCpm').textContent='0';
   resultCard.style.display='none';startBtn.textContent='スタート';
 });
-input.addEventListener('input',function(){
-  if(!started)return;
+input.addEventListener('input',function(e){
+  if(!started||e.isComposing)return;
   var v=input.value;
   if(!v.length)return;
-  var ch=v[v.length-1];
-  typed++;
-  if(pos<target.length&&ch===target[pos])correct++;
-  pos++;
-  if(pos>=target.length){pickSentence();input.value='';return;}
   input.value='';
+  for(var i=0;i<v.length;i++){
+    typed++;
+    if(pos<target.length&&v[i]===target[pos])correct++;
+    pos++;
+    if(pos>=target.length)pickSentence();
+  }
   renderSentence();updateStats();
 });
 </script>

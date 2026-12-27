@@ -98,7 +98,7 @@ table.grid td.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 function parseCSV(text){
   var rows=[],row=[],cur='',inQ=false,i,c;
-  text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  text=String(text).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
   for(i=0;i<text.length;i++){
     c=text[i];
     if(inQ){
@@ -115,7 +115,7 @@ function parseCSV(text){
   return rows.filter(function(r){return !(r.length===1&&r[0]==='');});
 }
 function isNumericCell(s){
-  return s!==''&&!/^\s$/.test(s)&&!isNaN(Number(s.replace(/,/g,'')));
+  return /^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(String(s).trim());
 }
 function compareCells(a,b){
   var an=isNumericCell(a),bn=isNumericCell(b);
@@ -124,6 +124,7 @@ function compareCells(a,b){
 }
 function csvEscape(v){
   v=String(v);
+  if(/^[=+\-@\t\r]/.test(v)&&!isNumericCell(v))v="'"+v;
   if(/[",\n]/.test(v))return '"'+v.replace(/"/g,'""')+'"';
   return v;
 }
@@ -136,6 +137,7 @@ grid=document.getElementById('grid'),dlRow=document.getElementById('dlRow'),
 dlBtn=document.getElementById('dlBtn'),errMsg=document.getElementById('errMsg');
 var allRows=[],header=[],bodyRows=[],viewRows=[],sortCol=-1,sortDir=1;
 function applyView(){
+  if(!header.length)return;
   var q=filterInput.value.trim();
   viewRows=bodyRows.filter(function(r){
     if(!q)return true;
@@ -215,7 +217,7 @@ dropZone.addEventListener('drop',function(e){
   rd.readAsText(f);
 });
 filterInput.addEventListener('input',applyView);
-headerCheck.addEventListener('change',show);
+headerCheck.addEventListener('change',function(){if(csvInput.value.trim())show();});
 grid.addEventListener('click',function(e){
   var th=e.target.closest('th');
   if(!th)return;

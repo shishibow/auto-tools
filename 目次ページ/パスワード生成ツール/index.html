@@ -123,7 +123,7 @@
     }
 
     .reset-btn {
-      min-height: 36px;
+      min-height: 48px;
       padding: 4px 12px;
       border: 1.5px solid var(--border);
       border-radius: 999px;
@@ -244,13 +244,13 @@
 
       <div class="checkbox-grid">
         <label class="checkbox-label">
-          <input type="checkbox" id="chkUpper" checked onchange="generatePass()"> 英大文字 (A-Z)
+          <input type="checkbox" id="chkUpper" checked onchange="generatePass()"> 英大文字 (A-Z、I・O除く)
         </label>
         <label class="checkbox-label">
-          <input type="checkbox" id="chkLower" checked onchange="generatePass()"> 英小文字 (a-z)
+          <input type="checkbox" id="chkLower" checked onchange="generatePass()"> 英小文字 (a-z、l・o除く)
         </label>
         <label class="checkbox-label">
-          <input type="checkbox" id="chkNumbers" checked onchange="generatePass()"> 数字 (0-9)
+          <input type="checkbox" id="chkNumbers" checked onchange="generatePass()"> 数字 (2-9)
         </label>
         <label class="checkbox-label">
           <input type="checkbox" id="chkSymbols" checked onchange="generatePass()"> 記号 (!@#$%...)
@@ -299,25 +299,33 @@
       const useNums = document.getElementById('chkNumbers').checked;
       const useSyms = document.getElementById('chkSymbols').checked;
 
-      let pool = '';
-      if (useUpper) pool += CHAR_SETS.upper;
-      if (useLower) pool += CHAR_SETS.lower;
-      if (useNums) pool += CHAR_SETS.numbers;
-      if (useSyms) pool += CHAR_SETS.symbols;
+      const sets = [];
+      if (useUpper) sets.push(CHAR_SETS.upper);
+      if (useLower) sets.push(CHAR_SETS.lower);
+      if (useNums) sets.push(CHAR_SETS.numbers);
+      if (useSyms) sets.push(CHAR_SETS.symbols);
+      const pool = sets.join('');
 
       if (!pool) {
         document.getElementById('passDisplay').textContent = '文字種を選んでください';
         return;
       }
 
-      // 暗号学的に安全な乱数生成 (crypto.getRandomValues)
-      const randomVals = new Uint32Array(len);
-      crypto.getRandomValues(randomVals);
-
-      let pass = '';
-      for (let i = 0; i < len; i++) {
-        pass += pool[randomVals[i] % pool.length];
+      // 暗号学的に安全な乱数生成 (crypto.getRandomValues、剰余の偏りなし)
+      const randInt = (max) => {
+        const limit = Math.floor(4294967296 / max) * max;
+        const buf = new Uint32Array(1);
+        let v;
+        do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+        return v % max;
+      };
+      const chars = sets.map(s => s[randInt(s.length)]);
+      while (chars.length < len) chars.push(pool[randInt(pool.length)]);
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = randInt(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
       }
+      const pass = chars.slice(0, len).join('');
 
       document.getElementById('passDisplay').textContent = pass;
       document.getElementById('copyBtn').textContent = 'コピー';
@@ -328,6 +336,7 @@
       const text = document.getElementById('passDisplay').textContent;
       if (!text || text.includes('文字種を選んでください')) return;
 
+      if (!navigator.clipboard) return;
       navigator.clipboard.writeText(text).then(() => {
         const btn = document.getElementById('copyBtn');
         btn.textContent = '完了！';
@@ -336,7 +345,7 @@
           btn.textContent = 'コピー';
           btn.style.background = 'var(--primary)';
         }, 1500);
-      });
+      }).catch(() => {});
     }
 
     window.addEventListener('DOMContentLoaded', generatePass);

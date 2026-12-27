@@ -236,8 +236,8 @@ function drawGraph(log){
 function renderList(log){
   if(!log.length){logList.innerHTML='<div class="empty">まだ記録がありません</div>';return;}
   var html='';
-  log.slice(-10).reverse().forEach(function(d,i,arr){
-    var prev=arr[i+1];
+  log.slice(-10).reverse().forEach(function(d){
+    var prev=log[log.indexOf(d)-1];
     var diff=prev?fmtSigned(d.w-prev.w)+'kg':'—';
     html+='<div class="log-row"><span class="lr-d">'+d.date+'</span><span class="lr-w">'+d.w.toFixed(1)+'kg</span><span class="lr-diff">'+diff+'</span></div>';
   });
@@ -255,7 +255,7 @@ document.getElementById('saveBtn').addEventListener('click',function(){
   render();
 });
 document.getElementById('delBtn').addEventListener('click',function(){
-  var log=loadLog();
+  var log=loadLog().slice().sort(function(a,b){return a.date<b.date?-1:1;});
   log.pop();
   saveLog(log);
   render();

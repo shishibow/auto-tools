@@ -196,8 +196,8 @@ function typeClass(type) {
 }
 function postUrl(t) {
   return screenName
-    ? "https://x.com/" + screenName + "/status/" + t.id
-    : "https://x.com/i/status/" + t.id;
+    ? "https://x.com/" + encodeURIComponent(screenName) + "/status/" + encodeURIComponent(t.id)
+    : "https://x.com/i/status/" + encodeURIComponent(t.id);
 }
 
 function applyFilters() {
@@ -216,8 +216,9 @@ function applyFilters() {
     if (t.type === "repost" && !wantRepost) return false;
     if (mediaOnly && !t.hasMedia) return false;
     if (kw && t.text.toLowerCase().indexOf(kw) < 0) return false;
-    if (fromDate && t.date && t.date < fromDate) return false;
-    if (toDate && t.date && t.date > toDate) return false;
+    if ((fromDate || toDate) && (!t.date || isNaN(t.date.getTime()))) return false;
+    if (fromDate && t.date < fromDate) return false;
+    if (toDate && t.date > toDate) return false;
     return true;
   });
   filtered.sort((a, b) => (b.date || 0) - (a.date || 0));
@@ -255,7 +256,9 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function csvCell(s) {
-  return '"' + String(s).replace(/"/g, '""') + '"';
+  s = String(s);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
 }
 function download(filename, text, mime) {
   const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });

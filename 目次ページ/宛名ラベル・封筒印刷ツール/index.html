@@ -61,7 +61,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .env-cell .sender{position:absolute;left:16mm;bottom:14mm;font-size:.9rem;color:#334155;white-space:pre-line}
 @media print{
   body{background:#fff;padding:0}
-  .site-nav,header,.no-print,.site-foot{display:none!important}
+  .site-nav,header,.no-print,.next-tools,.site-foot{display:none!important}
   .container{max-width:none;padding:0}
   .card{border:none;padding:0;margin:0}
   .sheet-wrap{border:none;padding:0;overflow:visible;background:#fff}
@@ -130,7 +130,9 @@ function parseAddresses(text){
     var lines=block.split('\n').map(function(s){return s.trim();}).filter(Boolean);
     if(!lines.length)return null;
     var zip='';
-    if(/^[〒\d]/.test(lines[0])&&/\d{3}-?\d{4}/.test(lines[0])){
+    var zm=lines[0].match(/^(〒?\d{3}-?\d{4})[\s　]+(.+)$/);
+    if(zm){zip=zm[1];lines[0]=zm[2];if(zip.charAt(0)!=='〒')zip='〒'+zip;}
+    else if(/^[〒\d]/.test(lines[0])&&/\d{3}-?\d{4}/.test(lines[0])){
       zip=lines.shift();
       if(zip.charAt(0)!=='〒')zip='〒'+zip;
     }

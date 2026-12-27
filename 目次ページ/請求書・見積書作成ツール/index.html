@@ -61,7 +61,7 @@ button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight
 .doc .doc-note{white-space:pre-line;margin-top:18px;color:#334155}
 @media print{
   body{background:#fff;padding:0}
-  .site-nav,header,.no-print,.site-foot{display:none!important}
+  .site-nav,header,.no-print,.next-tools,.site-foot{display:none!important}
   .container{max-width:none;padding:0}
   .card{border:none;padding:0;margin:0}
   .doc{border:none;border-radius:0;padding:10mm}
@@ -106,7 +106,7 @@ button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight
 <span class="field-label">明細</span>
 <div id="items"></div>
 <button type="button" class="btn-ghost" id="addItem" style="margin-top:0">＋ 明細を追加</button>
-<label class="check-row"><input type="checkbox" id="withholding">源泉徴収（10.21%）を差し引く</label>
+<label class="check-row"><input type="checkbox" id="withholding">源泉徴収を差し引く（100万円以下10.21%・超える部分20.42%）</label>
 <span class="field-label">振込先・備考</span>
 <textarea id="note" placeholder="例）○○銀行 ○○支店 普通 1234567 ヤマダ タロウ"></textarea>
 <button type="button" class="btn-ghost" id="saveBtn">発行者情報と振込先をこの端末に保存</button>
@@ -144,7 +144,7 @@ function calcInvoice(items,withholding){
     var tax=Math.floor(byRate[r]*Number(r)/100);
     taxByRate[r]=tax;taxTotal+=tax;
   });
-  var wh=withholding?Math.floor(subtotal*0.1021):0;
+  var wh=withholding?Math.floor(Math.min(subtotal,1000000)*0.1021+Math.max(0,subtotal-1000000)*0.2042):0;
   return {subtotal:subtotal,byRate:byRate,taxByRate:taxByRate,taxTotal:taxTotal,
           withholding:wh,total:subtotal+taxTotal-wh};
 }
@@ -173,8 +173,8 @@ function readItems(){
   var out=[];
   document.querySelectorAll('.item-row').forEach(function(row){
     out.push({name:row.querySelector('.it-name').value,
-      qty:parseFloat(row.querySelector('.it-qty').value)||0,
-      price:parseFloat(row.querySelector('.it-price').value)||0,
+      qty:Math.max(0,parseFloat(row.querySelector('.it-qty').value)||0),
+      price:Math.max(0,parseFloat(row.querySelector('.it-price').value)||0),
       rate:Number(row.querySelector('.it-rate').value)});
   });
   return out;
@@ -205,7 +205,7 @@ function update(){
     ($('regNo').value?'\n登録番号：'+esc($('regNo').value):'')+'</div>'+
     '<table><tr><th>品名・内容</th><th class="num">数量</th><th class="num">単価（税抜）</th><th class="num">税率</th><th class="num">金額</th></tr>'+rows+'</table>'+
     '<div class="totals"><div><span>小計（税抜）</span><span>'+yen(calc.subtotal)+'</span></div>'+taxLines+
-    (calc.withholding?'<div><span>源泉徴収額（10.21%）</span><span>−'+yen(calc.withholding)+'</span></div>':'')+
+    (calc.withholding?'<div><span>源泉徴収額</span><span>−'+yen(calc.withholding)+'</span></div>':'')+
     '<div class="grand"><span>'+(docType==='請求書'?'ご請求金額':'お見積り金額')+'</span><span>'+yen(calc.total)+'</span></div></div>'+
     ($('note').value?'<div class="doc-note">'+esc($('note').value)+'</div>':'');
 }

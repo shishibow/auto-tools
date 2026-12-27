@@ -242,10 +242,10 @@
     const history = [];
 
     function generateRandom() {
-      const min = parseInt(document.getElementById('minVal').value);
-      const max = parseInt(document.getElementById('maxVal').value);
+      const min = Number(document.getElementById('minVal').value);
+      const max = Number(document.getElementById('maxVal').value);
 
-      if (isNaN(min) || isNaN(max) || min > max) {
+      if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max || !Number.isSafeInteger(max - min + 1)) {
         alert('正しい最小値と最大値を入力してください。');
         return;
       }

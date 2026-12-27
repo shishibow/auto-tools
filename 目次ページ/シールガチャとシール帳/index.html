@@ -53,7 +53,7 @@
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
   .tab {
-    flex: 1; min-height: 44px; border: none; background: transparent;
+    flex: 1; min-height: 48px; border: none; background: transparent;
     border-radius: 999px; font-size: .95rem; font-weight: 700; color: var(--pink-t);
     cursor: pointer; font-family: inherit; padding: 0 4px;
   }
@@ -120,7 +120,7 @@
   .rates .set-btns { display: flex; gap: 6px; flex: 0 0 auto; flex-wrap: wrap; }
   .fx-btn {
     flex: 0 0 auto; border: 1.5px solid var(--line2); background: #fbf8fd; color: #7a6a88;
-    border-radius: 999px; font-size: .74rem; font-weight: 800; padding: 6px 11px; min-height: 40px;
+    border-radius: 999px; font-size: .74rem; font-weight: 800; padding: 6px 11px; min-height: 48px;
   }
   .fx-btn:active { background: #f3e9f5; }
 
@@ -133,7 +133,7 @@
   .use-row .ulabel { font-weight: 800; font-size: .95rem; }
   .use-row .unote { font-size: .74rem; color: var(--mut); }
   .use-row .ubtn {
-    flex: 0 0 auto; min-height: 44px; border: none; border-radius: 999px; padding: 0 14px;
+    flex: 0 0 auto; min-height: 48px; border: none; border-radius: 999px; padding: 0 14px;
     background: #ffb03a; color: #fff; font-weight: 800; font-size: .88rem; box-shadow: 0 3px 0 #d98a12;
   }
   .use-row .ubtn:disabled { background: #d9d2de; box-shadow: none; color: var(--mut); }
@@ -285,7 +285,7 @@
     background: #000; color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
   }
   .copy-btn {
-    width: 100%; min-height: 44px; margin-top: 8px; border: 2px solid #a8ccfa; border-radius: 999px;
+    width: 100%; min-height: 48px; margin-top: 8px; border: 2px solid #a8ccfa; border-radius: 999px;
     background: #fff; color: #2f6fd0; font-size: .92rem; font-weight: 800;
   }
   .share-text-box { margin-top: 10px; }
@@ -299,7 +299,7 @@
 
   /* 履歴 */
   .hist-box { margin-top: 16px; background: #fff; border: 1.5px solid var(--line2); border-radius: var(--rad); padding: 10px 14px; box-shadow: var(--sh); }
-  .hist-box summary { font-weight: 800; cursor: pointer; min-height: 32px; padding-top: 4px; }
+  .hist-box summary { font-weight: 800; cursor: pointer; min-height: 48px; padding-top: 10px; }
   .hist-box ul { list-style: none; margin-top: 6px; }
   .hist-box li { font-size: .82rem; padding: 5px 0; border-top: 1px solid #f6ecf4; color: #5a4a66; }
   .hist-box li:first-child { border-top: none; }
@@ -318,11 +318,11 @@
   .z-rates .zr b { color: var(--ink); }
   .z-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .z-controls input[type="search"] {
-    flex: 1 1 130px; min-height: 44px; border: 1.5px solid var(--line2); border-radius: 999px;
+    flex: 1 1 130px; min-height: 48px; border: 1.5px solid var(--line2); border-radius: 999px;
     padding: 0 14px; font-size: .92rem; font-family: inherit; background: #fff;
   }
   .z-controls select {
-    min-height: 44px; border: 1.5px solid var(--line2); border-radius: 999px; padding: 0 10px;
+    min-height: 48px; border: 1.5px solid var(--line2); border-radius: 999px; padding: 0 10px;
     font-size: .88rem; font-family: inherit; background: #fff; font-weight: 700; color: #7a6a88;
   }
   .chiprow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -1389,7 +1389,7 @@ renderHist();
 function renderHist() {
 var ul = $('histList');
 ul.innerHTML = state.hist.length
-? state.hist.map(function (h) { return '<li>' + esc(h.t) + '　' + esc(h.label) + '（' + h.n + '枚）― 最高・新規' + h.nw + '枚</li>';}).join('')
+? state.hist.map(function (h) { return '<li>' + esc(h.t) + '　' + esc(h.label) + '（' + h.n + '枚）― 最高 ' + esc(h.best || '') + '・新規' + h.nw + '枚</li>';}).join('')
 : '<li>まだ履歴がありません</li>';
 }
 
@@ -1513,7 +1513,7 @@ if (!state.ten) {
 items.push({ key: 'ten', label: '10連を解放', note: '一度解放すれば、ずっと無料で10連が引けます', cost: TEN_COST, action: function () { state.ten = true;}});
 }
 items.push({ key: 'new', label: '新顔確定', note: 'まだ持っていないシールが必ず出ます（あと ' + poolUnowned().length + ' 種）', cost: NEW_COST, disabled:!poolUnowned().length, action: function () { doPaid('新顔確定', 1, { type: 'new'}, 'new');}});
-items.push({ key: 'new10', label: '新顔確定10連', note: '未所持のシールが10枚（全部別のシール）', cost: NEW_COST * 10, disabled:!poolUnowned().length, action: function () { doPaid('新顔確定10連', 10, { type: 'new'}, 'new');}});
+items.push({ key: 'new10', label: '新顔確定10連', note: '未所持のシールが10枚（全部別のシール）', cost: NEW_COST * 10, disabled: poolUnowned().length < 10, disabledLabel: poolUnowned().length ? '未所持あと' + (10 - poolUnowned().length) + '種' : 'コンプリート', action: function () { doPaid('新顔確定10連', 10, { type: 'new'}, 'new');}});
 RARE_MENU.forEach(function (rm) {
 items.push({ key: 'rare-' + rm.key, label: rm.label, note: rm.min + ' 以上のシールが必ず出ます', cost: rm.cost, action: function () { doPaid(rm.label, 1, { type: 'rare', min: rm.min}, 'rare');}});
 });
@@ -1544,7 +1544,7 @@ var row = document.createElement('div');
 row.className = 'use-row' + (armed && armed.key === it.key? ' armed': '');
 var afford = state.pt >= it.cost;
 var btnHtml;
-if (it.disabled) btnHtml = '<button class="ubtn" type="button" disabled>コンプリート</button>';
+if (it.disabled) btnHtml = '<button class="ubtn" type="button" disabled>' + (it.disabledLabel || 'コンプリート') + '</button>';
 else if (armed && armed.key === it.key) btnHtml = '<button class="ubtn confirm" type="button">' + it.cost + ' pt で引く</button><button class="ubtn cancel" type="button">やめる</button>';
 else if (!afford) btnHtml = '<button class="ubtn" type="button" disabled>あと ' + (it.cost - state.pt) + ' pt</button>';
 else btnHtml = '<button class="ubtn" type="button">' + it.cost + ' pt</button>';
@@ -1613,7 +1613,7 @@ $('xBtn').addEventListener('click', function () {
 var text = lastShareText || $('shareText').value;
 window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SITE_URL), '_blank', 'noopener');
 if (state.uses.post === 0) { state.uses.post = 1; saveAll(); achCheck(null);}
-else state.uses.post++;
+else { state.uses.post++; saveAll(); }
 });
 
 /* ===== 図鑑 ===== */
@@ -1754,9 +1754,16 @@ if (!code) { $('dataMsg').textContent = '記録コードを貼り付けてくだ
 try {
 var obj = JSON.parse(decodeURIComponent(escape(atob(code))));
 if (!obj || typeof obj.c!== 'object' || typeof obj.s!== 'object') throw new Error('bad');
+if (typeof obj.s.pt !== 'number' || Array.isArray(obj.c)) throw new Error('bad');
 collection = obj.c;
 if (obj.b && obj.b.pages && obj.b.pages.length) book = obj.b;
 state = obj.s;
+var dflt = defaultState();
+for (var dk in dflt) { if (state[dk] === undefined) state[dk] = dflt[dk]; }
+if (!state.stats || typeof state.stats !== 'object') state.stats = dflt.stats;
+if (!state.uses || typeof state.uses !== 'object') state.uses = dflt.uses;
+for (var dk2 in dflt.stats) { if (state.stats[dk2] === undefined) state.stats[dk2] = dflt.stats[dk2]; }
+for (var dk3 in dflt.uses) { if (state.uses[dk3] === undefined) state.uses[dk3] = dflt.uses[dk3]; }
 saveAll();
 saveJSON(BOOK_KEY, book);
 $('dataMsg').textContent = '読み込みました。';

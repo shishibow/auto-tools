@@ -102,10 +102,10 @@ var CODE39={
 '4':'101001101011','5':'110100110101','6':'101100110101','7':'101001011011',
 '8':'110100101101','9':'101100101101','A':'110101001011','B':'101101001011',
 'C':'110110100101','D':'101011001011','E':'110101100101','F':'101101100101',
-'G':'101010011011','H':'110101001101','I':'101101001101','J':'101010110101',
+'G':'101010011011','H':'110101001101','I':'101101001101','J':'101011001101',
 'K':'110101010011','L':'101101010011','M':'110110101001','N':'101011010011',
-'O':'110101101001','P':'101101101001','Q':'101010101011','R':'110101010101',
-'S':'101101010101','T':'101011010101','U':'110010101011','V':'100110101011',
+'O':'110101101001','P':'101101101001','Q':'101010110011','R':'110101011001',
+'S':'101101011001','T':'101011011001','U':'110010101011','V':'100110101011',
 'W':'110011010101','X':'100101101011','Y':'110010110101','Z':'100110110101',
 '-':'100101011011','.':'110010101101',' ':'100110101101','*':'100101101101',
 '$':'100100100101','/':'100100101001','+':'100101001001','%':'101001001001'};
@@ -145,22 +145,28 @@ barcodeText=document.getElementById('barcodeText'),checkLine=document.getElement
 heightRange=document.getElementById('heightRange'),heightVal=document.getElementById('heightVal'),
 inputLabel=document.getElementById('inputLabel'),typeHint=document.getElementById('typeHint');
 var curType='code39',barHeight=120;
-function drawBits(bits){
-  var quiet=10,unit=Math.max(1,Math.floor((canvas.width-quiet*2)/bits.length));
+function drawBits(bits,label){
+  var quiet=10,unit=Math.max(1,Math.floor((600-quiet*2)/bits.length));
   var w=quiet*2+unit*bits.length;
   canvas.width=w;canvas.height=barHeight+60;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#000';
   for(var i=0;i<bits.length;i++)if(bits[i]==='1')ctx.fillRect(quiet+i*unit,10,unit,barHeight);
+  if(label){
+    var fs=28;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='700 '+fs+'px monospace';
+    while(fs>10&&ctx.measureText(label).width>w-quiet*2){fs-=2;ctx.font='700 '+fs+'px monospace';}
+    ctx.fillText(label,w/2,barHeight+38);
+  }
 }
 function render(){
   var v=codeInput.value,err='';
   if(curType==='code39'){
     v=v.toUpperCase();
     if(!v)err='文字を入力してください';
-    else{for(var i=0;i<v.length;i++){if(!CODE39[v[i]]){err='使えない文字があります：'+v[i];break;}}}
+    else{for(var i=0;i<v.length;i++){if(v[i]==='*'||!CODE39[v[i]]){err='使えない文字があります：'+v[i];break;}}}
     if(!err){
-      drawBits(encodeCode39(v));
+      drawBits(encodeCode39(v),v);
       barcodeText.textContent=v;
       checkLine.textContent='CODE39（* は開始・終了記号です）';
     }
@@ -174,7 +180,7 @@ function render(){
         var ok=eanCheckDigit(digits.slice(0,12))===+digits[12];
         checkLine.textContent=ok?'チェックデジット：正しい13桁です':'チェックデジットが合いません（正しくは '+eanCheckDigit(digits.slice(0,12))+'）';
       }
-      drawBits(encodeEan13(d13));
+      drawBits(encodeEan13(d13),d13.split('').join(' '));
       barcodeText.textContent=d13.split('').join(' ');
     }
   }

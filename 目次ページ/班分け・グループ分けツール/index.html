@@ -58,7 +58,7 @@ button{min-height:52px;border:none;border-radius:12px;font-size:1rem;font-weight
 canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 .check-row{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:.92rem;cursor:pointer}
 .check-row input{width:24px;height:24px;accent-color:var(--primary)}
-@media print{.site-nav,.no-print,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
+@media print{.site-nav,.no-print,.next-tools,.site-foot,header .subtitle{display:none}body{background:#fff;padding-bottom:0}.card{border:none}}
 </style>
   <style id="next-tools-style">
     .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
@@ -145,15 +145,16 @@ $('splitBtn').addEventListener('click',function(){
   var g=mode==='groups'?Math.min(+$('numRange').value,list.length):groupCountForSize(list.length,+$('numRange').value);
   lastGroups=splitGroups(list,g,Math.random);
   $('result').innerHTML=lastGroups.map(function(members,i){
-    return '<div class="card"><h2 style="font-size:1.05rem;font-weight:800;color:var(--primary)">'+(i+1)+'班（'+members.length+'人）</h2><p style="margin-top:6px">'+members.map(function(m){return m.replace(/&/g,'&amp;').replace(/</g,'&lt;');}).join('、')+'</p></div>';
+    return '<div class="card"><h2 style="font-size:1.05rem;font-weight:800;color:var(--primary)">'+(i+1)+'班（'+members.length+'人）</h2><p style="margin-top:6px">'+members.map(function(m){return m.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}).join('、')+'</p></div>';
   }).join('');
 });
 $('copyBtn').addEventListener('click',function(){
   if(!lastGroups.length)return;
   var text=lastGroups.map(function(m,i){return (i+1)+'班: '+m.join('、');}).join('\n');
-  if(navigator.clipboard)navigator.clipboard.writeText(text);
-  $('copyBtn').textContent='コピーしました';
-  setTimeout(function(){$('copyBtn').textContent='結果をコピー';},1500);
+  function done(ok){$('copyBtn').textContent=ok?'コピーしました':'コピーできませんでした';
+    setTimeout(function(){$('copyBtn').textContent='結果をコピー';},1500);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});
+  else done(false);
 });
 $('printBtn').addEventListener('click',function(){window.print();});
 updateCount();
