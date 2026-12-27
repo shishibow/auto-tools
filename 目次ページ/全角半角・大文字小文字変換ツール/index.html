@@ -263,7 +263,8 @@
       'ﾜ': 'ワ', 'ｦ': 'ヲ', 'ﾝ': 'ン',
       'ｧ': 'ァ', 'ｨ': 'ィ', 'ｩ': 'ゥ', 'ｪ': 'ェ', 'ｫ': 'ォ',
       'ｯ': 'ッ', 'ｬ': 'ャ', 'ｭ': 'ュ', 'ｮ': 'ョ',
-      'ｰ': 'ー', '｡': '。', '｢': '「', '｣': '」', '､': '、', '･': '・'
+      'ｰ': 'ー', '｡': '。', '｢': '「', '｣': '」', '､': '、', '･': '・',
+      'ﾞ': '゛', 'ﾟ': '゜'
     };
 
     function toFullKana() {
@@ -280,14 +281,21 @@
 
     function copyResult() {
       if (!el.value) return;
-      navigator.clipboard.writeText(el.value).then(() => {
+      const done = () => {
         copyBtn.textContent = 'コピーしました！';
         copyBtn.style.background = 'var(--accent)';
         setTimeout(() => {
           copyBtn.textContent = '変換結果をコピー';
           copyBtn.style.background = 'linear-gradient(135deg, var(--primary), var(--primary-dark))';
         }, 1500);
-      });
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(done).catch(() => fallbackCopy(done));
+      } else fallbackCopy(done);
+      function fallbackCopy(cb) {
+        el.select();
+        try { if (document.execCommand('copy')) cb(); } catch (e) {}
+      }
     }
   </script>
 </body>

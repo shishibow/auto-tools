@@ -278,7 +278,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calculateDiscount()">割引価格を計算</button>
+    <button type="button" class="btn-calc" onclick="calculateDiscount(true)">割引価格を計算</button>
 
     <div id="result-area" class="card">
       <div class="main-box">
@@ -297,6 +297,7 @@
         </div>
       </div>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">割引額の1円未満は切り捨てて計算しています。お店によって端数処理が異なる場合があります。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../消費税・税込税抜計算機/"><span class="nt-icon">🧾</span><span><span class="nt-name">消費税・税込税抜計算機</span><span class="nt-desc">10％・8％の税込・税抜価格</span></span><span class="nt-arrow">›</span></a>
@@ -314,16 +315,16 @@
   <script>
     function setDiscount(rate) {
       document.getElementById('discountRate').value = rate;
-      calculateDiscount();
+      calculateDiscount(true);
     }
 
-    function calculateDiscount() {
-      const orig = parseFloat(document.getElementById('origPrice').value) || 0;
+    function calculateDiscount(scroll) {
+      const orig = Math.round(parseFloat(document.getElementById('origPrice').value) || 0);
       const rate = parseFloat(document.getElementById('discountRate').value) || 0;
       const resultArea = document.getElementById('result-area');
 
-      if (orig <= 0 || rate < 0) {
-        alert('正しい金額と割引率を入力してください。');
+      if (orig <= 0 || rate < 0 || rate > 100) {
+        alert('正しい金額と0〜100%の割引率を入力してください。');
         return;
       }
 
@@ -335,7 +336,7 @@
       document.getElementById('basePrice').textContent = `${orig.toLocaleString()} 円`;
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', () => {

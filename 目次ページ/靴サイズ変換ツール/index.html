@@ -432,7 +432,7 @@
       cat = btn.getAttribute('data-cat');
       var t = TABLES[cat];
       var r = $('cmRange');
-      r.min = t.min; r.max = t.max; r.value = t.def;
+      r.min = t.min; r.max = t.max; r.step = cat === 'kids' ? 1 : 0.5; r.value = t.def;
       update();
     });
     $('cmRange').addEventListener('input', update);

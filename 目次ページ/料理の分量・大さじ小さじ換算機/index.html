@@ -274,7 +274,8 @@
     };
 
     function convertCook() {
-      const val = parseFloat(document.getElementById('inputVal').value) || 0;
+      let val = parseFloat(document.getElementById('inputVal').value) || 0;
+      if (!isFinite(val) || val < 0) val = 0;
       const unit = document.getElementById('inputUnit').value;
       const ing = document.getElementById('ingredient').value;
       const density = DENSITY[ing];

@@ -79,11 +79,13 @@ textarea{width:100%;min-height:120px;border:1.5px solid var(--border);border-rad
 <!-- admax -->
 <script>
 var dir='kata';
+var SPECIAL={'ヷ':'わ\u309B','ヸ':'ゐ\u309B','ヹ':'ゑ\u309B','ヺ':'を\u309B'};
 function convert(t){
   var s='';
   for(var i=0;i<t.length;i++){
     var code=t.charCodeAt(i);
     if(dir==='kata'&&code>=0x3041&&code<=0x3096){s+=String.fromCharCode(code+0x60);}
+    else if(dir==='hira'&&SPECIAL[t[i]]){s+=SPECIAL[t[i]];}
     else if(dir==='hira'&&code>=0x30A1&&code<=0x30F6){s+=String.fromCharCode(code-0x60);}
     else{s+=t[i];}
   }
@@ -92,7 +94,7 @@ function convert(t){
 function render(){
   var t=document.getElementById('inp').value;
   document.getElementById('out').textContent=convert(t);
-  document.getElementById('meta').textContent='入力 '+t.length+'文字 / 変換後 '+convert(t).length+'文字';
+  document.getElementById('meta').textContent='入力 '+[...t].length+'文字 / 変換後 '+[...convert(t)].length+'文字';
 }
 document.getElementById('inp').addEventListener('input',render);
 document.getElementById('btnToKata').addEventListener('click',function(){dir='kata';this.classList.add('active');document.getElementById('btnToHira').classList.remove('active');render();});

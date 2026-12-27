@@ -94,7 +94,7 @@ var fileInput=document.getElementById('fileInput'),dropZone=document.getElementB
 dropText=document.getElementById('dropText'),encSelect=document.getElementById('encSelect'),
 preview=document.getElementById('preview'),detailTable=document.getElementById('detailTable'),
 sampleBtn=document.getElementById('sampleBtn'),dlBtn=document.getElementById('dlBtn');
-var decodedText='',fileName='converted.txt',fileBytes=0;
+var decodedText='',fileName='converted.txt',fileBytes=0,lastBuffer=null,lastName='',hasResult=false;
 function decodeBytes(bytes,enc){
   var dec=new TextDecoder(enc,{fatal:false});
   return dec.decode(bytes);
@@ -103,14 +103,16 @@ function showResult(text,bytes){
   decodedText=text;fileBytes=bytes;
   preview.value=text.slice(0,5000);
   var replaced=(text.match(/\uFFFD/g)||[]).length;
-  var lines=text.split(/\r\n|\r|\n/).length;
+  var lines=text===''?0:text.split(/\r\n|\r|\n/).length;
   detailTable.innerHTML=
     '<tr><th>元のサイズ</th><td>'+bytes+' バイト</td></tr>'+
     '<tr><th>文字数</th><td>'+text.length+' 文字</td></tr>'+
     '<tr><th>行数</th><td>'+lines+' 行</td></tr>'+
-    '<tr><th>変換できなかった文字</th><td>'+replaced+' 個</td></tr>';
+    '<tr><th>変換できなかった文字</th><td>'+replaced+' 個</td></tr>'+
+    (text.length>5000?'<tr><th>プレビュー</th><td>先頭5000文字のみ表示（保存は全文）</td></tr>':'');
 }
 function convertBuffer(buf,name){
+  lastBuffer=buf;lastName=name;hasResult=true;
   var bytes=new Uint8Array(buf);
   var text=decodeBytes(bytes,encSelect.value);
   fileName=name.replace(/\.[^.]*$/,'')+'_utf8.txt';
@@ -132,7 +134,7 @@ dropZone.addEventListener('dragover',function(e){e.preventDefault();dropZone.cla
 dropZone.addEventListener('dragleave',function(){dropZone.classList.remove('over');});
 dropZone.addEventListener('drop',function(e){e.preventDefault();dropZone.classList.remove('over');loadFile(e.dataTransfer.files[0]);});
 encSelect.addEventListener('change',function(){
-  if(fileInput.files[0])loadFile(fileInput.files[0]);
+  if(lastBuffer)convertBuffer(lastBuffer,lastName);
 });
 sampleBtn.addEventListener('click',function(){
   // 「こんにちは、文字コード変換のテストです。」の Shift_JIS バイト列
@@ -142,7 +144,7 @@ sampleBtn.addEventListener('click',function(){
   dropText.textContent='サンプル（Shift_JIS）を変換しました';
 });
 dlBtn.addEventListener('click',function(){
-  if(!decodedText)return;
+  if(!hasResult)return;
   var blob=new Blob([decodedText],{type:'text/plain;charset=utf-8'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);

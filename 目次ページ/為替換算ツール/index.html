@@ -85,8 +85,9 @@ function fmt(v){if(v>=1000000)return Math.round(v).toLocaleString();if(v>=100)re
 function render(){
   var amt=parseFloat(document.getElementById('amount').value)||0;
   var from=document.getElementById('fromCur').value, to=document.getElementById('toCur').value;
-  var jpy=amt*rateOf(from);
-  var out=jpy/rateOf(to);
+  var rf=rateOf(from), rt=rateOf(to);
+  if(!isFinite(amt)||!(rf>0)||!(rt>0)){document.getElementById('result').textContent='—（レートを入力してください）';return;}
+  var out=amt*rf/rt;
   document.getElementById('result').textContent=fmt(out)+' '+to;
 }
 document.getElementById('rateList').innerHTML=CURS.filter(function(c){return c[0]!=='JPY';}).map(function(c){

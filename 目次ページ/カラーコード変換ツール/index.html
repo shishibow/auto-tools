@@ -374,6 +374,14 @@
         <label for="hexInput">HEXコードを入力</label>
         <input type="text" class="num-input" id="hexInput" value="#4f46e5" style="font-family:ui-monospace,Menlo,monospace" spellcheck="false">
       </div>
+      <div class="fld" style="margin-top:14px">
+        <label for="rgbInput">RGBコードを入力（例: rgb(79, 70, 229)）</label>
+        <input type="text" class="num-input" id="rgbInput" value="rgb(79, 70, 229)" style="font-family:ui-monospace,Menlo,monospace" spellcheck="false">
+      </div>
+      <div class="fld" style="margin-bottom:0">
+        <label for="hslInput">HSLコードを入力（例: hsl(243, 75%, 59%)）</label>
+        <input type="text" class="num-input" id="hslInput" value="hsl(243, 75%, 59%)" style="font-family:ui-monospace,Menlo,monospace" spellcheck="false">
+      </div>
       <div style="margin-top:14px">
         <div class="code-row"><span class="k">HEX</span><span class="v" id="outHex">-</span><button type="button" class="copy-btn" data-copy="outHex">コピー</button></div>
         <div class="code-row"><span class="k">RGB</span><span class="v" id="outRgb">-</span><button type="button" class="copy-btn" data-copy="outRgb">コピー</button></div>
@@ -417,7 +425,21 @@
         else h = (r - g) / d + 4;
         h *= 60;
       }
-      return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+      return [Math.round(h) % 360, Math.round(s * 100), Math.round(l * 100)];
+    }
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360 / 360; s /= 100; l /= 100;
+      if (s === 0) { var v = Math.round(l * 255); return [v, v, v]; }
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      function hue(t) {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      }
+      return [Math.round(hue(h + 1 / 3) * 255), Math.round(hue(h) * 255), Math.round(hue(h - 1 / 3) * 255)];
     }
     function render(r, g, b) {
       var hex = '#' + [r, g, b].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
@@ -428,6 +450,8 @@
       $('outHsl').textContent = 'hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)';
       if ($('colorPicker').value !== hex) $('colorPicker').value = hex;
       if (document.activeElement !== $('hexInput')) $('hexInput').value = hex;
+      if (document.activeElement !== $('rgbInput')) $('rgbInput').value = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+      if (document.activeElement !== $('hslInput')) $('hslInput').value = 'hsl(' + hsl[0] + ', ' + hsl[1] + '%, ' + hsl[2] + '%)';
     }
     $('colorPicker').addEventListener('input', function () {
       var rgb = hexToRgb($('colorPicker').value);
@@ -436,6 +460,21 @@
     $('hexInput').addEventListener('input', function () {
       var rgb = hexToRgb($('hexInput').value.trim());
       if (rgb) render(rgb[0], rgb[1], rgb[2]);
+    });
+    $('rgbInput').addEventListener('input', function () {
+      var m = $('rgbInput').value.match(/(\d+)\D+(\d+)\D+(\d+)/);
+      if (!m) return;
+      var rgb = [m[1], m[2], m[3]].map(Number);
+      if (rgb.some(function (v) { return v > 255; })) return;
+      render(rgb[0], rgb[1], rgb[2]);
+    });
+    $('hslInput').addEventListener('input', function () {
+      var m = $('hslInput').value.match(/(-?\d+(?:\.\d+)?)\D+?(\d+(?:\.\d+)?)\s*%\D+?(\d+(?:\.\d+)?)\s*%/);
+      if (!m) return;
+      var h = Number(m[1]), s = Number(m[2]), l = Number(m[3]);
+      if (s > 100 || l > 100) return;
+      var rgb = hslToRgb(h, s, l);
+      render(rgb[0], rgb[1], rgb[2]);
     });
     document.querySelectorAll('.copy-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {

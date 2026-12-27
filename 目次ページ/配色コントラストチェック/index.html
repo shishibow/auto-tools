@@ -99,7 +99,7 @@ td.fail{color:#dc2626}
     <div class="pv-small">このくらいの小さな文字でも、はっきり読めるでしょうか。背景色の上に文字色をのせたときの見え方を確認できます。</div>
   </div>
   <table id="criteriaTable"></table>
-  <p class="hint">判定はWCAG（ウェブのアクセシビリティ指針）の基準です。AAは一般的な文章に求められる水準、AAAはより厳しい水準です。「大きな文字」は太字24px以上、または18.66px以上の太字に相当します。</p>
+  <p class="hint">判定はWCAG（ウェブのアクセシビリティ指針）の基準です。AAは一般的な文章に求められる水準、AAAはより厳しい水準です。「大きな文字」は24px以上、または18.66px以上の太字に相当します。</p>
 </div>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
@@ -165,9 +165,12 @@ function syncFromPicker(){
   bgHex.value=bgColor.value.toUpperCase();
   render();
 }
+function expandHex(s){
+  return s.length===4?'#'+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]:s;
+}
 function syncFromHex(){
-  if(isValidHex(fgHex.value))fgColor.value=fgHex.value;
-  if(isValidHex(bgHex.value))bgColor.value=bgHex.value;
+  if(isValidHex(fgHex.value))fgColor.value=expandHex(fgHex.value);
+  if(isValidHex(bgHex.value))bgColor.value=expandHex(bgHex.value);
   render();
 }
 fgColor.addEventListener('input',syncFromPicker);

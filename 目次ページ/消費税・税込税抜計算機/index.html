@@ -258,7 +258,7 @@
         <div class="label">税込価格（入力額を税抜とした場合）</div>
         <div class="value" id="resTaxIncluded">1,100 円</div>
         <div style="font-size:0.8rem; color:var(--primary-dark); font-weight:600;" id="resTaxOnly1">
-          内消費税額: +100 円
+          消費税額: +100 円
         </div>
       </div>
 
@@ -273,6 +273,7 @@
         </div>
       </div>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">税額の1円未満は、税抜→税込では切り捨て、税込→税抜では税抜価格を四捨五入して計算しています。実際の端数処理はお店・事業者によって異なります。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../割引・セール価格計算機/"><span class="nt-icon">🏷️</span><span><span class="nt-name">割引・セール価格計算機</span><span class="nt-desc">〇％OFF後の価格を計算</span></span><span class="nt-arrow">›</span></a>
@@ -298,7 +299,7 @@
     }
 
     function calcTax() {
-      const val = parseFloat(document.getElementById('inputAmount').value) || 0;
+      const val = Math.max(0, Math.round(parseFloat(document.getElementById('inputAmount').value) || 0));
       const rateFactor = currentRate / 100;
 
       // 1. 入力値が税抜の場合 -> 税込価格 & 税額
@@ -310,7 +311,7 @@
       const taxIncludedDiff = val - excTotal;
 
       document.getElementById('resTaxIncluded').textContent = `${incTotal.toLocaleString()} 円`;
-      document.getElementById('resTaxOnly1').textContent = `内消費税額: +${taxAdd.toLocaleString()} 円`;
+      document.getElementById('resTaxOnly1').textContent = `消費税額: +${taxAdd.toLocaleString()} 円`;
 
       document.getElementById('resTaxExcluded').textContent = `${excTotal.toLocaleString()} 円`;
       document.getElementById('resTaxOnly2').textContent = `${taxIncludedDiff.toLocaleString()} 円`;

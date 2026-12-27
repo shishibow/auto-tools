@@ -433,9 +433,9 @@
       if (opts.trim) lines = lines.map(function (l) { return l.trim(); });
       if (opts.blank) lines = lines.filter(function (l) { return l !== ''; });
       if (opts.dedupe) {
-        var seen = {}, out = [];
+        var seen = new Set(), out = [];
         lines.forEach(function (l) {
-          if (!seen[l]) { seen[l] = true; out.push(l); }
+          if (!seen.has(l)) { seen.add(l); out.push(l); }
         });
         lines = out;
       }

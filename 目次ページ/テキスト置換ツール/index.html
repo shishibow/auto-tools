@@ -85,7 +85,7 @@ document.getElementById('doReplace').addEventListener('click',function(){
 document.getElementById('copy').addEventListener('click',function(){
   var out=document.getElementById('out');
   out.select();
-  try{document.execCommand('copy');document.getElementById('msg').textContent='コピーしました。';}
+  try{if(document.execCommand('copy'))document.getElementById('msg').textContent='コピーしました。';else document.getElementById('msg').textContent='コピーできませんでした。文章を選んで手動でコピーしてください。';}
   catch(e){document.getElementById('msg').textContent='コピーできませんでした。文章を選んで手動でコピーしてください。';}
 });
 </script>
