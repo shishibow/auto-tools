@@ -234,8 +234,11 @@
 
   <script>
     // 和暦変換ロジック
-    function getWareki(year) {
-      if (year >= 2019) {
+    function getWareki(year, month) {
+      // 令和は2019年5月1日から。2019年3月・4月の卒業/入学は平成31年
+      if (year === 2019 && month && month <= 4) {
+        return '平成31年';
+      } else if (year >= 2019) {
         const ey = year - 2018;
         return `令和${ey === 1 ? '元' : ey}年`;
       } else if (year >= 1989) {
@@ -282,7 +285,7 @@
 
       events.forEach(ev => {
         const eventYear = cohortYear + ev.offset;
-        const wareki = getWareki(eventYear);
+        const wareki = getWareki(eventYear, ev.month);
         
         const tr = document.createElement('tr');
         tr.innerHTML = `

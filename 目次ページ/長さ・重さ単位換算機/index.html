@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>長さ・重さ単位換算機 - インチ・ポンド・尺・坪を即換算</title>
+  <title>長さ・重さ単位換算機 - インチ・ポンド・尺を即換算</title>
   <meta name="description" content="インチ・センチ・メートル・尺などの長さと、ポンド・キログラムなどの重さを相互に換算します。海外製品のサイズや、単位表記の読み替えや、寸法・重さの目安の確認に。">
   <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E9%95%B7%E3%81%95%E3%83%BB%E9%87%8D%E3%81%95%E5%8D%98%E4%BD%8D%E6%8F%9B%E7%AE%97%E6%A9%9F/">
-  <meta property="og:title" content="長さ・重さ単位換算機 - インチ・ポンド・尺・坪を即換算">
+  <meta property="og:title" content="長さ・重さ単位換算機 - インチ・ポンド・尺を即換算">
   <meta property="og:description" content="インチ・センチ・メートル・尺などの長さと、ポンド・キログラムなどの重さを相互に換算します。海外製品のサイズや、単位表記の読み替えや、寸法・重さの目安の確認に。">
   <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E9%95%B7%E3%81%95%E3%83%BB%E9%87%8D%E3%81%95%E5%8D%98%E4%BD%8D%E6%8F%9B%E7%AE%97%E6%A9%9F/">
   <meta property="og:type" content="website">
@@ -254,7 +254,7 @@
       g: { name: 'グラム (g)', toBase: 1.0 },
       kg: { name: 'キログラム (kg)', toBase: 1000.0 },
       lb: { name: 'ポンド (lb)', toBase: 453.59237 },
-      oz: { name: 'オンス (oz)', toBase: 28.349523 }
+      oz: { name: 'オンス (oz)', toBase: 28.349523125 }
     };
 
     function setMode(mode) {
@@ -278,8 +278,18 @@
       }
     }
 
+    function formatNum(v) {
+      if (v === 0 || !isFinite(v)) return '0';
+      const a = Math.abs(v);
+      if (a < 0.01) return v.toPrecision(5);
+      if (a >= 1000) return Number.isInteger(v) ? v.toLocaleString('ja-JP')
+        : Number(v.toPrecision(5)).toLocaleString('ja-JP', { maximumFractionDigits: 4 });
+      return parseFloat(v.toFixed(4)).toString();
+    }
+
     function convertUnits() {
-      const val = parseFloat(document.getElementById('inputVal').value) || 0;
+      let val = parseFloat(document.getElementById('inputVal').value) || 0;
+      if (!isFinite(val)) val = 0;
       const unitKey = document.getElementById('inputUnit').value;
       const pool = currentMode === 'length' ? LENGTH_UNITS : WEIGHT_UNITS;
 
@@ -291,9 +301,7 @@
 
       for (const [key, obj] of Object.entries(pool)) {
         const converted = baseVal / obj.toBase;
-        const formatted = converted >= 1000 || (converted < 0.01 && converted > 0)
-          ? converted.toPrecision(5)
-          : parseFloat(converted.toFixed(4)).toString();
+        const formatted = formatNum(converted);
 
         const item = document.createElement('div');
         item.className = 'result-item';

@@ -90,7 +90,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 <div class="slider-row"><div class="sr-head"><span>標準偏差</span><span class="sr-val" id="sdVal">15</span></div>
 <input type="range" id="sdRange" min="1" max="40" step="0.5" value="15"></div>
 <div class="slider-row"><div class="sr-head"><span>受験した人数</span><span class="sr-val" id="numVal">200人</span></div>
-<input type="range" id="numRange" min="10" max="2000" step="10" value="200"></div>
+<input type="range" id="numRange" min="2" max="2000" step="1" value="200"></div>
 <p class="hint">標準偏差が公表されていないテストでは、15前後が目安になることが多いです。順位は得点分布が正規分布に近い前提の推定です。</p>
 </div>
 <div class="card">
@@ -152,9 +152,10 @@ $('scoresBtn').addEventListener('click',function(){
   if(nums.length<2){$('scoresHint').textContent='点数を2つ以上入れてください。';return;}
   var r=meanSd(nums);
   $('avgRange').value=Math.round(r.mean);$('sdRange').value=Math.max(1,Math.round(r.sd*2)/2);
-  $('numRange').value=Math.min(2000,Math.max(10,r.n));
+  $('numRange').value=Math.min(2000,Math.max(2,r.n));
   ['avgRange','sdRange','numRange'].forEach(function(id){fillRange($(id));});
-  $('scoresHint').textContent=r.n+'人分から計算しました：平均 '+r.mean.toFixed(1)+'点、標準偏差 '+r.sd.toFixed(1)+'（スライダーに反映済み）';
+  var adjusted=(+$('avgRange').value!==Math.round(r.mean))||(+$('sdRange').value!==Math.round(r.sd*2)/2)||(+$('numRange').value!==r.n);
+  $('scoresHint').textContent=r.n+'人分から計算しました：平均 '+r.mean.toFixed(1)+'点、標準偏差 '+r.sd.toFixed(1)+'（スライダーに反映済み'+(adjusted?'。範囲・刻みに合わせて調整しています':'')+'）';
   update();
 });
 update();

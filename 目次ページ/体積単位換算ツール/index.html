@@ -57,7 +57,7 @@ label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
 <select id="inputUnit"><option value="mL">mL</option><option value="dL">dL</option><option value="L" selected>L</option><option value="m³">m³</option><option value="カップ">カップ</option><option value="米ガロン">米ガロン</option><option value="英ガロン">英ガロン</option><option value="米液量オンス">米液量オンス</option></select>
 </div>
 <div id="resultList"></div>
-<p class="hint">1L＝1000mL、1カップ＝200mL（日本の計量カップ）、米ガロン＝3785.41mL、英ガロン＝4546.09mL、米液量オンス＝29.5735mLで計算しています。</p>
+<p class="hint">1L＝1000mL、1カップ＝200mL（日本の計量カップ）、米ガロン＝約3785.41mL、英ガロン＝4546.09mL、米液量オンス＝約29.5735mLで計算しています。</p>
 </div>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
@@ -72,10 +72,10 @@ label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
 <script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script>
 <!-- admax -->
 <script>
-var UNITS=[['mL',1],['dL',100],['L',1000],['m³',1000000],['カップ',200],['米ガロン',3785.41],['英ガロン',4546.09],['米液量オンス',29.5735]];
-function fmt(v){if(v===0)return '0';if(v>=1000||(v<0.01&&v>0))return v.toPrecision(5);return String(parseFloat(v.toFixed(4)));}
+var UNITS=[['mL',1],['dL',100],['L',1000],['m³',1000000],['カップ',200],['米ガロン',3785.411784],['英ガロン',4546.09],['米液量オンス',29.5735295625]];
+function fmt(v){if(v===0||!isFinite(v))return '0';var a=Math.abs(v);if(a<0.01)return v.toPrecision(5);if(a>=1000)return Number.isInteger(v)?v.toLocaleString('ja-JP'):Number(v.toPrecision(5)).toLocaleString('ja-JP',{maximumFractionDigits:4});return String(parseFloat(v.toFixed(4)));}
 function render(){
-  var val=parseFloat(document.getElementById('inputVal').value)||0;
+  var val=parseFloat(document.getElementById('inputVal').value)||0;if(!isFinite(val))val=0;
   var unit=document.getElementById('inputUnit').value;
   var base=UNITS.filter(function(u){return u[0]===unit;})[0][1];
   var ml=val*base;

@@ -371,6 +371,11 @@
         bmr = 9.247 * weight + 3.098 * height - 4.33 * age + 447.593;
       }
 
+      if (bmr <= 0) {
+        alert('正しい数値を入力してください。');
+        return;
+      }
+
       const tdee = bmr * activity;
       const cut = Math.max(bmr, tdee - 500); // 基礎代謝を下回らないように配慮
 

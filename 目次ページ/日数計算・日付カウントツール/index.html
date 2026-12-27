@@ -247,26 +247,38 @@
   <script>
     const daysOfWeek = ['日', '月', '火', '水', '木', '金', '土'];
 
+    // ローカル日付として解析・整形する（toISOStringはUTCのため日本時間の午前0〜9時に前日になる）
+    function parseLocalDate(str) {
+      const p = (str || '').split('-').map(Number);
+      if (p.length !== 3 || p.some(isNaN)) return new Date(NaN);
+      return new Date(p[0], p[1] - 1, p[2]);
+    }
+    function formatLocalDate(d) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().split('T')[0];
+      const now = new Date();
+      const today = formatLocalDate(now);
       document.getElementById('startDate').value = today;
       document.getElementById('baseDate').value = today;
-      
-      const nextMonth = new Date();
-      nextMonth.setMonth(nextMonth.getMonth() + 1);
-      document.getElementById('endDate').value = nextMonth.toISOString().split('T')[0];
+
+      // 1ヶ月後（1/31→2/28のように月末へ丸める）
+      const lastDayNextMonth = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate();
+      const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(now.getDate(), lastDayNextMonth));
+      document.getElementById('endDate').value = formatLocalDate(nextMonth);
 
       calcDateDiff();
       calcTargetDate();
     });
 
     function calcDateDiff() {
-      const start = new Date(document.getElementById('startDate').value);
-      const end = new Date(document.getElementById('endDate').value);
+      const start = parseLocalDate(document.getElementById('startDate').value);
+      const end = parseLocalDate(document.getElementById('endDate').value);
       if (isNaN(start) || isNaN(end)) return;
 
-      const diffTime = Math.abs(end - start);
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(Math.abs(end - start) / (1000 * 60 * 60 * 24));
       const weeks = Math.floor(diffDays / 7);
       const remDays = diffDays % 7;
 
@@ -276,7 +288,7 @@
     }
 
     function calcTargetDate() {
-      const base = new Date(document.getElementById('baseDate').value);
+      const base = parseLocalDate(document.getElementById('baseDate').value);
       const days = parseInt(document.getElementById('addDays').value) || 0;
       if (isNaN(base)) return;
 

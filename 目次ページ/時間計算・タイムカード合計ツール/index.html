@@ -238,7 +238,7 @@
     function calcTimeDiff() {
       const start = document.getElementById('startTime').value;
       const end = document.getElementById('endTime').value;
-      const breakMins = parseInt(document.getElementById('breakMins').value) || 0;
+      const breakMins = Math.max(0, parseInt(document.getElementById('breakMins').value) || 0);
 
       if (!start || !end) return;
 

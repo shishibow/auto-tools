@@ -73,9 +73,9 @@ label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
 <!-- admax -->
 <script>
 var UNITS=[['㎡',1],['坪',3.305785],['畳',1.6562],['a',100],['ha',10000],['km²',1000000],['ft²',0.09290304]];
-function fmt(v){if(v===0)return '0';if(v>=1000||(v<0.01&&v>0))return v.toPrecision(5);return String(parseFloat(v.toFixed(4)));}
+function fmt(v){if(v===0||!isFinite(v))return '0';var a=Math.abs(v);if(a<0.01)return v.toPrecision(5);if(a>=1000)return Number.isInteger(v)?v.toLocaleString('ja-JP'):Number(v.toPrecision(5)).toLocaleString('ja-JP',{maximumFractionDigits:4});return String(parseFloat(v.toFixed(4)));}
 function render(){
-  var val=parseFloat(document.getElementById('inputVal').value)||0;
+  var val=parseFloat(document.getElementById('inputVal').value)||0;if(!isFinite(val))val=0;
   var unit=document.getElementById('inputUnit').value;
   var base=UNITS.filter(function(u){return u[0]===unit;})[0][1];
   var m2=val*base;

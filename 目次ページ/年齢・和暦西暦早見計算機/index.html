@@ -239,7 +239,7 @@
         </div>
         <div class="summary-box">
           <div class="title">生まれてからの日数</div>
-          <div class="val" id="resDaysLiving">0 日目</div>
+          <div class="val" id="resDaysLiving">0 日</div>
         </div>
         <div class="summary-box">
           <div class="title">次の誕生日まで</div>
@@ -289,7 +289,7 @@
 
     function getEto(year) {
       const etoList = ['子（ね）', '丑（うし）', '寅（とら）', '卯（う）', '辰（たつ）', '巳（み）', '午（うま）', '未（ひつじ）', '申（さる）', '酉（とり）', '戌（いぬ）', '亥（い）'];
-      return etoList[(year - 4) % 12];
+      return etoList[((year - 4) % 12 + 12) % 12];
     }
 
     function calcAge() {
@@ -298,6 +298,10 @@
 
       const birth = new Date(bInput + 'T00:00:00');
       const today = new Date();
+      if (isNaN(birth) || birth > today) {
+        alert('今日以前の生年月日を入力してください。');
+        return;
+      }
       today.setHours(0, 0, 0, 0);
 
       // 満年齢計算
@@ -321,7 +325,7 @@
       document.getElementById('resAge').textContent = `${age} 歳`;
       document.getElementById('resWareki').textContent = getWareki(birth);
       document.getElementById('resEto').textContent = getEto(birth.getFullYear());
-      document.getElementById('resDaysLiving').textContent = `${days.toLocaleString()} 日目`;
+      document.getElementById('resDaysLiving').textContent = `${days.toLocaleString()} 日`;
       document.getElementById('resNextBday').textContent = daysUntilBday === 0 ? '本日誕生日！🎉' : `あと ${daysUntilBday} 日`;
 
       const area = document.getElementById('result-area');

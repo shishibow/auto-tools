@@ -260,8 +260,11 @@
 
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().split('T')[0];
-      document.getElementById('endDate').value = today;
+      // ローカル日付（toISOStringはUTCのため日本時間の午前0〜9時に前日になる）
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('endDate').value =
+        `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       calcDuration();
     });
 
@@ -272,32 +275,38 @@
 
       if (!startStr || !endStr) return;
 
-      const d1 = new Date(startStr);
-      const d2 = new Date(endStr);
+      const parseLocal = s => {
+        const p = s.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      };
+      const d1 = parseLocal(startStr);
+      const d2 = parseLocal(endStr);
 
       if (d1 > d2) {
         alert('終了日は開始日以降の日付を選択してください。');
         return;
       }
 
-      // 年・月・日の正確な差分計算
-      let y = d2.getFullYear() - d1.getFullYear();
-      let m = d2.getMonth() - d1.getMonth();
-      let d = d2.getDate() - d1.getDate();
+      // 年・月・日の差分計算（開始日に月数を足して終了日を超えない最大値を取る。
+      // 1/31→3/1 のような月末またぎでも日数が負にならない）
+      const addMonths = (date, months) => {
+        const targetMonth = date.getMonth() + months;
+        const ty = date.getFullYear() + Math.floor(targetMonth / 12);
+        const tm = ((targetMonth % 12) + 12) % 12;
+        const lastDay = new Date(ty, tm + 1, 0).getDate();
+        return new Date(ty, tm, Math.min(date.getDate(), lastDay));
+      };
+      let totalMonths = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+      while (totalMonths > 0 && addMonths(d1, totalMonths) > d2) totalMonths--;
+      while (addMonths(d1, totalMonths + 1) <= d2) totalMonths++;
+      const y = Math.floor(totalMonths / 12);
+      const m = totalMonths % 12;
+      const anchor = addMonths(d1, totalMonths);
+      const d = Math.round((Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate()) -
+        Date.UTC(anchor.getFullYear(), anchor.getMonth(), anchor.getDate())) / (1000 * 60 * 60 * 24));
 
-      if (d < 0) {
-        m--;
-        // 前月の日数を加算
-        const prevMonthLastDay = new Date(d2.getFullYear(), d2.getMonth(), 0).getDate();
-        d += prevMonthLastDay;
-      }
-
-      if (m < 0) {
-        y--;
-        m += 12;
-      }
-
-      const totalDays = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+      const totalDays = Math.round((Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate()) -
+        Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate())) / (1000 * 60 * 60 * 24));
 
       document.getElementById('mainDuration').textContent = `${y}年 ${m}ヶ月 ${d}日`;
       document.getElementById('resTotalYears').textContent = `満 ${y} 年`;

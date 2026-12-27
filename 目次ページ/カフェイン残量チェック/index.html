@@ -133,8 +133,8 @@ function render(){
   var t50=timeToBelow(amount,half,50),t25=timeToBelow(amount,half,25);
   var d50=new Date(d0.getTime()+t50*3600000),d25=new Date(d0.getTime()+t25*3600000);
   detailTable.innerHTML=
-    '<tr><th>50mgを下回る時刻</th><td>'+(amount>50?fmtHM(d50)+'（あと約'+Math.max(0,t50-elapsed).toFixed(1)+'時間）':'すでに下回っています')+'</td></tr>'+
-    '<tr><th>25mgを下回る時刻</th><td>'+(amount>25?fmtHM(d25)+'（あと約'+Math.max(0,t25-elapsed).toFixed(1)+'時間）':'すでに下回っています')+'</td></tr>'+
+    '<tr><th>50mgを下回る時刻</th><td>'+(amount>50&&t50>elapsed?fmtHM(d50)+'（あと約'+(t50-elapsed).toFixed(1)+'時間）':'すでに下回っています')+'</td></tr>'+
+    '<tr><th>25mgを下回る時刻</th><td>'+(amount>25&&t25>elapsed?fmtHM(d25)+'（あと約'+(t25-elapsed).toFixed(1)+'時間）':'すでに下回っています')+'</td></tr>'+
     '<tr><th>12時間後の残量</th><td>'+Math.round(remainingAt(amount,half,12))+' mg</td></tr>';
   drawGraph(amount,half,elapsed);
 }

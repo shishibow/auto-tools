@@ -73,9 +73,9 @@ label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
 <!-- admax -->
 <script>
 var UNITS=[['km/h',1],['m/s',3.6],['mph',1.609344],['ノット',1.852]];
-function fmt(v){if(v===0)return '0';if(v>=1000||(v<0.01&&v>0))return v.toPrecision(5);return String(parseFloat(v.toFixed(4)));}
+function fmt(v){if(v===0||!isFinite(v))return '0';var a=Math.abs(v);if(a<0.01)return v.toPrecision(5);if(a>=1000)return Number.isInteger(v)?v.toLocaleString('ja-JP'):Number(v.toPrecision(5)).toLocaleString('ja-JP',{maximumFractionDigits:4});return String(parseFloat(v.toFixed(4)));}
 function render(){
-  var val=parseFloat(document.getElementById('inputVal').value)||0;
+  var val=parseFloat(document.getElementById('inputVal').value)||0;if(!isFinite(val))val=0;
   var unit=document.getElementById('inputUnit').value;
   var base=UNITS.filter(function(u){return u[0]===unit;})[0][1];
   var kmh=val*base;

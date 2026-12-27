@@ -296,7 +296,7 @@
       currentSpeed = speed;
       const btns = document.querySelectorAll('.speed-btn');
       btns.forEach(b => {
-        b.classList.toggle('active', b.textContent.includes(speed.toString()));
+        b.classList.toggle('active', parseFloat(b.textContent) === speed);
       });
       calcSpeed();
     }
@@ -306,16 +306,24 @@
       const m = parseInt(document.getElementById('mins').value) || 0;
 
       const totalMins = h * 60 + m;
-      if (totalMins <= 0) return;
+      if (totalMins <= 0) {
+        document.getElementById('speedLabel').textContent = `${currentSpeed}倍速での視聴時間`;
+        document.getElementById('resPlayTime').textContent = '0 分';
+        document.getElementById('resSavedTime').textContent = '0分 短縮';
+        document.getElementById('resTotalOriginal').textContent = '0 分';
+        return;
+      }
 
       const newMinsTotal = totalMins / currentSpeed;
       const savedMinsTotal = totalMins - newMinsTotal;
 
-      const resH = Math.floor(newMinsTotal / 60);
-      const resM = Math.round(newMinsTotal % 60);
+      let resH = Math.floor(newMinsTotal / 60);
+      let resM = Math.round(newMinsTotal % 60);
+      if (resM === 60) { resH++; resM = 0; }
 
-      const savedH = Math.floor(savedMinsTotal / 60);
-      const savedM = Math.round(savedMinsTotal % 60);
+      let savedH = Math.floor(savedMinsTotal / 60);
+      let savedM = Math.round(savedMinsTotal % 60);
+      if (savedM === 60) { savedH++; savedM = 0; }
 
       document.getElementById('speedLabel').textContent = `${currentSpeed}倍速での視聴時間`;
       document.getElementById('resPlayTime').textContent = resH > 0 ? `${resH} 時間 ${resM} 分` : `${resM} 分`;

@@ -80,8 +80,8 @@ input,select{min-height:48px;width:100%;border:1.5px solid var(--border);border-
 <script>
 function render(){
   var met=parseFloat(document.getElementById('act').value)||0;
-  var w=parseFloat(document.getElementById('weight').value)||0;
-  var m=parseFloat(document.getElementById('mins').value)||0;
+  var w=Math.max(0,parseFloat(document.getElementById('weight').value)||0);
+  var m=Math.max(0,parseFloat(document.getElementById('mins').value)||0);
   var kcal=met*w*(m/60)*1.05;
   document.getElementById('result').textContent='約 '+Math.round(kcal)+' kcal';
 }

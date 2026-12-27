@@ -75,10 +75,11 @@ input[type=number]{width:100%;min-height:48px;border:1.5px solid var(--border);b
 <script>
 var syncing=false;
 function fmt(v){return Math.round(v*100)/100;}
-function setFromC(c){syncing=true;document.getElementById('c').value=fmt(c);document.getElementById('f').value=fmt(c*9/5+32);document.getElementById('k').value=fmt(c+273.15);syncing=false;}
-document.getElementById('c').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(!isNaN(v))setFromC(v);});
-document.getElementById('f').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(!isNaN(v))setFromC((v-32)*5/9);});
-document.getElementById('k').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(!isNaN(v))setFromC(v-273.15);});
+function setFromC(c,src){syncing=true;if(src!=='c')document.getElementById('c').value=fmt(c);if(src!=='f')document.getElementById('f').value=fmt(c*9/5+32);if(src!=='k')document.getElementById('k').value=fmt(c+273.15);syncing=false;}
+function clearOthers(src){['c','f','k'].forEach(function(id){if(id!==src)document.getElementById(id).value='';});}
+document.getElementById('c').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(isFinite(v))setFromC(v,'c');else clearOthers('c');});
+document.getElementById('f').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(isFinite(v))setFromC((v-32)*5/9,'f');else clearOthers('f');});
+document.getElementById('k').addEventListener('input',function(){if(syncing)return;var v=parseFloat(this.value);if(isFinite(v))setFromC(v-273.15,'k');else clearOthers('k');});
 document.querySelectorAll('.chips button').forEach(function(b){b.addEventListener('click',function(){setFromC(parseFloat(b.dataset.c));});});
 setFromC(25);
 </script>

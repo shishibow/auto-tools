@@ -336,8 +336,8 @@
       const amt = parseFloat(document.getElementById('alcAmount').value) || 0;
       const resultArea = document.getElementById('result-area');
 
-      if (deg <= 0 || amt <= 0) {
-        alert('正しい度数と量を入力してください。');
+      if (weight <= 0 || deg <= 0 || deg > 100 || amt <= 0) {
+        alert('正しい体重・度数と量を入力してください。');
         return;
       }
 
@@ -348,8 +348,9 @@
       const burnRatePerHour = weight * 0.1;
       const totalHours = pureAlc / burnRatePerHour;
 
-      const h = Math.floor(totalHours);
-      const m = Math.round((totalHours - h) * 60);
+      let h = Math.floor(totalHours);
+      let m = Math.round((totalHours - h) * 60);
+      if (m === 60) { h++; m = 0; }
 
       document.getElementById('breakTimeVal').textContent = `約 ${h} 時間 ${m} 分`;
       document.getElementById('pureAlcVal').textContent = `${pureAlc.toFixed(1)} g`;
