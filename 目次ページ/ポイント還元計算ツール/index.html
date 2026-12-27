@@ -54,7 +54,7 @@ input{min-height:48px;width:100%;border:1.5px solid var(--border);border-radius:
 <label for="rate" style="margin-top:14px">ポイント還元率（%）</label>
 <input type="number" id="rate" value="10" inputmode="decimal" min="0" step="any">
 <div id="result" style="margin-top:14px"></div>
-<p class="hint">もらえるポイント＝購入金額×還元率、実質価格＝購入金額−もらえるポイントで計算しています。ポイントの有効期限や対象外商品はお店の条件で変わります。</p>
+<p class="hint">もらえるポイント＝購入金額×還元率（1pt＝1円、1pt未満は切り捨て）、実質価格＝購入金額−もらえるポイントで計算しています。還元率は0〜100%の範囲で計算します。ポイントの有効期限や対象外商品はお店の条件で変わります。</p>
 </div>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
@@ -71,9 +71,9 @@ input{min-height:48px;width:100%;border:1.5px solid var(--border);border-radius:
 <script>
 function yen(v){return Math.round(v).toLocaleString('ja-JP')+'円';}
 function render(){
-  var p=parseFloat(document.getElementById('price').value)||0;
-  var r=parseFloat(document.getElementById('rate').value)||0;
-  var pts=p*r/100;
+  var p=Math.max(0,Math.round(parseFloat(document.getElementById('price').value)||0));
+  var r=Math.min(100,Math.max(0,parseFloat(document.getElementById('rate').value)||0));
+  var pts=Math.floor(p*r/100);
   document.getElementById('result').innerHTML=
     '<div class="result-item"><span class="unit-name">もらえるポイント</span><span class="unit-val">'+yen(pts)+'</span></div>'+
     '<div class="result-item"><span class="unit-name">実質価格</span><span class="unit-val">'+yen(p-pts)+'</span></div>';

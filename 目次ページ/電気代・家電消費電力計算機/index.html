@@ -279,7 +279,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calcElec()">電気代を計算する</button>
+    <button type="button" class="btn-calc" onclick="calcElec(true)">電気代を計算する</button>
 
     <div id="result-area" class="card">
       <div class="main-box">
@@ -298,6 +298,7 @@
         </div>
       </div>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">1ヶ月は30日で計算しています。実際の電気代は契約プランの単価・基本料金・燃料費調整額などで変わるため、目安としてお使いください。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../ガソリン代・燃費計算機/"><span class="nt-icon">⛽</span><span><span class="nt-name">ガソリン代・燃費計算機</span><span class="nt-desc">走行距離から費用を計算</span></span><span class="nt-arrow">›</span></a>
@@ -315,17 +316,17 @@
   <script>
     function setWatt(w) {
       document.getElementById('watt').value = w;
-      calcElec();
+      calcElec(true);
     }
 
-    function calcElec() {
+    function calcElec(scroll) {
       const watt = parseFloat(document.getElementById('watt').value) || 0;
       const hours = parseFloat(document.getElementById('hours').value) || 0;
-      const rate = parseFloat(document.getElementById('pricePerKwh').value) || 31;
+      const rate = parseFloat(document.getElementById('pricePerKwh').value) || 0;
       const resultArea = document.getElementById('result-area');
 
-      if (watt <= 0 || hours <= 0 || rate <= 0) {
-        alert('数値を正しく入力してください。');
+      if (watt <= 0 || hours <= 0 || hours > 24 || rate <= 0) {
+        alert('数値を正しく入力してください（使用時間は1日24時間まで）。');
         return;
       }
 
@@ -339,7 +340,7 @@
       document.getElementById('resMonthPrice').textContent = `${Math.round(perMonth).toLocaleString()} 円`;
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', calcElec);

@@ -300,7 +300,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calcProfit()">利益を計算する</button>
+    <button type="button" class="btn-calc" onclick="calcProfit(true)">利益を計算する</button>
 
     <div id="result-area" class="card">
       <div class="main-box" id="mainResultBox">
@@ -320,6 +320,7 @@
         </div>
       </div>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">販売手数料は1円未満を切り捨てて計算しています。手数料率は各サービスの規定で変わる場合があるため、最新の料率は各サービスでご確認ください。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../割引・セール価格計算機/"><span class="nt-icon">🏷️</span><span><span class="nt-name">割引・セール価格計算機</span><span class="nt-desc">〇％OFF後の価格を計算</span></span><span class="nt-arrow">›</span></a>
@@ -342,17 +343,17 @@
       document.getElementById('btnMercari').classList.toggle('active', rate === 10);
       document.getElementById('btnRakuma').classList.toggle('active', rate === 6.6);
       document.getElementById('btnYahoo').classList.toggle('active', rate === 5);
-      calcProfit();
+      calcProfit(true);
     }
 
-    function calcProfit() {
-      const price = parseFloat(document.getElementById('sellPrice').value) || 0;
-      const shipping = parseFloat(document.getElementById('shippingCost').value) || 0;
-      const cost = parseFloat(document.getElementById('itemCost').value) || 0;
+    function calcProfit(scroll) {
+      const price = Math.round(parseFloat(document.getElementById('sellPrice').value) || 0);
+      const shipping = Math.round(parseFloat(document.getElementById('shippingCost').value) || 0);
+      const cost = Math.round(parseFloat(document.getElementById('itemCost').value) || 0);
       const resultArea = document.getElementById('result-area');
 
-      if (price <= 0) {
-        alert('販売価格を入力してください。');
+      if (price <= 0 || shipping < 0 || cost < 0) {
+        alert('販売価格と、0円以上の送料・原価を入力してください。');
         return;
       }
 
@@ -378,7 +379,7 @@
       document.getElementById('costTotalVal').textContent = `${totalCost.toLocaleString()} 円`;
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', calcProfit);

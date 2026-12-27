@@ -286,7 +286,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="compareItems()">コスパを比較する</button>
+    <button type="button" class="btn-calc" onclick="compareItems(true)">コスパを比較する</button>
 
     <div id="result-area" class="card">
       <div class="result-banner">
@@ -321,7 +321,7 @@
   <!-- admax -->
 
   <script>
-    function compareItems() {
+    function compareItems(scroll) {
       const priceA = parseFloat(document.getElementById('priceA').value) || 0;
       const amountA = parseFloat(document.getElementById('amountA').value) || 0;
       const priceB = parseFloat(document.getElementById('priceB').value) || 0;
@@ -335,8 +335,9 @@
       const unitPriceA = priceA / amountA;
       const unitPriceB = priceB / amountB;
 
-      document.getElementById('unitA').innerHTML = `${unitPriceA.toFixed(2)} <span style="font-size:0.75rem;">円/単位</span>`;
-      document.getElementById('unitB').innerHTML = `${unitPriceB.toFixed(2)} <span style="font-size:0.75rem;">円/単位</span>`;
+      const fmtUnit = v => v >= 0.01 ? v.toFixed(2) : Number(v.toPrecision(2)).toString();
+      document.getElementById('unitA').innerHTML = `${fmtUnit(unitPriceA)} <span style="font-size:0.75rem;">円/単位</span>`;
+      document.getElementById('unitB').innerHTML = `${fmtUnit(unitPriceB)} <span style="font-size:0.75rem;">円/単位</span>`;
 
       const boxA = document.getElementById('boxA');
       const boxB = document.getElementById('boxB');
@@ -346,7 +347,10 @@
       const winTitle = document.getElementById('winTitle');
       const diffText = document.getElementById('diffText');
 
-      if (unitPriceA < unitPriceB) {
+      if (Math.abs(unitPriceA - unitPriceB) / Math.max(unitPriceA, unitPriceB) < 0.0005) {
+        winTitle.textContent = 'どちらもほぼ同じコスパ！';
+        diffText.textContent = '1単位あたりの価格はほぼ同じです';
+      } else if (unitPriceA < unitPriceB) {
         boxA.classList.add('winner');
         const diffPercent = (((unitPriceB - unitPriceA) / unitPriceB) * 100).toFixed(1);
         winTitle.textContent = '商品 A の方がお得！';
@@ -362,7 +366,7 @@
       }
 
       document.getElementById('result-area').style.display = 'block';
-      document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
+      if (scroll) document.getElementById('result-area').scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', () => {

@@ -320,7 +320,7 @@
       <div id="errorMsg" class="error-msg">毎月の返済額が少なすぎて利息を上回っています。返済額を増やしてください。</div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calculateLoan()">シミュレーションする</button>
+    <button type="button" class="btn-calc" onclick="calculateLoan(true)">シミュレーションする</button>
 
     <div id="result-area" class="card" style="margin-top: 20px;">
       <span class="result-badge">計算結果</span>
@@ -359,6 +359,7 @@
         </tbody>
       </table>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">毎月同じ額を返済し、利息は残高に年利÷12をかけて計算する概算です。実際の返済額・利息は借入先の返済方式（元利均等・元金均等など）や端数処理で変わります。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../積立貯金シミュレーター/"><span class="nt-icon">🏦</span><span><span class="nt-name">積立貯金シミュレーター</span><span class="nt-desc">毎月の積立で将来の貯金額</span></span><span class="nt-arrow">›</span></a>
@@ -374,7 +375,7 @@
   <!-- admax -->
 
   <script>
-    function calculateLoan() {
+    function calculateLoan(scroll) {
       const principal = parseFloat(document.getElementById('principal').value) || 0;
       const annualRate = parseFloat(document.getElementById('annualRate').value) || 0;
       const monthlyPayment = parseFloat(document.getElementById('monthlyPayment').value) || 0;
@@ -382,9 +383,10 @@
       const resultArea = document.getElementById('result-area');
 
       errorMsg.style.display = 'none';
+      errorMsg.textContent = '毎月の返済額が少なすぎて利息を上回っています。返済額を増やしてください。';
 
-      if (principal <= 0 || monthlyPayment <= 0) {
-        alert('借入総額と毎月の返済額は0より大きい値を入力してください。');
+      if (principal <= 0 || monthlyPayment <= 0 || annualRate < 0) {
+        alert('借入総額と毎月の返済額は0より大きい値、年利は0以上の値を入力してください。');
         return;
       }
 
@@ -414,16 +416,17 @@
         // シミュレーションループ（上限600ヶ月＝50年）
         while (balance > 0 && months < 600) {
           let interest = balance * monthlyRate;
-          let principalPaid = monthlyPayment - interest;
-          
-          if (balance < principalPaid) {
-            principalPaid = balance;
-            interest = 0; // 最終回調整
-          }
+          let principalPaid = Math.min(balance, monthlyPayment - interest);
 
           totalInterest += interest;
           balance -= principalPaid;
           months++;
+        }
+        if (balance > 0) {
+          errorMsg.textContent = 'この返済額では50年（600回）以内に完済しません。返済額を増やしてください。';
+          errorMsg.style.display = 'block';
+          resultArea.style.display = 'none';
+          return;
         }
       }
 
@@ -450,7 +453,7 @@
       document.getElementById('resTotalVal').textContent = `${Math.round(totalPayment).toLocaleString()} 円`;
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', () => {

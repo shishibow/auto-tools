@@ -97,7 +97,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:12px}
 <input type="range" id="nightRange" min="0" max="120" step="0.5" value="0"></div>
 <div class="slider-row"><div class="sr-head"><span>法定休日の労働</span><span class="sr-val" id="holHVal">0時間</span></div>
 <input type="range" id="holRange" min="0" max="80" step="0.5" value="0"></div>
-<p class="hint">法定の割増率（時間外25%・月60時間超50%・休日35%・深夜はさらに+25%）で計算した目安です。基礎になる月給には、家族手当・通勤手当など法律で除ける手当は含めません。会社の規定が法定より高い場合はそちらが優先されます。固定残業代がある場合は、その額と見比べてください。</p>
+<p class="hint">法定の割増率（時間外25%・月60時間超50%・休日35%・深夜はさらに+25%）で計算した目安です。基礎になる月給には、家族手当・通勤手当など法律で除ける手当は含めません。会社の規定が法定より高い場合はそちらが優先されます。固定残業代がある場合は、その額と見比べてください。深夜の時間は時間外・休日労働と重なった分だけ入力してください（割増が重なって加算されます）。会社の所定休日に働いた分は、法定休日でなければ35%ではなく時間外労働として扱われるのが原則です。</p>
 </div>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
@@ -128,7 +128,7 @@ function update(){
   $('payVal').textContent=$('payRange').value+'万円';$('schedVal').textContent=sched+'時間';
   $('otHVal').textContent=ot+'時間';$('nightHVal').textContent=night+'時間';$('holHVal').textContent=hol+'時間';
   var r=calcOvertime(pay,sched,ot,night,hol);
-  $('totalVal').textContent=yen(r.total);
+  $('totalVal').textContent=(Math.round(r.ot)+Math.round(r.ot60)+Math.round(r.night)+Math.round(r.hol)).toLocaleString('ja-JP');
   $('hourlySub').textContent='1時間あたりの基礎額 約'+yen(r.hourly)+'円';
   $('otVal').textContent=yen(r.ot)+'円';$('ot60Val').textContent=yen(r.ot60)+'円';
   $('nightVal').textContent=yen(r.night)+'円';$('holVal').textContent=yen(r.hol)+'円';

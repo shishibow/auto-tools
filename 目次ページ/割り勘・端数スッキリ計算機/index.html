@@ -337,7 +337,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calculateSplit()">割り勘を計算する</button>
+    <button type="button" class="btn-calc" onclick="calculateSplit(true)">割り勘を計算する</button>
 
     <div id="result-area" class="card" style="margin-top: 20px;">
       <span class="result-badge">計算結果</span>
@@ -366,7 +366,7 @@
             <td id="resDifference">0 円</td>
           </tr>
           <tr style="border-top: 1.5px solid var(--border);">
-            <td><strong>単純均等割り（端数切捨前）</strong></td>
+            <td><strong>単純均等割り（1円単位に四捨五入）</strong></td>
             <td id="resExactPerPerson">0 円</td>
           </tr>
         </tbody>
@@ -387,15 +387,15 @@
   <!-- admax -->
 
   <script>
-    function calculateSplit() {
-      const totalAmount = parseFloat(document.getElementById('totalAmount').value) || 0;
+    function calculateSplit(scroll) {
+      const totalAmount = Math.round(parseFloat(document.getElementById('totalAmount').value) || 0);
       const headCount = parseInt(document.getElementById('headCount').value) || 0;
       const roundUnit = parseInt(document.getElementById('roundUnit').value) || 1;
-      const organizerExtra = parseFloat(document.getElementById('organizerExtra').value) || 0;
+      const organizerExtra = Math.round(parseFloat(document.getElementById('organizerExtra').value) || 0);
       const resultArea = document.getElementById('result-area');
 
-      if (totalAmount <= 0 || headCount < 2) {
-        alert('正しい金額と2名以上の人数を入力してください。');
+      if (totalAmount <= 0 || headCount < 2 || organizerExtra < 0 || organizerExtra > totalAmount) {
+        alert('正しい金額と2名以上の人数を入力してください。幹事の負担割増は合計金額以下にしてください。');
         return;
       }
 
@@ -442,7 +442,7 @@
       }
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', () => {

@@ -251,7 +251,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calcChange()">お釣りを計算する</button>
+    <button type="button" class="btn-calc" onclick="calcChange(true)">お釣りを計算する</button>
 
     <div id="result-area" class="card">
       <div class="main-box">
@@ -263,6 +263,7 @@
         <!-- JSで硬貨・紙幣の内訳を表示 -->
       </div>
     </div>
+    <p style="font-size:0.8rem;color:#64748b;line-height:1.6;margin:0 4px 16px;">お釣りでは通常使われない2,000円札は除いて、最小枚数を計算しています。</p>
     <div class="next-tools">
       <div class="nt-title">つぎのツール</div>
       <a href="../割り勘・端数スッキリ計算機/"><span class="nt-icon">👥</span><span><span class="nt-name">端数スッキリ割り勘計算機</span><span class="nt-desc">キリのいい金額で割り勘</span></span><span class="nt-arrow">›</span></a>
@@ -290,12 +291,16 @@
       { name: '1円玉', val: 1 }
     ];
 
-    function calcChange() {
+    function calcChange(scroll) {
       const price = parseInt(document.getElementById('price').value) || 0;
       const payment = parseInt(document.getElementById('payment').value) || 0;
       const resultArea = document.getElementById('result-area');
       const grid = document.getElementById('coinGrid');
 
+      if (price < 0 || payment < 0) {
+        alert('0円以上の金額を入力してください。');
+        return;
+      }
       if (payment < price) {
         alert('お預かり金額が請求額より少なくなっています。');
         return;
@@ -325,7 +330,7 @@
       }
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', calcChange);

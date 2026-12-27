@@ -392,7 +392,7 @@
       <div class="result-box">
         <div class="result-sub">目標までの期間（今の積立ペース）</div>
         <div class="result-big" id="resGoal">-</div>
-        <div class="result-sub">※ 利息への税金（約20%）は計算に含みません</div>
+        <div class="result-sub">※ 毎月末に積み立てる前提の複利計算です。利息への税金（約20%）は計算に含みません</div>
       </div>
     </div>
 
@@ -413,7 +413,7 @@
   <script>
     'use strict';
     var $ = function (id) { return document.getElementById(id); };
-    function yen(n) { return Math.round(n).toLocaleString('ja-JP') + ' 円'; }
+    function yen(n) { return isFinite(n) ? Math.round(n).toLocaleString('ja-JP') + ' 円' : '—'; }
     function calc() {
       var P = Math.max(0, parseFloat($('inMonthly').value) || 0);
       var annual = Math.max(0, parseFloat($('inRate').value) || 0) / 100;

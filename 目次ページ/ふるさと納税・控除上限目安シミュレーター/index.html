@@ -104,7 +104,7 @@ th{color:var(--text-muted);font-weight:700}
     <input type="range" id="depRange" min="0" max="3" step="1" value="0">
     <div class="sr-ends"><span>0人</span><span>3人</span></div>
   </div>
-  <p class="hint">社会保険料は年収の約14.7%として概算しています。住宅ローン控除や医療費控除がある場合、上限額は小さくなります。正確な金額はお住まいの自治体のシミュレーションや税理士への確認をおすすめします。</p>
+  <p class="hint">2026・2027年分の控除（給与所得控除は最低74万円、所得税の基礎控除は合計所得489万円以下で104万円、住民税の基礎控除43万円）で計算しています。社会保険料は年収の約14.7%として概算し、扶養家族は一般扶養（所得税38万円・住民税33万円）、調整控除は含めていません。住宅ローン控除や医療費控除がある場合、上限額は小さくなります。正確な金額はお住まいの自治体のシミュレーションや税理士への確認をおすすめします。</p>
 </div>
 
     <div class="next-tools">
@@ -118,13 +118,19 @@ th{color:var(--text-muted);font-weight:700}
 <!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
 <script>
 /* 給与所得控除（純粋関数・検証用） */
+/* 2026・2027年分の給与所得控除（最低74万円） */
 function salaryDeduction(income){
-  if(income<=1625000)return 550000;
-  if(income<=1800000)return income*0.4-100000;
+  if(income<=2200000)return 740000;
   if(income<=3600000)return income*0.3+80000;
   if(income<=6600000)return income*0.2+440000;
   if(income<=8500000)return income*0.1+1100000;
   return 1950000;
+}
+/* 2026・2027年分の所得税の基礎控除（合計所得金額で判定） */
+function basicDeduction(salaryIncome){
+  if(salaryIncome<=4890000)return 1040000;
+  if(salaryIncome<=6550000)return 670000;
+  return 620000;
 }
 /* 所得税率と控除額（純粋関数・検証用） */
 function incomeTaxRate(taxable){
@@ -142,15 +148,17 @@ function furusatoLimit(incomeMan,spouse,dependents){
   var income=incomeMan*10000;
   var salaryIncome=income-salaryDeduction(income);
   var social=Math.round(income*0.147);
-  var spouseDeduction=spouse?380000:0;
+  /* 配偶者控除は本人の合計所得900万円超で減額、1000万円超で対象外。扶養は一般扶養の額 */
+  var spouseDeduction=!spouse?0:(salaryIncome<=9000000?380000:(salaryIncome<=9500000?260000:(salaryIncome<=10000000?130000:0)));
+  var spouseResident=!spouse?0:(salaryIncome<=9000000?330000:(salaryIncome<=9500000?220000:(salaryIncome<=10000000?110000:0)));
   var depDeduction=dependents*380000;
-  var taxableIncome=Math.max(0,salaryIncome-480000-social-spouseDeduction-depDeduction);
-  var residentBase=Math.max(0,salaryIncome-430000-social-spouseDeduction-depDeduction);
+  var depResident=dependents*330000;
+  var taxableIncome=Math.max(0,salaryIncome-basicDeduction(salaryIncome)-social-spouseDeduction-depDeduction);
+  var residentBase=Math.max(0,salaryIncome-430000-social-spouseResident-depResident);
   var residentTax=residentBase*0.10;
   var t=incomeTaxRate(taxableIncome);
   var denom=0.90-t.rate*1.021;
-  var limit=residentTax*0.20/denom+2000;
-  if(limit<2000)limit=2000;
+  var limit=residentTax>0?residentTax*0.20/denom+2000:0;
   return {
     limit:Math.floor(limit/1000)*1000,
     salaryIncome:Math.round(salaryIncome),
@@ -186,7 +194,8 @@ function render(){
   var pct=r.limit/(incomeMan*10000)*100;
   pctVal.textContent='年収の約 '+pct.toFixed(1)+'%';
   barFill.style.width=Math.min(100,pct*4)+'%';
-  limitSub.textContent='この金額までの寄付なら、実質負担は約2,000円の目安です';
+  limitSub.textContent=r.limit>0?'この金額までの寄付なら、実質負担は約2,000円の目安です'
+    :'住民税の所得割がかからない見込みのため、控除の目安は出ません';
   detailTable.innerHTML=
     '<tr><th>年収</th><td>'+fmt(incomeMan*10000)+'円</td></tr>'+
     '<tr><th>給与所得（給与所得控除後）</th><td>'+fmt(r.salaryIncome)+'円</td></tr>'+

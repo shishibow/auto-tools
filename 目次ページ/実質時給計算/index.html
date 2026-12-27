@@ -418,7 +418,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calculateWage()">実質時給を計算する</button>
+    <button type="button" class="btn-calc" onclick="calculateWage(true)">実質時給を計算する</button>
 
     <div id="result-area" class="card" style="margin-top: 20px;">
       <span class="result-badge">計算結果</span>
@@ -488,21 +488,22 @@
   <!-- admax -->
 
   <script>
-    function calculateWage() {
-      const monthlyNet = parseFloat(document.getElementById('monthlyNetPay').value) || 0;
-      const bonusNet = parseFloat(document.getElementById('bonusNetPay').value) || 0;
+    function calculateWage(scroll) {
+      const nonNeg = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+      const monthlyNet = nonNeg('monthlyNetPay');
+      const bonusNet = nonNeg('bonusNetPay');
       const monthlyIncome = monthlyNet + (bonusNet / 12);
 
-      const workDays = parseFloat(document.getElementById('workDays').value) || 0;
-      const dailyHours = parseFloat(document.getElementById('dailyHours').value) || 0;
-      const overtimeHours = parseFloat(document.getElementById('overtimeHours').value) || 0;
-      const commuteHoursDaily = parseFloat(document.getElementById('commuteHoursDaily').value) || 0;
-      const prepTimeDaily = parseFloat(document.getElementById('prepTimeDaily').value) || 0;
-      const unpaidWorkHours = parseFloat(document.getElementById('unpaidWorkHours').value) || 0;
+      const workDays = nonNeg('workDays');
+      const dailyHours = nonNeg('dailyHours');
+      const overtimeHours = nonNeg('overtimeHours');
+      const commuteHoursDaily = nonNeg('commuteHoursDaily');
+      const prepTimeDaily = nonNeg('prepTimeDaily');
+      const unpaidWorkHours = nonNeg('unpaidWorkHours');
 
-      const clothes = parseFloat(document.getElementById('clothesCost').value) || 0;
-      const social = parseFloat(document.getElementById('socialCost').value) || 0;
-      const lunch = parseFloat(document.getElementById('lunchCost').value) || 0;
+      const clothes = nonNeg('clothesCost');
+      const social = nonNeg('socialCost');
+      const lunch = nonNeg('lunchCost');
       const totalExpense = clothes + social + lunch;
 
       const baseContractHours = workDays * dailyHours;
@@ -511,7 +512,7 @@
       const totalExtraHours = overtimeHours + extraCommute + extraPrep + unpaidWorkHours;
       const totalConstrainedHours = baseContractHours + totalExtraHours;
 
-      const pureIncome = Math.max(0, monthlyIncome - totalExpense);
+      const pureIncome = monthlyIncome - totalExpense;
 
       const nominalWage = baseContractHours > 0 ? Math.round(monthlyIncome / baseContractHours) : 0;
 
@@ -520,7 +521,7 @@
 
       document.getElementById('resRealWage').innerHTML = `${realWage.toLocaleString()} <span>円/時間</span>`;
       document.getElementById('resNominalWage').textContent = `${nominalWage.toLocaleString()} 円`;
-      document.getElementById('resDiffWage').textContent = `-${diffWage.toLocaleString()} 円`;
+      document.getElementById('resDiffWage').textContent = `${diffWage >= 0 ? '-' : '+'}${Math.abs(diffWage).toLocaleString()} 円`;
 
       document.getElementById('resMonthlyNetIncome').textContent = `${Math.round(monthlyIncome).toLocaleString()} 円`;
       document.getElementById('resTotalExpense').textContent = `-${totalExpense.toLocaleString()} 円`;
@@ -531,10 +532,12 @@
       document.getElementById('resTotalHours').textContent = `${totalConstrainedHours.toFixed(1)} 時間`;
 
       let comment = "";
-      const tokyoMinWage = 1113;
+      const tokyoMinWage = 1280; // 東京都最低賃金（2026年10月1日から）
 
-      if (realWage < tokyoMinWage) {
-        comment = `⚠️ <strong>要注意:</strong> あなたの実質時給は地域最低賃金（約1,100円前後）を下回っている可能性があります。通勤時間や自腹出費が大きな負担になっています。働き方の見直しやリモート化の検討が有効です。`;
+      if (totalConstrainedHours <= 0 || monthlyIncome <= 0) {
+        comment = `手取り収入と拘束時間を入力すると、実質時給を判定します。`;
+      } else if (realWage < tokyoMinWage) {
+        comment = `⚠️ <strong>要注意:</strong> あなたの実質時給は東京都の最低賃金（2026年10月から1,280円）を下回っています。最低賃金は都道府県ごとに異なるため、お住まいの地域の額とも見比べてください。通勤時間や自腹出費が大きな負担になっています。働き方の見直しやリモート化の検討が有効です。`;
       } else if (diffWage > 800) {
         comment = `💡 <strong>乖離大:</strong> 表向きの時給と比べて<strong>毎時 ${diffWage.toLocaleString()}円</strong> 目減りしています。主な原因は長時間の通勤や業務外拘束です。通勤の短縮や出費の見直しで大きく改善できます。`;
       } else {
@@ -545,7 +548,7 @@
 
       const resultArea = document.getElementById('result-area');
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', () => {

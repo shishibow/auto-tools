@@ -78,17 +78,19 @@ input{width:100%;min-height:48px;border:1.5px solid var(--border);border-radius:
 <script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script>
 <!-- admax -->
 <script>
-function yen(v){return Math.round(v).toLocaleString()+'円';}
+function yen(v){return isFinite(v)?Math.round(v).toLocaleString()+'円':'—';}
 function render(){
-  var p=parseFloat(document.getElementById('principal').value)||0;
-  var r=(parseFloat(document.getElementById('rate').value)||0)/100;
-  var t=parseFloat(document.getElementById('years').value)||0;
+  var p=Math.max(0,parseFloat(document.getElementById('principal').value)||0);
+  var r=Math.max(0,parseFloat(document.getElementById('rate').value)||0)/100;
+  var t=Math.max(0,parseFloat(document.getElementById('years').value)||0);
   var s=p*(1+r*t), c=p*Math.pow(1+r,t);
   document.getElementById('simpleTotal').textContent=yen(s);
   document.getElementById('simpleInt').textContent=yen(s-p);
   document.getElementById('compoundTotal').textContent=yen(c);
   document.getElementById('compoundInt').textContent=yen(c-p);
-  document.getElementById('diff').textContent='複利のほうが '+yen(c-s)+' 多い';
+  var d=c-s;
+  document.getElementById('diff').textContent=!isFinite(d)?'金額が大きすぎて表示できません':
+    (Math.round(d)===0?'単利と複利はほぼ同じです':'複利のほうが '+yen(Math.abs(d))+(d>0?' 多い':' 少ない'));
 }
 ['principal','rate','years'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
 render();

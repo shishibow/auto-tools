@@ -254,7 +254,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-calc" onclick="calcFuel()">ガソリン代を計算する</button>
+    <button type="button" class="btn-calc" onclick="calcFuel(true)">ガソリン代を計算する</button>
 
     <div id="result-area" class="card">
       <div class="main-box">
@@ -288,7 +288,7 @@
   <!-- admax -->
 
   <script>
-    function calcFuel() {
+    function calcFuel(scroll) {
       const dist = parseFloat(document.getElementById('distance').value) || 0;
       const eff = parseFloat(document.getElementById('fuelEff').value) || 0;
       const price = parseFloat(document.getElementById('gasPrice').value) || 0;
@@ -301,14 +301,14 @@
 
       const liters = dist / eff;
       const total = Math.round(liters * price);
-      const perKm = (total / dist).toFixed(1);
+      const perKm = (price / eff).toFixed(1);
 
       document.getElementById('resTotalPrice').textContent = `${total.toLocaleString()} 円`;
-      document.getElementById('resFuelLiters').textContent = `${liters.toFixed(1)} L`;
+      document.getElementById('resFuelLiters').textContent = `${liters >= 1 ? liters.toFixed(1) : liters.toFixed(2)} L`;
       document.getElementById('resCostPerKm').textContent = `${perKm} 円/km`;
 
       resultArea.style.display = 'block';
-      resultArea.scrollIntoView({ behavior: 'smooth' });
+      if (scroll) resultArea.scrollIntoView({ behavior: 'smooth' });
     }
 
     window.addEventListener('DOMContentLoaded', calcFuel);
