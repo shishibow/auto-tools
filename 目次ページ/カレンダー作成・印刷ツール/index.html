@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カレンダー作成・印刷ツール - 印とメモを付けてA4に印刷</title>
+<meta name="description" content="祝日入りの月カレンダーを作ってA4横に印刷できます。日曜始まり・月曜始まりの切り替え、日付ごとの印とメモ付き。メモは端末に保存されます。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%82%AB%E3%83%AC%E3%83%B3%E3%83%80%E3%83%BC%E4%BD%9C%E6%88%90%E3%83%BB%E5%8D%B0%E5%88%B7%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:title" content="カレンダー作成・印刷ツール - 印とメモを付けてA4に印刷">
+  <meta property="og:description" content="祝日入りの月カレンダーを作ってA4横に印刷できます。日曜始まり・月曜始まりの切り替え、日付ごとの印とメモ付き。メモは端末に保存されます。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%82%AB%E3%83%AC%E3%83%B3%E3%83%80%E3%83%BC%E4%BD%9C%E6%88%90%E3%83%BB%E5%8D%B0%E5%88%B7%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+
+.cal-title{text-align:center;font-size:1.5rem;font-weight:900;color:var(--primary);margin-bottom:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-head{text-align:center;font-weight:800;font-size:.85rem;padding:6px 0;color:var(--text-muted)}
+.cal-head.sun{color:#dc2626}.cal-head.sat{color:#2563eb}
+.cal-day{min-height:72px;border:1.5px solid var(--border);border-radius:10px;padding:4px 6px;cursor:pointer;background:#fff;text-align:left;font-family:inherit;color:var(--text)}
+.cal-day .d-num{font-weight:800;font-size:1rem}
+.cal-day.other{opacity:.35}
+.cal-day.today{border-color:var(--primary);background:var(--primary-light)}
+.cal-day.selected{outline:3px solid var(--primary);outline-offset:-3px}
+.cal-day.sun .d-num{color:#dc2626}.cal-day.sat .d-num{color:#2563eb}
+.cal-day .d-mark{color:#dc2626;font-weight:900;margin-left:4px}
+.cal-day.holiday .d-num{color:#dc2626}
+.cal-day .d-holiday{display:block;font-size:.62rem;line-height:1.3;color:#dc2626;font-weight:700;word-break:break-all}
+.cal-day .d-memo{display:block;font-size:.68rem;line-height:1.35;color:var(--text-muted);word-break:break-all}
+@media print{
+  body{padding:0;background:#fff}
+  .container>*{display:none!important}
+  #calCard{display:block!important;border:none;padding:0}
+  .cal-day{min-height:110px}
+  @page{size:A4 landscape;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div class="container wide">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../time.html">⏰ 時間の一覧</a></nav>
+<header><h1>カレンダー作成・印刷</h1><p class="subtitle">印とメモを付けて、紙に貼る</p></header>
+
+<div class="card">
+<div class="btn-row" style="margin-top:0">
+<button type="button" class="btn sub" id="prevBtn" style="margin-top:0">← 前の月</button>
+<button type="button" class="btn sub" id="todayBtn" style="margin-top:0">今月</button>
+<button type="button" class="btn sub" id="nextBtn" style="margin-top:0">次の月 →</button>
+</div>
+<span class="field-label">週の始まり</span>
+<div class="chip-row" id="startChips">
+<button type="button" class="chip on" data-v="sun">日曜始まり</button>
+<button type="button" class="chip" data-v="mon">月曜始まり</button>
+</div>
+<p class="hint">日付をタップすると選べます。印とメモはこの端末に保存され、印刷にも出ます。</p>
+</div>
+<div class="card" id="calCard">
+<div class="cal-title" id="calTitle"></div>
+<div class="cal-grid" id="calGrid"></div>
+</div>
+<div class="card">
+<span class="field-label" id="selLabel">日付を選んでください</span>
+<div class="chip-row" id="markChips">
+<button type="button" class="chip" data-v="">印なし</button>
+<button type="button" class="chip" data-v="○">○</button>
+<button type="button" class="chip" data-v="★">★</button>
+<button type="button" class="chip" data-v="休">休</button>
+<button type="button" class="chip" data-v="予">予</button>
+</div>
+<span class="field-label">メモ</span>
+<input type="text" id="memoInput" placeholder="例：通院 10時" maxlength="30">
+<button type="button" class="btn" id="printBtn">印刷する（A4横）</button>
+<p class="hint">印刷画面で用紙をA4・横向きにすると、1か月が1ページに収まります。日本の祝日・振替休日・国民の休日を表示します。</p>
+</div>
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../日数計算・日付カウントツール/"><span class="nt-icon">📅</span><span><span class="nt-name">日数計算・日付カウントツール</span><span class="nt-desc">日付の差・〇日後を計算</span></span><span class="nt-arrow">›</span></a>
+      <a href="../年齢・和暦西暦早見計算機/"><span class="nt-icon">🗓️</span><span><span class="nt-name">年齢・和暦西暦早見計算機</span><span class="nt-desc">満年齢・和暦を相互変換</span></span><span class="nt-arrow">›</span></a>
+      <a href="../推し活・イベントカウントダウンタイマー/"><span class="nt-icon">✨</span><span><span class="nt-name">推し活・イベントカウントダウンタイマー</span><span class="nt-desc">イベントまでの残り時間</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">カレンダー作成・印刷ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* カレンダー計算（純粋関数・検証用） */
+function daysInMonth(y,m){return new Date(y,m,0).getDate();} /* m:1-12 */
+function calendarMatrix(y,m,mondayStart){
+  var first=new Date(y,m-1,1);
+  var offset=mondayStart?(first.getDay()+6)%7:first.getDay();
+  var cells=[];
+  for(var i=0;i<42;i++){
+    var d=new Date(y,m-1,1-offset+i);
+    cells.push({y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),
+      inMonth:d.getMonth()===m-1,weekday:d.getDay()});
+  }
+  return cells;
+}
+function dateKey(y,m,d){
+  return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;
+}
+
+/* 日本の祝日（固定日・第n月曜・春分秋分の近似式・振替休日・国民の休日） */
+function nthMonday(y,m,n){
+  var first=new Date(y,m-1,1);
+  return 1+((8-first.getDay())%7)+(n-1)*7;
+}
+function japanHolidays(y){
+  var map={};
+  function add(m,d,name){map[dateKey(y,m,d)]=name;}
+  add(1,1,'元日');add(1,nthMonday(y,1,2),'成人の日');
+  add(2,11,'建国記念の日');add(2,23,'天皇誕生日');
+  var t=y-1980;
+  add(3,Math.floor(20.8431+0.242194*t-Math.floor(t/4)),'春分の日');
+  add(4,29,'昭和の日');add(5,3,'憲法記念日');add(5,4,'みどりの日');add(5,5,'こどもの日');
+  add(7,nthMonday(y,7,3),'海の日');add(8,11,'山の日');
+  add(9,nthMonday(y,9,3),'敬老の日');
+  add(9,Math.floor(23.2488+0.242194*t-Math.floor(t/4)),'秋分の日');
+  add(10,nthMonday(y,10,2),'スポーツの日');
+  add(11,3,'文化の日');add(11,23,'勤労感謝の日');
+  /* 国民の休日: 前日と翌日がともに祝日の平日 */
+  var citizens=[];
+  for(var m=1;m<=12;m++)for(var d=1;d<=daysInMonth(y,m);d++){
+    var cur=new Date(y,m-1,d);
+    if(map[dateKey(y,m,d)]||cur.getDay()===0)continue;
+    var prev=new Date(y,m-1,d-1),next=new Date(y,m-1,d+1);
+    var pk=dateKey(prev.getFullYear(),prev.getMonth()+1,prev.getDate());
+    var nk=dateKey(next.getFullYear(),next.getMonth()+1,next.getDate());
+    if(map[pk]&&map[nk])citizens.push(dateKey(y,m,d));
+  }
+  citizens.forEach(function(k){map[k]='国民の休日';});
+  /* 振替休日: 日曜の祝日の後、最も近い祝日でない日 */
+  Object.keys(map).slice().forEach(function(k){
+    var parts=k.split('-'),dt=new Date(+parts[0],+parts[1]-1,+parts[2]);
+    if(dt.getDay()!==0||map[k]==='国民の休日')return;
+    var sub=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+1);
+    while(map[dateKey(sub.getFullYear(),sub.getMonth()+1,sub.getDate())]){
+      sub=new Date(sub.getFullYear(),sub.getMonth(),sub.getDate()+1);
+    }
+    if(sub.getFullYear()===y){
+      map[dateKey(sub.getFullYear(),sub.getMonth()+1,sub.getDate())]='振替休日';
+    }
+  });
+  return map;
+}
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+var now=new Date(),viewY=now.getFullYear(),viewM=now.getMonth()+1;
+var mondayStart=false,selected=null,marks={};
+try{marks=JSON.parse(localStorage.getItem('cal-marks')||'{}');}catch(e){marks={};}
+function saveMarks(){try{localStorage.setItem('cal-marks',JSON.stringify(marks));}catch(e){}}
+var WD=['日','月','火','水','木','金','土'];
+function render(){
+  $('calTitle').textContent=viewY+'年'+viewM+'月';
+  var grid=$('calGrid');grid.innerHTML='';
+  var order=mondayStart?[1,2,3,4,5,6,0]:[0,1,2,3,4,5,6];
+  order.forEach(function(w){
+    var h=document.createElement('div');
+    h.className='cal-head'+(w===0?' sun':w===6?' sat':'');
+    h.textContent=WD[w];grid.appendChild(h);
+  });
+  var todayKey=dateKey(now.getFullYear(),now.getMonth()+1,now.getDate());
+  var holidayCache={};
+  function holidayName(c){if(!holidayCache[c.y])holidayCache[c.y]=japanHolidays(c.y);return holidayCache[c.y][dateKey(c.y,c.m,c.d)];}
+  calendarMatrix(viewY,viewM,mondayStart).forEach(function(c){
+    var key=dateKey(c.y,c.m,c.d),mk=marks[key]||{};
+    var b=document.createElement('button');b.type='button';
+    var hol=holidayName(c);
+    b.className='cal-day'+(c.inMonth?'':' other')+(key===todayKey?' today':'')
+      +(selected===key?' selected':'')+(c.weekday===0?' sun':c.weekday===6?' sat':'')
+      +(hol?' holiday':'');
+    var num=document.createElement('span');num.className='d-num';num.textContent=c.d;
+    b.appendChild(num);
+    if(hol){var hs=document.createElement('span');hs.className='d-holiday';hs.textContent=hol;b.appendChild(hs);}
+    if(mk.mark){var s=document.createElement('span');s.className='d-mark';s.textContent=mk.mark;b.appendChild(s);}
+    if(mk.memo){var mm=document.createElement('span');mm.className='d-memo';mm.textContent=mk.memo;b.appendChild(mm);}
+    b.addEventListener('click',function(){
+      selected=key;
+      $('selLabel').textContent=c.y+'年'+c.m+'月'+c.d+'日（'+WD[c.weekday]+'）';
+      $('memoInput').value=(marks[key]||{}).memo||'';
+      syncMarkChips();render();
+    });
+    grid.appendChild(b);
+  });
+}
+function syncMarkChips(){
+  var cur=selected?(marks[selected]||{}).mark||'':'';
+  document.querySelectorAll('#markChips .chip').forEach(function(c){
+    c.classList.toggle('on',c.dataset.v===cur);
+  });
+}
+document.querySelectorAll('#markChips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    if(!selected)return;
+    marks[selected]=marks[selected]||{};
+    marks[selected].mark=c.dataset.v;
+    if(!marks[selected].mark&&!marks[selected].memo)delete marks[selected];
+    saveMarks();syncMarkChips();render();
+  });
+});
+$('memoInput').addEventListener('input',function(){
+  if(!selected)return;
+  marks[selected]=marks[selected]||{};
+  marks[selected].memo=this.value.trim();
+  if(!marks[selected].mark&&!marks[selected].memo)delete marks[selected];
+  saveMarks();render();
+});
+$('prevBtn').addEventListener('click',function(){
+  viewM--;if(viewM<1){viewM=12;viewY--;}render();
+});
+$('nextBtn').addEventListener('click',function(){
+  viewM++;if(viewM>12){viewM=1;viewY++;}render();
+});
+$('todayBtn').addEventListener('click',function(){
+  viewY=now.getFullYear();viewM=now.getMonth()+1;render();
+});
+document.querySelectorAll('#startChips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    mondayStart=c.dataset.v==='mon';
+    document.querySelectorAll('#startChips .chip').forEach(function(x){x.classList.toggle('on',x===c);});
+    render();
+  });
+});
+$('printBtn').addEventListener('click',function(){window.print();});
+render();
+}
+
+</script>
+</body>
+</html>

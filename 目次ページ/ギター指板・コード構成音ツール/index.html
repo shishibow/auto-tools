@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ギター指板・コード構成音ツール - コードの音が指板のどこにあるか</title>
+<meta name="description" content="ルート音とコードの種類を選ぶと、構成音がギター指板のどこにあるかを0〜12フレットで表示します。カポを使ったときの押さえ方の形も分かります。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%82%AE%E3%82%BF%E3%83%BC%E6%8C%87%E6%9D%BF%E3%83%BB%E3%82%B3%E3%83%BC%E3%83%89%E6%A7%8B%E6%88%90%E9%9F%B3%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:title" content="ギター指板・コード構成音ツール - コードの音が指板のどこにあるか">
+  <meta property="og:description" content="ルート音とコードの種類を選ぶと、構成音がギター指板のどこにあるかを0〜12フレットで表示します。カポを使ったときの押さえ方の形も分かります。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%82%AE%E3%82%BF%E3%83%BC%E6%8C%87%E6%9D%BF%E3%83%BB%E3%82%B3%E3%83%BC%E3%83%89%E6%A7%8B%E6%88%90%E9%9F%B3%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+
+.fret-wrap{overflow-x:auto;padding-bottom:6px}
+#fretboard{display:grid;gap:0;min-width:640px}
+.fb-cell{height:48px;border-right:2px solid #cbd5e1;border-bottom:1px solid #e6e8f0;display:flex;align-items:center;justify-content:center;position:relative;font-size:.72rem;color:var(--text-muted);font-weight:700}
+.fb-cell.head{height:36px;border-bottom:2px solid #cbd5e1}
+.fb-cell.open{border-right:5px solid #94a3b8}
+.fb-cell.strlabel{justify-content:flex-start;font-size:.8rem;color:var(--text);border-right:none;white-space:nowrap}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800}
+.dot.root{background:#dc2626}
+</style>
+</head>
+<body>
+<div class="container wide">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../lifestyle.html">🏠 生活・趣味の一覧</a></nav>
+<header><h1>ギター指板・コード構成音</h1><p class="subtitle">コードの音は指板のどこにある？</p></header>
+
+<div class="card">
+<span class="field-label">ルート音</span>
+<div class="chip-row" id="rootChips"></div>
+<span class="field-label">コードの種類</span>
+<div class="chip-row" id="typeChips"></div>
+<div class="slider-row"><div class="sr-head"><span>カポ</span><span class="sr-val" id="capoVal"></span></div>
+<input type="range" id="capoRange" min="0" max="7" step="1" value="0"></div>
+<p class="hint" id="chordInfo"></p>
+</div>
+<div class="card">
+<div class="fret-wrap"><div id="fretboard"></div></div>
+<p class="hint">赤い丸がルート音、青い丸がその他の構成音です。数字は音名、左端は開放弦（0フレット）。チューニングは標準（6弦E・5弦A・4弦D・3弦G・2弦B・1弦e）です。</p>
+<p class="hint">C#はD♭、D#はE♭、F#はG♭、G#はA♭、A#はB♭と同じ音です。</p>
+</div>
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../楽器チューナー/"><span class="nt-icon">🎵</span><span><span class="nt-name">楽器チューナー</span><span class="nt-desc">マイクで音程を判定</span></span><span class="nt-arrow">›</span></a>
+      <a href="../メトロノームツール/"><span class="nt-icon">🎵</span><span><span class="nt-name">メトロノームツール</span><span class="nt-desc">テンポ調整・タップテンポ</span></span><span class="nt-arrow">›</span></a>
+      <a href="../BPMタップ測定ツール/"><span class="nt-icon">🥁</span><span><span class="nt-name">BPMタップ測定ツール</span><span class="nt-desc">タップで曲のBPMを測定</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ギター指板・コード構成音ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* 音名・コード構成音（純粋関数・検証用） */
+var NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var OPEN_MIDI=[64,59,55,50,45,40]; /* 1弦e 2弦B 3弦G 4弦D 5弦A 6弦E */
+var STRING_LABELS=['1弦 e','2弦 B','3弦 G','4弦 D','5弦 A','6弦 E'];
+var CHORD_TYPES={
+  major:{label:'メジャー',suffix:'',intervals:[0,4,7],roles:['ルート','長3度','完全5度']},
+  minor:{label:'マイナー',suffix:'m',intervals:[0,3,7],roles:['ルート','短3度','完全5度']},
+  '7':{label:'7',suffix:'7',intervals:[0,4,7,10],roles:['ルート','長3度','完全5度','短7度']},
+  maj7:{label:'maj7',suffix:'maj7',intervals:[0,4,7,11],roles:['ルート','長3度','完全5度','長7度']},
+  m7:{label:'m7',suffix:'m7',intervals:[0,3,7,10],roles:['ルート','短3度','完全5度','短7度']},
+  sus4:{label:'sus4',suffix:'sus4',intervals:[0,5,7],roles:['ルート','完全4度','完全5度']},
+  dim:{label:'dim',suffix:'dim',intervals:[0,3,6],roles:['ルート','短3度','減5度']},
+  aug:{label:'aug',suffix:'aug',intervals:[0,4,8],roles:['ルート','長3度','増5度']}
+};
+function chordNotes(root,type){
+  var t=CHORD_TYPES[type];
+  return t.intervals.map(function(iv,i){
+    var pc=((root+iv)%12+12)%12;
+    return {pc:pc,name:NOTES[pc],role:t.roles[i],isRoot:i===0};
+  });
+}
+function noteAt(stringIdx,fret){return NOTES[((OPEN_MIDI[stringIdx]+fret)%12+12)%12];}
+function pcAt(stringIdx,fret){return ((OPEN_MIDI[stringIdx]+fret)%12+12)%12;}
+function shapeRoot(root,capo){return ((root-capo)%12+12)%12;}
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var selRoot=0,selType='major';
+NOTES.forEach(function(n,i){
+  var b=document.createElement('button');b.type='button';b.className='chip'+(i===0?' on':'');
+  b.textContent=n;b.dataset.v=i;
+  b.addEventListener('click',function(){selRoot=i;syncChips();render();});
+  $('rootChips').appendChild(b);
+});
+Object.keys(CHORD_TYPES).forEach(function(k){
+  var b=document.createElement('button');b.type='button';b.className='chip'+(k==='major'?' on':'');
+  b.textContent=CHORD_TYPES[k].label;b.dataset.v=k;
+  b.addEventListener('click',function(){selType=k;syncChips();render();});
+  $('typeChips').appendChild(b);
+});
+function syncChips(){
+  document.querySelectorAll('#rootChips .chip').forEach(function(c){c.classList.toggle('on',+c.dataset.v===selRoot);});
+  document.querySelectorAll('#typeChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.v===selType);});
+}
+function render(){
+  var capo=+$('capoRange').value;fillRange($('capoRange'));
+  $('capoVal').textContent=capo===0?'なし':capo+'フレット';
+  var notes=chordNotes(selRoot,selType);
+  var byPc={};notes.forEach(function(n){byPc[n.pc]=n;});
+  var chordName=NOTES[selRoot]+CHORD_TYPES[selType].suffix;
+  var info=chordName+'の構成音：'+notes.map(function(n){return n.name+'（'+n.role+'）';}).join('・');
+  if(capo>0)info+='。カポ'+capo+'なら、'+NOTES[shapeRoot(selRoot,capo)]+CHORD_TYPES[selType].suffix+'の形で押さえると'+chordName+'の音になります（指板の表示はカポなしの位置です）。';
+  $('chordInfo').textContent=info;
+  var fb=$('fretboard');fb.innerHTML='';
+  fb.style.gridTemplateColumns='64px repeat(13,1fr)';
+  var corner=document.createElement('div');corner.className='fb-cell head';fb.appendChild(corner);
+  for(var f=0;f<=12;f++){
+    var hd=document.createElement('div');hd.className='fb-cell head'+(f===0?' open':'');
+    hd.textContent=f+([3,5,7,9,12].indexOf(f)>=0?' ●':'');
+    fb.appendChild(hd);
+  }
+  for(var s=0;s<6;s++){
+    var lab=document.createElement('div');lab.className='fb-cell strlabel';
+    lab.textContent=STRING_LABELS[s];fb.appendChild(lab);
+    for(var fr=0;fr<=12;fr++){
+      var cell=document.createElement('div');
+      cell.className='fb-cell'+(fr===0?' open':'');
+      var pc=pcAt(s,fr),hit=byPc[pc];
+      if(hit){
+        var d=document.createElement('span');
+        d.className='dot'+(hit.isRoot?' root':'');d.textContent=hit.name;
+        cell.appendChild(d);
+      }
+      fb.appendChild(cell);
+    }
+  }
+}
+$('capoRange').addEventListener('input',render);
+render();
+}
+
+</script>
+</body>
+</html>

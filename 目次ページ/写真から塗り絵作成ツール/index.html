@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>写真から塗り絵作成ツール - 写真を線画にして印刷</title>
+<meta name="description" content="写真の輪郭を抽出して塗り絵用の線画に変換します。線の濃さ・太さ・細かい模様の除去をスライダーで調整し、PNG保存や印刷ができます。処理は端末の中だけで行います。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E5%86%99%E7%9C%9F%E3%81%8B%E3%82%89%E5%A1%97%E3%82%8A%E7%B5%B5%E4%BD%9C%E6%88%90%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:title" content="写真から塗り絵作成ツール - 写真を線画にして印刷">
+  <meta property="og:description" content="写真の輪郭を抽出して塗り絵用の線画に変換します。線の濃さ・太さ・細かい模様の除去をスライダーで調整し、PNG保存や印刷ができます。処理は端末の中だけで行います。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E5%86%99%E7%9C%9F%E3%81%8B%E3%82%89%E5%A1%97%E3%82%8A%E7%B5%B5%E4%BD%9C%E6%88%90%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+
+@media print{.container{display:none!important}#printImg{display:block!important;width:100%}}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../media.html">🖼 画像・動画の一覧</a></nav>
+<header><h1>写真から塗り絵作成</h1><p class="subtitle">写真を線画にして、塗って遊ぶ</p></header>
+
+<div class="card">
+<span class="field-label">写真を選ぶ</span>
+<input type="file" id="fileInput" accept="image/*" style="min-height:52px;width:100%">
+<p class="hint">写真は端末の中だけで処理され、送信されません。まずは見本の絵で試せます。</p>
+<div class="slider-row"><div class="sr-head"><span>線の濃さ</span><span class="sr-val" id="sensVal"></span></div>
+<input type="range" id="sensRange" min="10" max="100" step="1" value="55"></div>
+<div class="slider-row"><div class="sr-head"><span>線の太さ</span><span class="sr-val" id="thickVal"></span></div>
+<input type="range" id="thickRange" min="1" max="3" step="1" value="1"></div>
+<div class="slider-row"><div class="sr-head"><span>細かい模様を消す</span><span class="sr-val" id="smoothVal"></span></div>
+<input type="range" id="smoothRange" min="0" max="4" step="1" value="1"></div>
+<p class="hint">輪郭がはっきりした写真ほど塗り絵らしくなります。細かい模様が多いときは「細かい模様を消す」を上げてください。</p>
+</div>
+<div class="card">
+<canvas class="preview" id="outCanvas" width="900" height="650"></canvas>
+<div class="btn-row">
+<button type="button" class="btn" id="dlBtn">PNGで保存</button>
+<button type="button" class="btn sub" id="printBtn">印刷する</button>
+</div>
+</div>
+<img id="printImg" alt="" style="display:none">
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../かんたん画像トリミング/"><span class="nt-icon">✨</span><span><span class="nt-name">かんたん画像トリミング</span><span class="nt-desc">ドラッグで画像を切り取り</span></span><span class="nt-arrow">›</span></a>
+      <a href="../画像フィルター変換ツール/"><span class="nt-icon">🌈</span><span><span class="nt-name">画像フィルター変換ツール</span><span class="nt-desc">白黒・セピアなど色変換</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ドット絵変換/"><span class="nt-icon">👾</span><span><span class="nt-name">ドット絵変換</span><span class="nt-desc">写真をドット絵風に変換</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">写真から塗り絵作成ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* 輪郭抽出（純粋関数・検証用） */
+function sobelMagnitude(g,w,h){
+  var out=new Float32Array(w*h);
+  for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
+    var i=y*w+x;
+    var tl=g[i-w-1],tc=g[i-w],tr=g[i-w+1],ml=g[i-1],mr=g[i+1],bl=g[i+w-1],bc=g[i+w],br=g[i+w+1];
+    var gx=-tl-2*ml-bl+tr+2*mr+br;
+    var gy=-tl-2*tc-tr+bl+2*bc+br;
+    out[i]=Math.sqrt(gx*gx+gy*gy);
+  }
+  return out;
+}
+function dilate(mag,w,h,r){
+  if(r<=0)return mag;
+  var out=new Float32Array(w*h);
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var mx=0;
+    for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){
+      var nx=x+dx,ny=y+dy;
+      if(nx<0||ny<0||nx>=w||ny>=h)continue;
+      var v=mag[ny*w+nx];if(v>mx)mx=v;
+    }
+    out[y*w+x]=mx;
+  }
+  return out;
+}
+function thresholdFor(sens){return (100-sens)*2.2+10;}
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var srcCanvas=document.createElement('canvas');
+function makeSample(){
+  srcCanvas.width=900;srcCanvas.height=650;
+  var c=srcCanvas.getContext('2d');
+  c.fillStyle='#bfe3ff';c.fillRect(0,0,900,650);
+  c.fillStyle='#7ec850';c.fillRect(0,470,900,180);
+  c.fillStyle='#ffd93d';c.beginPath();c.arc(770,110,62,0,7);c.fill();
+  c.fillStyle='#ffffff';
+  c.beginPath();c.ellipse(180,105,95,42,0,0,7);c.fill();
+  c.beginPath();c.ellipse(255,90,70,36,0,0,7);c.fill();
+  c.fillStyle='#f4a261';c.fillRect(300,300,300,210);
+  c.fillStyle='#c0392b';c.beginPath();c.moveTo(270,305);c.lineTo(450,185);c.lineTo(630,305);c.closePath();c.fill();
+  c.fillStyle='#8d5a2b';c.fillRect(415,400,70,110);
+  c.fillStyle='#aee1f9';c.fillRect(335,345,62,62);c.fillRect(505,345,62,62);
+  c.fillStyle='#8d5a2b';c.fillRect(120,380,26,110);
+  c.fillStyle='#2e9e4f';c.beginPath();c.arc(133,320,78,0,7);c.fill();
+  c.fillStyle='#f28bb4';
+  [660,715,770].forEach(function(x){c.beginPath();c.arc(x,545,20,0,7);c.fill();
+    c.strokeStyle='#2e9e4f';c.lineWidth=6;c.beginPath();c.moveTo(x,565);c.lineTo(x,610);c.stroke();});
+}
+function render(){
+  var sens=+$('sensRange').value,thick=+$('thickRange').value,smooth=+$('smoothRange').value;
+  $('sensVal').textContent=sens;$('thickVal').textContent=thick;$('smoothVal').textContent=smooth;
+  ['sensRange','thickRange','smoothRange'].forEach(function(id){fillRange($(id));});
+  var maxSide=1000,sw=srcCanvas.width,sh=srcCanvas.height;
+  var scale=Math.min(1,maxSide/Math.max(sw,sh));
+  var w=Math.max(2,Math.round(sw*scale)),h=Math.max(2,Math.round(sh*scale));
+  var tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+  var tc=tmp.getContext('2d');
+  if(smooth>0&&'filter' in tc)tc.filter='blur('+smooth+'px)';
+  tc.drawImage(srcCanvas,0,0,w,h);
+  var data=tc.getImageData(0,0,w,h).data;
+  var gray=new Float32Array(w*h);
+  for(var i=0;i<w*h;i++)gray[i]=0.299*data[i*4]+0.587*data[i*4+1]+0.114*data[i*4+2];
+  var mag=dilate(sobelMagnitude(gray,w,h),w,h,thick-1);
+  var thr=thresholdFor(sens);
+  var out=$('outCanvas');out.width=w;out.height=h;
+  var oc=out.getContext('2d'),img=oc.createImageData(w,h);
+  for(var j=0;j<w*h;j++){
+    var v=mag[j]>thr?30:255;
+    img.data[j*4]=v;img.data[j*4+1]=v;img.data[j*4+2]=v;img.data[j*4+3]=255;
+  }
+  oc.putImageData(img,0,0);
+}
+$('fileInput').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;
+  var url=URL.createObjectURL(f),im=new Image();
+  im.onload=function(){
+    var maxSide=1600,scale=Math.min(1,maxSide/Math.max(im.naturalWidth,im.naturalHeight));
+    srcCanvas.width=Math.round(im.naturalWidth*scale);
+    srcCanvas.height=Math.round(im.naturalHeight*scale);
+    srcCanvas.getContext('2d').drawImage(im,0,0,srcCanvas.width,srcCanvas.height);
+    URL.revokeObjectURL(url);render();
+  };
+  im.src=url;
+});
+['sensRange','thickRange','smoothRange'].forEach(function(id){$(id).addEventListener('input',render);});
+$('dlBtn').addEventListener('click',function(){
+  var a=document.createElement('a');
+  a.href=$('outCanvas').toDataURL('image/png');a.download='nurie.png';a.click();
+});
+$('printBtn').addEventListener('click',function(){
+  $('printImg').src=$('outCanvas').toDataURL('image/png');
+  setTimeout(function(){window.print();},60);
+});
+makeSample();render();
+}
+
+</script>
+</body>
+</html>

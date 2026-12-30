@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファイル暗号化・復号ツール - パスワードでファイルを守る</title>
+<meta name="description" content="ファイルにパスワードをかけて暗号化し、同じパスワードで元に戻せます。AES-GCM方式で、処理は端末の中だけで行い、ファイルもパスワードも送信されません。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%9A%97%E5%8F%B7%E5%8C%96%E3%83%BB%E5%BE%A9%E5%8F%B7%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:title" content="ファイル暗号化・復号ツール - パスワードでファイルを守る">
+  <meta property="og:description" content="ファイルにパスワードをかけて暗号化し、同じパスワードで元に戻せます。AES-GCM方式で、処理は端末の中だけで行い、ファイルもパスワードも送信されません。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E6%9A%97%E5%8F%B7%E5%8C%96%E3%83%BB%E5%BE%A9%E5%8F%B7%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🧰 便利ツールの一覧</a></nav>
+<header><h1>ファイル暗号化・復号</h1><p class="subtitle">パスワードでファイルを守る</p></header>
+
+<div class="card">
+<span class="field-label">ファイルを選ぶ</span>
+<input type="file" id="fileInput" style="min-height:52px;width:100%">
+<p class="hint" id="fileInfo">暗号化したファイル（.atenc）を選ぶと、自動で復号モードになります。</p>
+<span class="field-label">モード</span>
+<div class="chip-row" id="modeChips">
+<button type="button" class="chip on" data-v="enc">暗号化する</button>
+<button type="button" class="chip" data-v="dec">復号する</button>
+</div>
+<span class="field-label">パスワード</span>
+<input type="password" id="pw1" autocomplete="new-password" placeholder="パスワード">
+<div id="pw2Wrap">
+<span class="field-label">パスワード（確認）</span>
+<input type="password" id="pw2" autocomplete="new-password" placeholder="もう一度入力">
+<p class="hint" id="pwHint"></p>
+</div>
+<button type="button" class="btn" id="runBtn" disabled>暗号化して保存</button>
+<p class="hint warn" id="msg"></p>
+<p class="hint">処理は端末の中だけで行い、ファイルもパスワードも送信されません。パスワードを忘れると元に戻せません。大切なファイルは元のファイルも残しておいてください。</p>
+</div>
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../パスワード生成ツール/"><span class="nt-icon">🔑</span><span><span class="nt-name">パスワード生成ツール</span><span class="nt-desc">安全なパスワードを生成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ファイルハッシュ値チェック/"><span class="nt-icon">🔐</span><span><span class="nt-name">ファイルハッシュ値チェック</span><span class="nt-desc">SHA-256などを計算・照合</span></span><span class="nt-arrow">›</span></a>
+      <a href="../文字コード変換ツール/"><span class="nt-icon">🔤</span><span><span class="nt-name">文字コード変換ツール</span><span class="nt-desc">Shift_JISなどをUTF-8へ</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">ファイル暗号化・復号ツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* 暗号化（純粋関数・検証用）形式: "ATENC1" + salt16 + iv12 + AES-GCM暗号文
+   平文: ヘッダ長(4byte BE) + JSON{name,type} + ファイル本体 */
+var MAGIC='ATENC1',ITERATIONS=210000;
+function pwStrength(pw){
+  if(!pw)return 0;
+  var score=0;
+  if(pw.length>=8)score++;
+  if(pw.length>=12)score++;
+  if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+  return Math.min(4,score);
+}
+async function deriveKey(pw,salt){
+  var enc=new TextEncoder();
+  var base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:salt,iterations:ITERATIONS,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptBytes(data,name,type,pw){
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var header=new TextEncoder().encode(JSON.stringify({name:name,type:type||''}));
+  var plain=new Uint8Array(4+header.length+data.length);
+  new DataView(plain.buffer).setUint32(0,header.length,false);
+  plain.set(header,4);plain.set(data,4+header.length);
+  var key=await deriveKey(pw,salt);
+  var cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain));
+  var magic=new TextEncoder().encode(MAGIC);
+  var out=new Uint8Array(magic.length+salt.length+iv.length+cipher.length);
+  out.set(magic,0);out.set(salt,magic.length);out.set(iv,magic.length+salt.length);
+  out.set(cipher,magic.length+salt.length+iv.length);
+  return out;
+}
+async function decryptBytes(bytes,pw){
+  var magic=new TextEncoder().encode(MAGIC);
+  if(bytes.length<magic.length+16+12)throw new Error('format');
+  for(var i=0;i<magic.length;i++)if(bytes[i]!==magic[i])throw new Error('format');
+  var salt=bytes.slice(magic.length,magic.length+16);
+  var iv=bytes.slice(magic.length+16,magic.length+28);
+  var cipher=bytes.slice(magic.length+28);
+  var key=await deriveKey(pw,salt);
+  var plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,cipher));
+  var hlen=new DataView(plain.buffer,plain.byteOffset,4).getUint32(0,false);
+  var header=JSON.parse(new TextDecoder().decode(plain.slice(4,4+hlen)));
+  return {name:header.name,type:header.type,data:plain.slice(4+hlen)};
+}
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+var mode='enc',file=null;
+var STRENGTH=['弱い','やや弱い','普通','強い','とても強い'];
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#modeChips .chip').forEach(function(c){c.classList.toggle('on',c.dataset.v===m);});
+  $('pw2Wrap').style.display=m==='enc'?'block':'none';
+  $('runBtn').textContent=m==='enc'?'暗号化して保存':'復号して保存';
+  validate();
+}
+function validate(){
+  var pw=$('pw1').value,ok=!!file&&pw.length>0;
+  if(mode==='enc'){
+    $('pwHint').textContent=pw?('強さ：'+STRENGTH[pwStrength(pw)]+(pw.length<8?'（8文字以上をおすすめします）':'')):'';
+    ok=ok&&pw===$('pw2').value&&pw.length>=4;
+    if(pw&&$('pw2').value&&pw!==$('pw2').value)$('pwHint').textContent='確認用パスワードが一致しません。';
+  }
+  $('runBtn').disabled=!ok;
+}
+document.querySelectorAll('#modeChips .chip').forEach(function(c){
+  c.addEventListener('click',function(){setMode(c.dataset.v);});
+});
+$('fileInput').addEventListener('change',async function(){
+  file=this.files[0]||null;$('msg').textContent='';
+  if(!file){$('fileInfo').textContent='ファイルが選ばれていません。';validate();return;}
+  var mb=(file.size/1048576).toFixed(2);
+  $('fileInfo').textContent=file.name+'（'+mb+' MB）';
+  if(file.size>200*1048576)$('msg').textContent='200MBを超えるファイルは、端末のメモリ不足で失敗することがあります。';
+  try{
+    var head=new Uint8Array(await file.slice(0,6).arrayBuffer());
+    var isEnc=new TextDecoder().decode(head)===MAGIC;
+    setMode(isEnc?'dec':'enc');
+  }catch(e){validate();}
+});
+['pw1','pw2'].forEach(function(id){$(id).addEventListener('input',validate);});
+function download(bytes,name,type){
+  var url=URL.createObjectURL(new Blob([bytes],{type:type||'application/octet-stream'}));
+  var a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+$('runBtn').addEventListener('click',async function(){
+  if(!file)return;
+  $('runBtn').disabled=true;$('msg').textContent='処理中です…';
+  try{
+    var data=new Uint8Array(await file.arrayBuffer());
+    if(mode==='enc'){
+      var out=await encryptBytes(data,file.name,file.type,$('pw1').value);
+      download(out,file.name+'.atenc','application/octet-stream');
+      $('msg').textContent='暗号化したファイルを保存しました。';
+    }else{
+      var r=await decryptBytes(data,$('pw1').value);
+      download(r.data,r.name||'decrypted',r.type);
+      $('msg').textContent='復号したファイルを保存しました。';
+    }
+  }catch(e){
+    $('msg').textContent=(mode==='dec')
+      ?'復号できませんでした。パスワードが違うか、ファイルが壊れています。'
+      :'暗号化に失敗しました。ファイルが大きすぎる可能性があります。';
+  }
+  validate();
+});
+setMode('enc');
+}
+
+</script>
+</body>
+</html>

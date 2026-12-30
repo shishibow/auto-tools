@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRコード読み取りツール - カメラ・画像・貼り付けから読み取り</title>
+<meta name="description" content="カメラ、画像ファイル、スクリーンショットの貼り付けからQRコードを読み取ります。開く前にリンク先のドメインを確認でき、Wi-Fi設定のQRにも対応。読み取りは端末の中だけで行います。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/QR%E3%82%B3%E3%83%BC%E3%83%89%E8%AA%AD%E3%81%BF%E5%8F%96%E3%82%8A%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:title" content="QRコード読み取りツール - カメラ・画像・貼り付けから読み取り">
+  <meta property="og:description" content="カメラ、画像ファイル、スクリーンショットの貼り付けからQRコードを読み取ります。開く前にリンク先のドメインを確認でき、Wi-Fi設定のQRにも対応。読み取りは端末の中だけで行います。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/QR%E3%82%B3%E3%83%BC%E3%83%89%E8%AA%AD%E3%81%BF%E5%8F%96%E3%82%8A%E3%83%84%E3%83%BC%E3%83%AB/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../utility.html">🧰 便利ツールの一覧</a></nav>
+<header><h1>QRコード読み取り</h1><p class="subtitle">カメラ・画像・貼り付けから読み取る</p></header>
+
+<div class="card">
+<p class="hint warn" id="unsupported" style="display:none">このブラウザはQRコードの読み取り（BarcodeDetector）に対応していません。Chrome・Edge・Androidのブラウザで開くと使えます。</p>
+<button type="button" class="btn" id="camBtn">カメラで読み取る</button>
+<video class="preview" id="video" playsinline muted style="display:none;margin-top:14px"></video>
+<button type="button" class="btn sub" id="stopBtn" style="display:none">カメラを止める</button>
+<span class="field-label">画像ファイル・スクリーンショットから</span>
+<input type="file" id="fileInput" accept="image/*" style="min-height:52px;width:100%">
+<p class="hint">画像をこのページに貼り付け（Ctrl+V／長押しペースト）ても読み取れます。読み取りは端末の中だけで行い、画像は送信されません。</p>
+<p class="hint warn" id="msg"></p>
+</div>
+<div class="card" id="resultCard" style="display:none">
+<span class="field-label" id="resKind">読み取り結果</span>
+<div class="result-box" id="resText"></div>
+<p class="hint" id="resNote"></p>
+<div class="btn-row">
+<button type="button" class="btn sub" id="copyBtn">コピー</button>
+<button type="button" class="btn" id="openBtn" style="display:none">リンクを開く</button>
+</div>
+</div>
+<div class="card" id="histCard" style="display:none">
+<span class="field-label">このページで読み取ったもの</span>
+<div id="histList"></div>
+<p class="hint">履歴はこのページを開いている間だけ表示され、保存されません。</p>
+</div>
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../QRコード作成ツール/"><span class="nt-icon">📱</span><span><span class="nt-name">QRコード作成ツール</span><span class="nt-desc">URLやテキストからQRを作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../バーコード作成ツール/"><span class="nt-icon">🏷️</span><span><span class="nt-name">バーコード作成ツール</span><span class="nt-desc">CODE39・JAN-13を作成</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ファイルハッシュ値チェック/"><span class="nt-icon">🔐</span><span><span class="nt-name">ファイルハッシュ値チェック</span><span class="nt-desc">SHA-256などを計算・照合</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">QRコード読み取りツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* 分類（純粋関数・検証用） */
+function parseWifi(t){
+  if(!/^WIFI:/i.test(t))return null;
+  var body=t.slice(5),out={},re=/(?:^|;)([A-Za-z]):((?:\\.|[^;\\])*)/g,m;
+  while((m=re.exec(body))!==null){out[m[1].toUpperCase()]=m[2].replace(/\\(.)/g,'$1');}
+  return out;
+}
+function classifyQr(raw){
+  var t=String(raw||'').trim();
+  var wifi=parseWifi(t);
+  if(wifi)return {kind:'wifi',label:'Wi-Fi設定',text:t,wifi:wifi};
+  if(/^https?:\/\//i.test(t)){
+    var host='';try{host=new URL(t).hostname;}catch(e){}
+    return {kind:'url',label:'リンク',text:t,host:host};
+  }
+  if(/^mailto:/i.test(t))return {kind:'mail',label:'メールアドレス',text:t};
+  if(/^tel:/i.test(t))return {kind:'tel',label:'電話番号',text:t};
+  if(/^sms:/i.test(t))return {kind:'sms',label:'SMS',text:t};
+  if(/^geo:/i.test(t))return {kind:'geo',label:'位置情報',text:t};
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t))return {kind:'mail',label:'メールアドレス',text:t};
+  return {kind:'text',label:'テキスト',text:t};
+}
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+var supported=('BarcodeDetector' in window);
+var detector=null,stream=null,scanning=false,lastText='',lastAt=0,history=[];
+if(supported){try{detector=new BarcodeDetector({formats:['qr_code']});}catch(e){supported=false;}}
+if(!supported){$('unsupported').style.display='block';$('camBtn').disabled=true;$('fileInput').disabled=true;}
+function showResult(raw){
+  var r=classifyQr(raw);
+  $('resultCard').style.display='block';
+  $('resKind').textContent='読み取り結果（'+r.label+'）';
+  var note='',open=false;
+  if(r.kind==='url'){note='開く前に、行き先のドメイン「'+r.host+'」が心当たりのあるものか確認してください。';open=true;}
+  else if(r.kind==='wifi'){note='ネットワーク名（SSID）：'+(r.wifi.S||'—')+'　暗号化：'+(r.wifi.T||'—')+'　パスワードは上の文字列の P: の後ろです。';}
+  else if(r.kind==='text'){note='リンクではない文字列です。';}
+  $('resText').textContent=r.text;
+  $('resNote').textContent=note;
+  $('openBtn').style.display=open?'block':'none';
+  $('openBtn').onclick=function(){window.open(r.text,'_blank','noopener');};
+  $('copyBtn').onclick=function(){
+    if(navigator.clipboard)navigator.clipboard.writeText(r.text).then(function(){$('msg').textContent='コピーしました。';});
+  };
+  if(history[0]!==r.text){
+    history.unshift(r.text);history=history.slice(0,20);
+    $('histCard').style.display='block';
+    $('histList').innerHTML='';
+    history.forEach(function(h){
+      var d=document.createElement('div');d.className='result-box';d.style.marginBottom='8px';d.textContent=h;
+      $('histList').appendChild(d);
+    });
+  }
+  if(navigator.vibrate)navigator.vibrate(60);
+}
+function handleCodes(codes){
+  if(!codes||!codes.length)return false;
+  var raw=codes[0].rawValue,now=Date.now();
+  if(raw===lastText&&now-lastAt<3000)return true;
+  lastText=raw;lastAt=now;showResult(raw);return true;
+}
+async function detectSource(src){
+  if(!detector)return;
+  try{var codes=await detector.detect(src);
+    if(!handleCodes(codes))$('msg').textContent='QRコードが見つかりませんでした。全体が写る画像で試してください。';
+    else $('msg').textContent='';
+  }catch(e){$('msg').textContent='読み取りに失敗しました。別の画像で試してください。';}
+}
+$('fileInput').addEventListener('change',async function(){
+  var f=this.files[0];if(!f)return;
+  try{var bmp=await createImageBitmap(f);detectSource(bmp);}
+  catch(e){$('msg').textContent='この画像は開けませんでした。';}
+});
+document.addEventListener('paste',async function(ev){
+  var items=(ev.clipboardData||{}).items||[];
+  for(var i=0;i<items.length;i++){
+    if(items[i].type.indexOf('image/')===0){
+      var f=items[i].getAsFile();
+      try{detectSource(await createImageBitmap(f));}catch(e){}
+      return;
+    }
+  }
+});
+async function scanLoop(){
+  if(!scanning)return;
+  try{handleCodes(await detector.detect($('video')));}catch(e){}
+  setTimeout(function(){requestAnimationFrame(scanLoop);},250);
+}
+function stopCam(){
+  scanning=false;
+  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+  $('video').style.display='none';$('stopBtn').style.display='none';$('camBtn').style.display='block';
+}
+$('camBtn').addEventListener('click',async function(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    var v=$('video');v.srcObject=stream;await v.play();
+    v.style.display='block';$('stopBtn').style.display='block';$('camBtn').style.display='none';
+    scanning=true;scanLoop();
+  }catch(e){$('msg').textContent='カメラを使えませんでした。ブラウザのカメラ許可を確認してください。';}
+});
+$('stopBtn').addEventListener('click',stopCam);
+}
+
+</script>
+</body>
+</html>

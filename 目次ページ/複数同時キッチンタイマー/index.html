@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>複数同時キッチンタイマー - パスタとゆで卵を同時に計る</title>
+<meta name="description" content="名前付きタイマーを最大6つ同時に動かせます。パスタ・ゆで卵・紅茶などのプリセット、+1分ボタン、音と振動のお知らせ付き。料理の段取りにどうぞ。">
+  <link rel="canonical" href="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E8%A4%87%E6%95%B0%E5%90%8C%E6%99%82%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC/">
+  <meta property="og:title" content="複数同時キッチンタイマー - パスタとゆで卵を同時に計る">
+  <meta property="og:description" content="名前付きタイマーを最大6つ同時に動かせます。パスタ・ゆで卵・紅茶などのプリセット、+1分ボタン、音と振動のお知らせ付き。料理の段取りにどうぞ。">
+  <meta property="og:url" content="https://shishibow.github.io/auto-tools/%E7%9B%AE%E6%AC%A1%E3%83%9A%E3%83%BC%E3%82%B8/%E8%A4%87%E6%95%B0%E5%90%8C%E6%99%82%E3%82%AD%E3%83%83%E3%83%81%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%9E%E3%83%BC/">
+  <meta property="og:type" content="website">
+<style>
+:root{--primary:#4f46e5;--primary-light:#eef2ff;--primary-dark:#4338ca;--text:#0f172a;--text-muted:#64748b;--bg:#f6f7fb;--card-bg:#fff;--border:#e6e8f0;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);line-height:1.75;padding-bottom:90px}
+.container{max-width:560px;margin:0 auto;padding:16px}
+.container.wide{max-width:760px}
+.site-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.site-nav a{text-decoration:none;font-weight:800;font-size:.85rem;color:var(--primary)}
+.site-nav .sn-cat{color:var(--text-muted);font-weight:700;font-size:.8rem;text-align:right}
+header{text-align:center;margin-bottom:20px;padding:12px 0 6px}
+h1{font-size:1.35rem;font-weight:800;color:var(--primary);line-height:1.4}
+.subtitle{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.field-label{display:block;font-weight:800;font-size:.92rem;margin:16px 0 8px}
+.field-label:first-child{margin-top:0}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:56px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--border);color:var(--text);font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn{display:block;width:100%;min-height:56px;border:none;border-radius:14px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:14px;padding:12px}
+.btn.sub{background:#fff;color:var(--primary);border:1.5px solid var(--primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+input[type=text],input[type=password],select{width:100%;min-height:52px;border:1.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:1rem;font-family:inherit;background:#fff;color:var(--text)}
+.slider-row{margin-top:14px}
+.slider-row .sr-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:.92rem}
+.slider-row .sr-head .sr-val{color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(to right,var(--primary) 0%,var(--primary) var(--fill,50%),#e6e8f0 var(--fill,50%),#e6e8f0 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--primary);margin-top:-11px}
+input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#e6e8f0}
+input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+.hint{font-size:.82rem;color:var(--text-muted);margin-top:12px}
+.warn{color:#b45309;font-weight:700}
+.result-box{background:var(--primary-light);border-radius:12px;padding:14px;word-break:break-all;white-space:pre-wrap;font-size:.95rem}
+canvas.preview,video.preview,img.preview{width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;display:block}
+.site-foot{margin-top:18px;text-align:center}
+.site-foot a{color:var(--primary);font-weight:800;text-decoration:none;font-size:.85rem}
+.site-foot .sf-note{display:block;color:var(--text-muted);font-size:.74rem;margin-top:2px}
+
+.timer-item{border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+.timer-item.done{border-color:#dc2626;background:#fef2f2}
+.timer-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.timer-name{font-weight:800;font-size:1.05rem;word-break:break-all}
+.timer-time{font-size:2rem;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1.2}
+.timer-item.done .timer-time{color:#dc2626}
+.progress{height:10px;border-radius:999px;background:#e6e8f0;overflow:hidden;margin:8px 0 12px}
+.progress>div{height:100%;background:var(--primary);border-radius:999px;transition:width .2s linear}
+.timer-btns{display:flex;gap:8px;flex-wrap:wrap}
+.timer-btns button{min-height:52px;flex:1;min-width:72px;border-radius:12px;border:1.5px solid var(--primary);background:#fff;color:var(--primary);font-weight:800;font-size:.95rem;cursor:pointer;font-family:inherit}
+.timer-btns button.main{background:var(--primary);color:#fff}
+.timer-btns button.del{flex:0 0 52px;border-color:var(--border);color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="container">
+<nav class="site-nav"><a href="../">← 実用Webツール集</a><a class="sn-cat" href="../time.html">⏰ 時間の一覧</a></nav>
+<header><h1>複数同時キッチンタイマー</h1><p class="subtitle">いくつもの「あと何分」を同時に</p></header>
+
+<div class="card" id="timerCard">
+<div id="timerList"></div>
+<p class="hint" id="emptyHint" style="display:none">タイマーがありません。下のプリセットから追加してください。</p>
+</div>
+<div class="card">
+<span class="field-label">よく使うタイマーを追加</span>
+<div class="chip-row" id="presetChips"></div>
+<span class="field-label">名前</span>
+<input type="text" id="nameInput" placeholder="例：煮込み" maxlength="20">
+<div class="slider-row"><div class="sr-head"><span>分</span><span class="sr-val" id="minVal"></span></div>
+<input type="range" id="minRange" min="0" max="90" step="1" value="5"></div>
+<span class="field-label">秒</span>
+<div class="chip-row" id="secChips">
+<button type="button" class="chip on" data-v="0">0秒</button>
+<button type="button" class="chip" data-v="15">15秒</button>
+<button type="button" class="chip" data-v="30">30秒</button>
+<button type="button" class="chip" data-v="45">45秒</button>
+</div>
+<button type="button" class="btn" id="addBtn">タイマーを追加</button>
+<p class="hint warn" id="msg"></p>
+<p class="hint">同時に6つまで置けます。終わると音と振動でお知らせします（端末のマナーモードでは音が出ないことがあります）。</p>
+</div>
+
+  <style id="next-tools-style">
+    .next-tools{margin-top:26px;border:1.5px solid #e0e7ff;border-radius:16px;padding:14px;background:#fff;color:#1e293b}
+    .next-tools .nt-title{font-weight:800;font-size:.9rem;color:#4338ca;margin-bottom:6px}
+    .next-tools a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;text-decoration:none;color:inherit}
+    .next-tools a:active{background:#eef2ff}
+    .next-tools .nt-icon{font-size:1.3rem;flex-shrink:0}
+    .next-tools .nt-name{font-weight:700;font-size:.92rem;line-height:1.5}
+    .next-tools .nt-desc{display:block;font-size:.78rem;color:#64748b;line-height:1.5}
+    .next-tools .nt-arrow{margin-left:auto;color:#94a3b8;font-size:1.2rem;flex-shrink:0}
+  </style>
+    <div class="next-tools no-print">
+      <div class="nt-title">つぎのツール</div>
+      <a href="../インターバルタイマー/"><span class="nt-icon">⏱️</span><span><span class="nt-name">インターバルタイマー</span><span class="nt-desc">作業と休憩を繰り返し</span></span><span class="nt-arrow">›</span></a>
+      <a href="../ポモドーロタイマー/"><span class="nt-icon">🍅</span><span><span class="nt-name">ポモドーロタイマー</span><span class="nt-desc">25分集中＋5分休憩</span></span><span class="nt-arrow">›</span></a>
+      <a href="../料理の分量・大さじ小さじ換算機/"><span class="nt-icon">🍳</span><span><span class="nt-name">料理の分量・大さじ小さじ換算機</span><span class="nt-desc">大さじ・小さじ・カップ換算</span></span><span class="nt-arrow">›</span></a>
+    </div>
+<footer class="site-foot"><a href="../">← 実用Webツール集に戻る</a><span class="sf-note">複数同時キッチンタイマーツール</span></footer>
+</div>
+<!-- admax --><script src="https://adm.shinobi.jp/s/834438d30cf5170af175302bc084e665"></script><!-- admax -->
+<script>
+
+/* 時刻表示（純粋関数・検証用） */
+function formatTime(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return m+':'+(s<10?'0':'')+s;
+}
+function remainSec(endAt,now){return Math.max(0,(endAt-now)/1000);}
+var PRESETS=[['パスタ',480],['ゆで卵',420],['半熟卵',360],['紅茶',180],['カップ麺',180],['蒸らし',600]];
+if(typeof document!=='undefined'){
+var $=function(id){return document.getElementById(id);};
+
+function fillRange(el){var p=(el.value-el.min)/(el.max-el.min)*100;el.style.setProperty('--fill',p+'%');}
+
+var timers=[],nextId=1,audioCtx=null,wakeLock=null;
+function beep(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    for(var i=0;i<3;i++){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.frequency.value=880;o.type='sine';
+      var t=audioCtx.currentTime+i*0.35;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.32);
+    }
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+}
+async function syncWakeLock(){
+  var anyRunning=timers.some(function(t){return t.running;});
+  try{
+    if(anyRunning&&!wakeLock&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen');
+    if(!anyRunning&&wakeLock){await wakeLock.release();wakeLock=null;}
+  }catch(e){wakeLock=null;}
+}
+function addTimer(name,total){
+  if(timers.length>=6){$('msg').textContent='タイマーは6つまでです。終わったものを削除してください。';return null;}
+  if(total<=0){$('msg').textContent='1秒以上の時間を設定してください。';return null;}
+  $('msg').textContent='';
+  var t={id:nextId++,name:name||'タイマー',total:total,remain:total,endAt:0,running:false,done:false};
+  timers.push(t);render();return t;
+}
+function render(){
+  var list=$('timerList');list.innerHTML='';
+  $('emptyHint').style.display=timers.length?'none':'block';
+  timers.forEach(function(t){
+    var div=document.createElement('div');
+    div.className='timer-item'+(t.done?' done':'');div.id='timer-'+t.id;
+    var head=document.createElement('div');head.className='timer-head';
+    var nm=document.createElement('span');nm.className='timer-name';nm.textContent=t.name;
+    var tm=document.createElement('span');tm.className='timer-time';tm.id='time-'+t.id;
+    tm.textContent=t.done?'時間です':formatTime(t.remain);
+    head.appendChild(nm);head.appendChild(tm);div.appendChild(head);
+    var bar=document.createElement('div');bar.className='progress';
+    var fill=document.createElement('div');fill.id='bar-'+t.id;
+    fill.style.width=(t.total?Math.min(100,t.remain/t.total*100):0)+'%';
+    bar.appendChild(fill);div.appendChild(bar);
+    var btns=document.createElement('div');btns.className='timer-btns';
+    function mkBtn(label,cls,fn){
+      var b=document.createElement('button');b.type='button';b.textContent=label;
+      if(cls)b.className=cls;b.addEventListener('click',fn);btns.appendChild(b);
+    }
+    mkBtn(t.running?'一時停止':(t.done?'もう一度':'スタート'),'main',function(){
+      if(t.running){t.remain=remainSec(t.endAt,Date.now());t.running=false;}
+      else{
+        if(t.done||t.remain<=0){t.remain=t.total;t.done=false;}
+        t.endAt=Date.now()+t.remain*1000;t.running=true;
+      }
+      render();syncWakeLock();
+    });
+    mkBtn('+1分','',function(){
+      t.total+=60;
+      if(t.running)t.endAt+=60000;else t.remain+=60;
+      t.done=false;render();
+    });
+    mkBtn('リセット','',function(){t.running=false;t.done=false;t.remain=t.total;render();syncWakeLock();});
+    mkBtn('削除','del',function(){
+      timers=timers.filter(function(x){return x.id!==t.id;});render();syncWakeLock();
+    });
+    div.appendChild(btns);list.appendChild(div);
+  });
+}
+setInterval(function(){
+  var now=Date.now(),changed=false;
+  timers.forEach(function(t){
+    if(!t.running)return;
+    t.remain=remainSec(t.endAt,now);
+    var tm=$('time-'+t.id),bar=$('bar-'+t.id);
+    if(tm)tm.textContent=formatTime(t.remain);
+    if(bar)bar.style.width=(t.total?Math.min(100,t.remain/t.total*100):0)+'%';
+    if(t.remain<=0){t.running=false;t.done=true;changed=true;beep();}
+  });
+  if(changed){render();syncWakeLock();}
+},200);
+PRESETS.forEach(function(p){
+  var b=document.createElement('button');b.type='button';b.className='chip';
+  b.textContent=p[0]+' '+formatTime(p[1]);
+  b.addEventListener('click',function(){addTimer(p[0],p[1]);});
+  $('presetChips').appendChild(b);
+});
+var selSec=0;
+document.querySelectorAll('#secChips .chip').forEach(function(c){
+  c.addEventListener('click',function(){
+    selSec=+c.dataset.v;
+    document.querySelectorAll('#secChips .chip').forEach(function(x){x.classList.toggle('on',x===c);});
+  });
+});
+function syncMin(){$('minVal').textContent=$('minRange').value+'分';fillRange($('minRange'));}
+$('minRange').addEventListener('input',syncMin);syncMin();
+$('addBtn').addEventListener('click',function(){
+  var total=(+$('minRange').value)*60+selSec;
+  if(addTimer($('nameInput').value.trim(),total))$('nameInput').value='';
+});
+addTimer('パスタ',480);addTimer('ゆで卵',420);addTimer('紅茶',180);
+}
+
+</script>
+</body>
+</html>
